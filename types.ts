@@ -131,6 +131,7 @@ export interface PoolSet {
   equipment: PoolEquipment;
   equipment2?: PoolEquipment;
   equipment3?: PoolEquipment;
+  equipmentList?: PoolEquipment[]; // todos os materiais da série (sem limite); "equipment" guarda o primeiro
 }
 
 export interface PoolWorkoutStructure {
