@@ -252,6 +252,21 @@ export async function setAthleteDays(planId: string, athleteId: string, weekdays
   return null;
 }
 
+// Equipes e grupos de um atleta (decide quais treinos aparecem para ele)
+export async function loadAthleteContext(athleteId: string): Promise<AthleteContext> {
+  const [teamsRes, groupsRes] = await Promise.all([
+    supabase.from('team_members').select('team_id').eq('athlete_id', athleteId),
+    supabase.from('team_group_members').select('group_id').eq('athlete_id', athleteId),
+  ]);
+  if (teamsRes.error) fail('Erro ao carregar equipes do atleta', teamsRes.error.message);
+  if (groupsRes.error) fail('Erro ao carregar grupos do atleta', groupsRes.error.message);
+  return {
+    athleteId,
+    teamIds: new Set((teamsRes.data ?? []).map((r: any) => r.team_id)),
+    groupIds: new Set((groupsRes.data ?? []).map((r: any) => r.group_id)),
+  };
+}
+
 // ── Banco: respostas ─────────────────────────────────────────────────
 
 const rowToFeedback = (r: any): SessionFeedback => ({

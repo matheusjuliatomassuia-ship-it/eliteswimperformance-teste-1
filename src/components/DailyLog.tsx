@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { DailyMetric } from "../../types";
 import type { DailyLogPart } from "../data/dailyLogs";
+import AthleteTraining from "./AthleteTraining";
 import { URINE_COLORS } from "../../constants";
 import {
   Smile,
@@ -637,95 +638,8 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
           </div>
         )}
 
-        {activeTab === "training" && (
-          <div className="grid grid-cols-1 gap-6 animate-in fade-in slide-in-from-bottom-4">
-            <fieldset disabled={trainingLocked} className="min-w-0 m-0 p-0 border-0">
-            {/* Piscina */}
-            <div className="bg-surface border border-white/5 p-4 md:p-8 rounded-3xl space-y-12">
-              <h3 className="text-sm font-black text-white uppercase italic tracking-widest border-b border-white/5 pb-4 flex items-center">
-                <Waves size={18} className="mr-2 text-primary" /> Sessão de
-                Piscina
-              </h3>
-              <DynamicScale
-                label="PSE - Esforço"
-                subLabel="Intensidade percebida na água"
-                value={formData.rpe}
-                onChange={(v) => setFormData({ ...formData, rpe: v })}
-                icon={Zap}
-              />
-              <DynamicScale
-                label="PSR - Recuperação"
-                subLabel="O quanto você se sente recuperado para nadar"
-                value={formData.psr}
-                onChange={(v) => setFormData({ ...formData, psr: v })}
-                icon={Battery}
-                isPositive
-              />
-            </div>
-
-            {/* Academia / PF */}
-            <div className="bg-surface border border-white/5 p-4 md:p-8 rounded-3xl space-y-12">
-              <h3 className="text-sm font-black text-white uppercase italic tracking-widest border-b border-white/5 pb-4 flex items-center">
-                <Dumbbell size={18} className="mr-2 text-indigo-400" /> Academia
-                / Prep. Física
-              </h3>
-              <DynamicScale
-                label="PSE - Esforço"
-                subLabel="Intensidade no Dryland"
-                value={formData.gymRpe}
-                onChange={(v) => setFormData({ ...formData, gymRpe: v })}
-                icon={Zap}
-              />
-              <DynamicScale
-                label="PSR - Recuperação"
-                subLabel="Recuperação pós-musculação"
-                value={formData.gymPsr}
-                onChange={(v) => setFormData({ ...formData, gymPsr: v })}
-                icon={Battery}
-                isPositive
-              />
-              
-              {/* Feedback Section */}
-              <div className="pt-6 border-t border-white/5 space-y-4">
-                <h3 className="text-[10px] font-black text-slate-400 uppercase italic tracking-widest flex items-center">
-                  <MessageSquare size={14} className="mr-2 text-primary" />{" "}
-                  Feedback da Sessão
-                </h3>
-                <textarea
-                  placeholder="Como foi o treino? Notas sobre técnica, sensações ou observações do treinador..."
-                  value={formData.notes}
-                  onChange={(e) =>
-                    setFormData({ ...formData, notes: e.target.value })
-                  }
-                  className="w-full bg-slate-950 border border-white/5 disabled:opacity-50 text-white rounded-2xl p-4 text-xs font-medium italic outline-none focus:ring-1 focus:ring-primary min-h-[100px] transition-all resize-none"
-                />
-              </div>
-
-              <div className="pt-4 border-t border-white/5">
-                <button
-                  type="button"
-                  onClick={() => setConfirmPart("training")}
-                  disabled={isSending}
-                  className={`w-full bg-primary hover:bg-sky-600 disabled:opacity-50 disabled:cursor-not-allowed text-white font-black py-4 rounded-2xl shadow-[0_10px_30px_rgba(14,165,233,0.3)] transition-all flex items-center justify-center gap-3 uppercase italic tracking-widest text-sm active:scale-95 border-b-4 border-sky-700 mt-2`}
-                >
-                  {trainingLocked ? (
-                    <Lock size={18} />
-                  ) : isSending ? (
-                    <Loader2 size={18} className="animate-spin" />
-                  ) : (
-                    <Send size={18} />
-                  )}
-                  {trainingLocked
-                    ? `Enviado hoje às ${sentAt(todayLog?.trainingSubmittedAt)}`
-                    : isSending
-                      ? "Sincronizando..."
-                      : "Enviar Telemetria"}
-                </button>
-              </div>
-            </div>
-            </fieldset>
-          </div>
-        )}
+        {/* Treinos do dia: cada sessão montada pelo técnico tem sua própria resposta */}
+        {activeTab === "training" && <AthleteTraining athleteId={userId} mode="diary" />}
       </div>
     </div>
   );

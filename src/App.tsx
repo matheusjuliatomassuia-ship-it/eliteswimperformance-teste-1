@@ -14,6 +14,7 @@ import Announcements from './components/Announcements';
 import AuthScreen from './components/AuthScreen';
 import TeamManager from './components/TeamManager';
 import TrainingPlanner from './components/TrainingPlanner';
+import AthleteTraining from './components/AthleteTraining';
 import Profile from './components/Profile';
 import CoachArea from './components/CoachArea';
 import Resources from './components/Resources';
@@ -558,7 +559,7 @@ const App: React.FC = () => {
       );
       case 'meet_records': return <MeetRecords records={meetRecords} athletes={managedAthletes} groups={managedGroups} onUpdateRecords={setMeetRecords} onSyncTimes={syncCompetitionTimes} userRole={userRole} />;
       case 'performance': return <Performance times={times} onUpdate={handleUpdateTimes} userRole={userRole} athletes={managedAthletes} groups={managedGroups} onSyncWithRecords={handleAddTime} currentUserId={userId} />;
-      case 'training': return userRole === 'Coach' ? <TrainingPlanner coachId={userId} /> : <TrainingHub userRole={userRole} plans={plannedSessions} gymPlans={gymPlans} onUpdateGymPlans={setGymPlans} gymLogs={gymLogs} onUpdateGymLogs={setGymLogs} onUpdatePlans={setPlannedSessions} preventives={[]} onUpdatePreventives={() => {}} athletes={managedAthletes} groups={managedGroups} currentUserId={userId} onSimulateAthleteView={handleSimulateAthleteView} />;
+      case 'training': return userRole === 'Coach' ? <TrainingPlanner coachId={userId} /> : <AthleteTraining athleteId={userId} mode="week" />;
       case 'monitoring': return <Monitoring data={bodyData} metrics={metrics} plannedSessions={plannedSessions} athletes={managedAthletes} groups={managedGroups} onUpdate={setBodyData} userRole={userRole} />;
       case 'indices': return <Indices />;
       case 'calculator': return <Calculator />;
