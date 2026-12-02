@@ -6,7 +6,6 @@ interface ProfileProps {
   user: {
     name: string;
     email: string;
-    password?: string;
     role: UserRole;
     photoUrl?: string;
     coachEmail?: string;
@@ -19,10 +18,11 @@ interface ProfileProps {
   };
   onLogout: () => void;
   onUpdateUser: (name: string, email: string, photoUrl?: string, coachEmail?: string, club?: string, category?: string, birthDate?: string, gender?: any, state?: string, country?: string, newPassword?: string) => void;
+  onChangePassword: (currentPassword: string, newPassword: string) => Promise<string | null>;
   onSyncResults?: () => Promise<boolean>;
 }
 
-const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onSyncResults }) => {
+const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChangePassword, onSyncResults }) => {
   const [formData, setFormData] = useState({
     name: user.name,
     email: user.email,
@@ -33,7 +33,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onSyncR
     gender: user.gender || 'M',
     state: user.state || '',
     country: user.country || '',
-    currentPassword: user.password || '', 
+    currentPassword: '',
     newPassword: '',
     confirmPassword: ''
   });
@@ -55,8 +55,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onSyncR
       birthDate: user.birthDate || '',
       gender: user.gender || 'M',
       state: user.state || '',
-      country: user.country || '',
-      currentPassword: user.password || ''
+      country: user.country || ''
     }));
     setPhotoPreview(user.photoUrl);
   }, [user]);
@@ -92,37 +91,33 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onSyncR
     alert("Dados consolidados e salvos com sucesso!");
   };
 
-  const handleUpdatePassword = () => {
+  const handleUpdatePassword = async () => {
     if (!formData.currentPassword) {
       alert("Informe a senha atual para prosseguir.");
       return;
     }
-    if (formData.newPassword && formData.newPassword !== formData.confirmPassword) {
+    if (!formData.newPassword) {
+      alert("Informe a nova senha.");
+      return;
+    }
+    if (formData.newPassword !== formData.confirmPassword) {
       alert("A nova senha e a confirmação não coincidem.");
       return;
     }
-    if (formData.newPassword && formData.newPassword.length < 6) {
-      alert("A nova senha deve ter no mínimo 6 caracteres.");
+    if (formData.newPassword.length < 8) {
+      alert("A nova senha deve ter no mínimo 8 caracteres.");
       return;
     }
-    
-    // Atualiza via onUpdateUser para persistir a nova senha
-    onUpdateUser(
-      formData.name,
-      formData.email,
-      photoPreview,
-      formData.coachEmail,
-      formData.club,
-      formData.category,
-      formData.birthDate,
-      formData.gender as any,
-      formData.state,
-      formData.country,
-      formData.newPassword || formData.currentPassword
-    );
 
-    alert("Segurança atualizada! Suas novas credenciais foram consolidadas.");
-    setFormData(prev => ({ ...prev, newPassword: '', confirmPassword: '' }));
+    // O Supabase confere a senha atual antes de trocar
+    const errorMessage = await onChangePassword(formData.currentPassword, formData.newPassword);
+    if (errorMessage) {
+      alert(errorMessage);
+      return;
+    }
+
+    alert("Senha alterada com sucesso!");
+    setFormData(prev => ({ ...prev, currentPassword: '', newPassword: '', confirmPassword: '' }));
   };
 
   const triggerSync = async () => {
@@ -251,7 +246,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onSyncR
 
             <div className="space-y-2">
               <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Email de Acesso</label>
-              <input type="email" name="email" value={formData.email} onChange={handleChange} className="w-full p-4 bg-white border border-slate-200 rounded-xl font-bold text-black outline-none focus:ring-2 focus:ring-primary shadow-sm transition-all" />
+              <input type="email" name="email" value={formData.email} readOnly title="O e-mail de acesso não pode ser alterado por aqui." className="w-full p-4 bg-slate-200 cursor-not-allowed border border-slate-200 rounded-xl font-bold text-black outline-none focus:ring-2 focus:ring-primary shadow-sm transition-all" />
             </div>
             
             <div className="space-y-2">

@@ -2,12 +2,11 @@
 import React, { useState } from 'react';
 import { ArrowRight, Waves, Trophy, ClipboardList, AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { UserRole } from '../../types';
+import { signIn, signUp } from '../auth';
 
-interface AuthScreenProps {
-  onLogin: (email: string, role: UserRole, name?: string, password?: string) => void;
-}
-
-const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin }) => {
+// O App percebe sozinho quando o login acontece (supabase.auth.onAuthStateChange),
+// por isso esta tela não precisa avisar o App.
+const AuthScreen: React.FC = () => {
   const [isLogin, setIsLogin] = useState(true);
   const [role, setRole] = useState<UserRole>('Athlete');
   const [showPassword, setShowPassword] = useState(false);
@@ -18,44 +17,43 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin }) => {
   });
   const [error, setError] = useState('');
   const [isAnimatingError, setIsAnimatingError] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const showError = (message: string) => {
+    setError(message);
+    setIsAnimatingError(true);
+    setTimeout(() => setIsAnimatingError(false), 400);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setError('');
     setIsAnimatingError(false);
 
     if (!formData.email || !formData.password) {
-      setError('Por favor, preencha todos os campos obrigatórios.');
+      showError('Por favor, preencha todos os campos obrigatórios.');
       return;
     }
 
-    if (!isLogin && !formData.name) {
-      setError('Por favor, informe seu nome.');
+    if (!isLogin && !formData.name.trim()) {
+      showError('Por favor, informe seu nome.');
       return;
     }
 
-    if (isLogin) {
-      // Verificar banco de contas local (temporário: será substituído pelo Supabase Auth)
-      const accountsRaw = localStorage.getItem('eliteSwim_accounts');
-      if (accountsRaw) {
-        try {
-          const accounts = JSON.parse(accountsRaw);
-          const user = accounts.find((a: any) => a.email.toLowerCase() === formData.email.toLowerCase() && a.password === formData.password);
-          if (user) {
-            onLogin(user.email, user.role, user.name, user.password);
-            return;
-          }
-        } catch (e) {
-          console.error("Erro ao ler banco de contas:", e);
-        }
-      }
-
-      setError('E-MAIL OU SENHA INCORRETOS.');
-      setIsAnimatingError(true);
-      setTimeout(() => setIsAnimatingError(false), 400); 
-    } else {
-      onLogin(formData.email, role, formData.name, formData.password);
+    if (!isLogin && formData.password.length < 8) {
+      showError('A senha precisa ter pelo menos 8 caracteres.');
+      return;
     }
+
+    setIsSubmitting(true);
+    const errorMessage = isLogin
+      ? await signIn(formData.email, formData.password)
+      : await signUp(formData.name, formData.email, formData.password, role);
+    setIsSubmitting(false);
+
+    if (errorMessage) showError(errorMessage);
+    // Sem erro: o App detecta a sessão nova e abre o sistema.
   };
 
   return (
@@ -77,7 +75,8 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin }) => {
           <p className="text-blue-400/60 text-[8px] font-bold uppercase tracking-[0.2em] mt-2 text-center">High Performance Management</p>
         </div>
 
-        {/* Role Selection */}
+        {/* Role Selection (só no cadastro; no login o papel vem do perfil salvo) */}
+        {!isLogin && (
         <div className="grid grid-cols-2 gap-2 mb-6 w-full">
           <button
             type="button"
@@ -96,6 +95,7 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin }) => {
             <span className="text-[9px] font-black uppercase tracking-widest">Coach</span>
           </button>
         </div>
+        )}
 
         {/* Toggle Pill */}
         <div className="flex bg-slate-950 p-1 rounded-xl mb-6 border border-slate-800 w-full">
@@ -168,9 +168,10 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin }) => {
 
           <button
             type="submit"
+            disabled={isSubmitting}
             className={`w-full ${error ? 'bg-danger border-rose-800' : 'bg-[#0ea5e9] border-[#0369a1]'} text-white font-black py-4 rounded-xl hover:brightness-110 transition-all transform active:scale-[0.98] shadow-2xl flex items-center justify-center uppercase tracking-[0.15em] text-[10px] group border-b-4 mt-2`}
           >
-            {isLogin ? 'Entrar no Sistema' : 'Finalizar Cadastro'}
+            {isSubmitting ? 'Aguarde...' : isLogin ? 'Entrar no Sistema' : 'Finalizar Cadastro'}
             <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" size={14} />
           </button>
         </form>

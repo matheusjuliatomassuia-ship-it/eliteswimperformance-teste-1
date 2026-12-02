@@ -24,10 +24,11 @@ import {
   saveToSupabase,
   loadFromSupabase,
   debouncedSave,
-  saveUserProfile,
   loadAthletesByCoach,
   loadAllAthletesData,
+  supabase,
 } from './supabaseSync';
+import { fetchProfile, updateProfile, changePassword, signOut, roleFromDb } from './auth';
 import { LayoutDashboard, FilePenLine, Timer, Activity, Trophy, Dumbbell, ListChecks, Clock, Megaphone, LogOut, UserCog, ClipboardList, BookOpen, Menu, X, CalendarRange, Settings, Layers, ClipboardCheck, Video, Waves, Medal, Target, Anchor } from 'lucide-react';
 
 // ─── Coleções sincronizadas com Supabase ─────────────────────────────────────
@@ -53,10 +54,10 @@ const COLLECTIONS = {
 
 const App: React.FC = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false); // já sabemos se há alguém logado?
   const [isLoadingData, setIsLoadingData] = useState(false);
 
   const [userEmail, setUserEmail] = useState('');
-  const [userPassword, setUserPassword] = useState('');
   const [userName, setUserName] = useState('');
   const [userRole, setUserRole] = useState<UserRole>('Athlete');
   const [userId, setUserId] = useState<string>('');
@@ -319,38 +320,84 @@ const App: React.FC = () => {
     debouncedSave(userId, COLLECTIONS.RESOURCES, resources);
   }, [resources, userId, userRole]);
 
-  // ─── SESSÃO ──────────────────────────────────────────────────────────────────
-  useEffect(() => {
-    const savedSession = localStorage.getItem('eliteSwim_session');
-    if (savedSession) {
-      try {
-        const user = JSON.parse(savedSession);
-        if (user.email) {
-          setUserEmail(user.email);
-          setUserPassword(user.password || '');
-          setUserName(user.name || 'Usuário');
-          setUserRole(user.role || 'Athlete');
-          setUserId(user.id);
-          setUserPhoto(user.photoUrl);
-          setUserClub(user.club || '');
-          setUserCategory(user.category || '');
-          setUserBirthDate(user.birthDate || '');
-          setUserGender(user.gender || 'M');
-          setUserState(user.state || '');
-          setUserCountry(user.country || '');
-          setCoachEmail(user.coachEmail);
-          setIsAuthenticated(true);
-          setCurrentTab(user.role === 'Coach' ? 'dashboard' : 'log');
-          // Carrega dados do Supabase
-          loadUserData(user.id, user.role, user.coachEmail);
-        }
-      } catch (e) { console.error(e); }
-    }
+  // ─── SESSÃO (Supabase Auth) ───────────────────────────────────────────
+  // Volta tudo ao estado inicial (usado ao sair, para o próximo usuário não ver dados de quem saiu)
+  const resetUserState = useCallback(() => {
+    setUserId('');
+    setIsAuthenticated(false);
+    setUserEmail('');
+    setUserName('');
+    setUserRole('Athlete');
+    setUserPhoto(undefined);
+    setUserClub('');
+    setUserCategory('');
+    setUserBirthDate('');
+    setUserGender('M');
+    setUserState('');
+    setUserCountry('');
+    setCoachEmail(undefined);
+    setMetrics([]);
+    setTimes([]);
+    setPbRecords({});
+    setMeetRecords([]);
+    setResources(MOCK_RESOURCES);
+    setBodyData([]);
+    setGymPlans([]);
+    setGymLogs([]);
+    setCompetitions(MOCK_COMPETITIONS);
+    setStrategies(MOCK_STRATEGIES);
+    setAssessments([]);
+    setBiomechanics([]);
+    setPlannedSessions([]);
+    setManagedAthletes(MOCK_ATHLETE_PROFILES);
+    setManagedGroups(MOCK_GROUPS);
+    setManagedWorkouts(MOCK_WORKOUT_TYPES);
+    setCurrentTab('log');
+  }, []);
+
+  // Carrega o perfil (tabela profiles) de quem acabou de entrar
+  const applySession = useCallback(async (authUserId: string, email: string) => {
+    const profile = await fetchProfile(authUserId);
+    const role = roleFromDb(profile?.role);
+    setUserId(authUserId);
+    setUserEmail(email);
+    setUserName(profile?.full_name || 'Usuário');
+    setUserRole(role);
+    setUserPhoto(profile?.avatar_url || undefined);
+    setUserClub(profile?.club || '');
+    setUserCategory(profile?.category || (role === 'Coach' ? 'TREINADOR' : ''));
+    setUserBirthDate(profile?.birth_date || '');
+    setUserGender(profile?.gender || 'M');
+    setUserState(profile?.state || '');
+    setUserCountry(profile?.country || '');
+    setIsAuthenticated(true);
+    setCurrentTab(role === 'Coach' ? 'dashboard' : 'log');
+    loadUserData(authUserId, role, undefined);
   }, [loadUserData]);
 
-  const handleUpdateUser = (name: string, email: string, photoUrl?: string, coachEmailInput?: string, club?: string, category?: string, birthDate?: string, gender?: 'M' | 'F', state?: string, country?: string, newPassword?: string) => {
+  // Escuta o Supabase: avisa ao abrir o site (sessão salva), ao entrar e ao sair
+  useEffect(() => {
+    let currentUserId: string | null = null;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      // A documentação recomenda não chamar o Supabase direto aqui dentro; por isso o setTimeout.
+      setTimeout(async () => {
+        if (session?.user) {
+          if (session.user.id !== currentUserId) {
+            currentUserId = session.user.id;
+            await applySession(session.user.id, session.user.email || '');
+          }
+        } else {
+          currentUserId = null;
+          resetUserState();
+        }
+        setAuthChecked(true);
+      }, 0);
+    });
+    return () => subscription.unsubscribe();
+  }, [applySession, resetUserState]);
+
+  const handleUpdateUser = (name: string, _email: string, photoUrl?: string, coachEmailInput?: string, club?: string, category?: string, birthDate?: string, gender?: 'M' | 'F', state?: string, country?: string) => {
     setUserName(name);
-    setUserEmail(email);
     setUserPhoto(photoUrl);
     setUserClub(club || '');
     setUserCategory(category || '');
@@ -359,39 +406,23 @@ const App: React.FC = () => {
     setUserState(state || '');
     setUserCountry(country || '');
     setCoachEmail(coachEmailInput);
-    if (newPassword) setUserPassword(newPassword);
 
-    const updatedUser = {
-      id: userId,
-      name,
-      email,
-      password: newPassword || userPassword,
-      photoUrl,
-      coachEmail: coachEmailInput,
-      club,
-      category,
-      birthDate,
-      gender,
-      state,
-      country,
-      role: userRole,
-    };
-
-    localStorage.setItem('eliteSwim_session', JSON.stringify(updatedUser));
-
-    const accountsRaw = localStorage.getItem('eliteSwim_accounts');
-    let accounts = accountsRaw ? JSON.parse(accountsRaw) : [];
-    const idx = accounts.findIndex((a: any) => a.email.toLowerCase() === email.toLowerCase());
-    if (idx >= 0) { accounts[idx] = updatedUser; } else { accounts.push(updatedUser); }
-    localStorage.setItem('eliteSwim_accounts', JSON.stringify(accounts));
-
-    // Salva perfil no Supabase (para que treinador encontre o atleta)
-    saveUserProfile(updatedUser);
+    // Salva no Supabase (tabela profiles). O e-mail de acesso não muda por aqui.
+    updateProfile(userId, {
+      full_name: name,
+      avatar_url: photoUrl || null,
+      club: club || null,
+      category: category || null,
+      birth_date: birthDate || null,
+      gender: gender || null,
+      state: state || null,
+      country: country || null,
+    });
 
     if (userRole === 'Athlete') {
       const athleteIdx = managedAthletes.findIndex(a => a.id === userId);
       const updatedAthlete: AthleteProfile = {
-        id: userId, name, email,
+        id: userId, name, email: userEmail,
         coachEmail: coachEmailInput,
         groupId: category || 'Geral',
         birthDate: birthDate || '',
@@ -443,76 +474,8 @@ const App: React.FC = () => {
     });
   };
 
-  const handleLogin = async (email: string, role: UserRole, name?: string, password?: string) => {
-  const accountsRaw = localStorage.getItem('eliteSwim_accounts');
-  const accounts = accountsRaw ? JSON.parse(accountsRaw) : [];
-  const existingAccount = accounts.find((a: any) => a.email.toLowerCase() === email.toLowerCase());
-
-  let finalId = existingAccount?.id;
-  if (!finalId) {
-    finalId = (role === 'Coach' ? 'coach_' : 'user_') + Date.now();
-  }
-
-  let finalName = name || existingAccount?.name || 'Novo Usuário';
-
-  const newUser = existingAccount
-    ? { ...existingAccount, password: password || existingAccount.password }
-    : {
-        id: finalId,
-        email,
-        password: password || '',
-        name: finalName,
-        role,
-        club: '',
-        category: role === 'Coach' ? 'TREINADOR' : '',
-        birthDate: '',
-        gender: 'M',
-        state: '',
-        country: '',
-        coachEmail: undefined,
-      };
-
-  localStorage.setItem('eliteSwim_session', JSON.stringify(newUser));
-  if (!existingAccount) {
-    accounts.push(newUser);
-    localStorage.setItem('eliteSwim_accounts', JSON.stringify(accounts));
-  }
-
-  setUserEmail(newUser.email);
-  setUserPassword(newUser.password);
-  setUserName(newUser.name);
-  setUserRole(newUser.role);
-  setUserId(newUser.id);
-  setUserClub(newUser.club);
-  setUserCategory(newUser.category);
-  setUserBirthDate(newUser.birthDate);
-  setUserState(newUser.state);
-  setUserCountry(newUser.country);
-  setCoachEmail(newUser.coachEmail);
-  setIsAuthenticated(true);
-  setCurrentTab(role === 'Coach' ? 'dashboard' : 'log');
-
-  // Salva perfil no Supabase e carrega dados
-  saveUserProfile(newUser);
-
-  // Se é coach, salva os dados mock no Supabase ANTES de carregar
-if (newUser.role === 'Coach') {
-  console.log('[EliteSwim] Salvando dados do coach no Supabase...');
-  await saveToSupabase(newUser.id, COLLECTIONS.STRATEGIES, MOCK_STRATEGIES);
-  await saveToSupabase(newUser.id, COLLECTIONS.COMPETITIONS, MOCK_COMPETITIONS);
-  await saveToSupabase(newUser.id, COLLECTIONS.BIOMECHANICS, MOCK_BIOMECHANICS);
-  await saveToSupabase(newUser.id, COLLECTIONS.RESOURCES, MOCK_RESOURCES);
-  await saveToSupabase(newUser.id, COLLECTIONS.PLANS, MOCK_PLANS);  // ← ADICIONA AQUI
-  console.log('[EliteSwim] Dados do coach salvos!');
-}
-
-  loadUserData(newUser.id, newUser.role, newUser.coachEmail);
-};
-
-  const handleLogout = () => {
-    localStorage.removeItem('eliteSwim_session');
-    setIsAuthenticated(false);
-    setCurrentTab('log');
+  const handleLogout = async () => {
+    await signOut(); // o onAuthStateChange limpa os dados da tela
   };
 
   const handleSimulateAthleteView = (athleteId: string) => {
@@ -575,7 +538,7 @@ if (newUser.role === 'Coach') {
       case 'biomechanics': return <Biomechanics userRole={userRole} analyses={biomechanics} athletes={managedAthletes} onUpdateAnalyses={setBiomechanics} onDeleteAnalysis={(id) => setBiomechanics(prev => prev.filter(b => b.id !== id))} currentUserId={userId} />;
       case 'announcements': return <Announcements userRole={userRole} userName={userName} />;
       case 'planning': return <Planning plans={plannedSessions} metrics={metrics} onUpdatePlans={setPlannedSessions} userRole={userRole} onNavigate={setCurrentTab} />;
-      case 'profile': return <Profile user={{ name: userName, email: userEmail, password: userPassword, role: userRole, photoUrl: userPhoto, club: userClub, category: userCategory, birthDate: userBirthDate, gender: userGender, state: userState, country: userCountry, coachEmail: coachEmail }} onLogout={handleLogout} onUpdateUser={handleUpdateUser} />;
+      case 'profile': return <Profile user={{ name: userName, email: userEmail, role: userRole, photoUrl: userPhoto, club: userClub, category: userCategory, birthDate: userBirthDate, gender: userGender, state: userState, country: userCountry, coachEmail: coachEmail }} onLogout={handleLogout} onUpdateUser={handleUpdateUser} onChangePassword={changePassword} />;
       case 'resources': return <Resources resources={resources} onUpdateResources={setResources} userRole={userRole} />;
       case 'dashboard': return <Dashboard metrics={metrics} userRole={userRole} athletes={managedAthletes} groups={managedGroups} competitions={competitions} />;
       default: return <DailyLog onAddLog={handleAddMetric} userId={userId} previousLogs={metrics.filter(m => m.athleteId === userId)} />;
@@ -626,8 +589,12 @@ if (newUser.role === 'Coach') {
 
   return (
     <div className="min-h-screen bg-background text-slate-100 font-sans selection:bg-primary/30 overflow-hidden flex">
-      {!isAuthenticated ? (
-        <AuthScreen onLogin={handleLogin} />
+      {!authChecked ? (
+        <div className="flex w-full h-screen items-center justify-center">
+          <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+        </div>
+      ) : !isAuthenticated ? (
+        <AuthScreen />
       ) : (
         <div className="flex w-full h-screen">
           <aside className="hidden lg:flex flex-col w-64 bg-surface border-r border-white/5 h-full z-40">
