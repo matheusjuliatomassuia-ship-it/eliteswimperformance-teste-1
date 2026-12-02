@@ -7,7 +7,11 @@ import { Activity, HeartPulse, Flame, Thermometer, ClipboardX, User, Users, Layo
 interface CoachAreaProps { metrics: DailyMetric[]; athletes?: AthleteProfile[]; }
 
 const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [] }) => {
-  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+  // Data de hoje no fuso do aparelho (toISOString usaria o horário de Londres)
+  const [selectedDate, setSelectedDate] = useState(() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  });
   const [viewMode, setViewMode] = useState<'athletes' | 'team'>('athletes');
   const [modality, setModality] = useState<'both' | 'pool' | 'gym'>('both');
   

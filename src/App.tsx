@@ -12,6 +12,7 @@ import Calculator from './components/Calculator';
 import MyTimes from './components/MyTimes';
 import Announcements from './components/Announcements';
 import AuthScreen from './components/AuthScreen';
+import TeamManager from './components/TeamManager';
 import Profile from './components/Profile';
 import CoachArea from './components/CoachArea';
 import Resources from './components/Resources';
@@ -30,6 +31,7 @@ import {
 } from './supabaseSync';
 import { fetchProfile, updateProfile, changePassword, signOut, roleFromDb } from './auth';
 import { loadDailyLogs, saveDailyLog, DailyLogPart } from './data/dailyLogs';
+import { loadCoachTeams, athletesFromTeams } from './data/teams';
 import { LayoutDashboard, FilePenLine, Timer, Activity, Trophy, Dumbbell, ListChecks, Clock, Megaphone, LogOut, UserCog, ClipboardList, BookOpen, Menu, X, CalendarRange, Settings, Layers, ClipboardCheck, Video, Waves, Medal, Target, Anchor } from 'lucide-react';
 
 // ─── Coleções sincronizadas com Supabase ─────────────────────────────────────
@@ -185,6 +187,9 @@ const App: React.FC = () => {
       if (savedResources) setResources(savedResources);
       if (savedPlans) setPlannedSessions(savedPlans);
       if (savedMeetRecords) setMeetRecords(savedMeetRecords);
+
+      // Atletas de todas as equipes do técnico (tabelas teams e team_members)
+      setManagedAthletes(athletesFromTeams(await loadCoachTeams(uid)));
 
       // Diários dos atletas da equipe (o banco só devolve os que o técnico pode ver)
       setMetrics(await loadDailyLogs());
@@ -527,7 +532,12 @@ const App: React.FC = () => {
     }
 
     switch (currentTab) {
-      case 'coach': return <CoachArea metrics={metrics} athletes={managedAthletes} />;
+      case 'coach': return (
+        <div className="space-y-8">
+          <TeamManager coachId={userId} onAthletesChange={setManagedAthletes} />
+          <CoachArea metrics={metrics} athletes={managedAthletes} />
+        </div>
+      );
       case 'meet_records': return <MeetRecords records={meetRecords} athletes={managedAthletes} groups={managedGroups} onUpdateRecords={setMeetRecords} onSyncTimes={syncCompetitionTimes} userRole={userRole} />;
       case 'performance': return <Performance times={times} onUpdate={setTimes} userRole={userRole} athletes={managedAthletes} groups={managedGroups} onSyncWithRecords={handleAddTime} currentUserId={userId} />;
       case 'training': return <TrainingHub userRole={userRole} plans={plannedSessions} gymPlans={gymPlans} onUpdateGymPlans={setGymPlans} gymLogs={gymLogs} onUpdateGymLogs={setGymLogs} onUpdatePlans={setPlannedSessions} preventives={[]} onUpdatePreventives={() => {}} athletes={managedAthletes} groups={managedGroups} currentUserId={userId} onSimulateAthleteView={handleSimulateAthleteView} />;
@@ -542,7 +552,7 @@ const App: React.FC = () => {
       case 'biomechanics': return <Biomechanics userRole={userRole} analyses={biomechanics} athletes={managedAthletes} onUpdateAnalyses={setBiomechanics} onDeleteAnalysis={(id) => setBiomechanics(prev => prev.filter(b => b.id !== id))} currentUserId={userId} />;
       case 'announcements': return <Announcements userRole={userRole} userName={userName} />;
       case 'planning': return <Planning plans={plannedSessions} metrics={metrics} onUpdatePlans={setPlannedSessions} userRole={userRole} onNavigate={setCurrentTab} />;
-      case 'profile': return <Profile user={{ name: userName, email: userEmail, role: userRole, photoUrl: userPhoto, club: userClub, category: userCategory, birthDate: userBirthDate, gender: userGender, state: userState, country: userCountry, coachEmail: coachEmail }} onLogout={handleLogout} onUpdateUser={handleUpdateUser} onChangePassword={changePassword} />;
+      case 'profile': return <Profile user={{ id: userId, name: userName, email: userEmail, role: userRole, photoUrl: userPhoto, club: userClub, category: userCategory, birthDate: userBirthDate, gender: userGender, state: userState, country: userCountry, coachEmail: coachEmail }} onLogout={handleLogout} onUpdateUser={handleUpdateUser} onChangePassword={changePassword} />;
       case 'resources': return <Resources resources={resources} onUpdateResources={setResources} userRole={userRole} />;
       case 'dashboard': return <Dashboard metrics={metrics} userRole={userRole} athletes={managedAthletes} groups={managedGroups} competitions={competitions} />;
       default: return <DailyLog onAddLog={handleAddMetric} userId={userId} previousLogs={metrics.filter(m => m.athleteId === userId)} />;

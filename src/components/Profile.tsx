@@ -2,8 +2,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { User, Mail, Shield, Award, MapPin, Camera, KeyRound, Calendar, ChevronRight, Trash2, Plus, Save, LogOut, Settings, ShieldCheck, RefreshCw, CloudUpload, Sparkles, Database, CheckCircle2, Lock, FileText, Link as LinkIcon, UserPlus, Eye, EyeOff } from 'lucide-react';
 import { UserRole } from '../../types';
+import AthleteTeams from './AthleteTeams';
 interface ProfileProps {
   user: {
+    id: string;
     name: string;
     email: string;
     role: UserRole;
@@ -177,56 +179,8 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
       </div>
 
       {/* Vínculo com Treinador (Exclusivo Atleta) */}
-      {user.role === 'Athlete' && (
-        <div className="hud-card p-8 rounded-2xl border border-primary/20 shadow-2xl relative overflow-hidden bg-gradient-to-br from-primary/5 to-transparent">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="p-2 bg-primary/20 rounded-lg text-primary shadow-inner">
-              <LinkIcon size={20} />
-            </div>
-            <h3 className="text-lg font-black text-white italic uppercase tracking-widest">Vínculo com Treinador</h3>
-          </div>
-          <div className="flex flex-col md:flex-row items-end gap-6">
-            <div className="flex-1 space-y-2 w-full">
-              <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">E-mail do Técnico</label>
-              <div className="relative">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                <input 
-                  type="email" 
-                  name="coachEmail" 
-                  value={formData.coachEmail} 
-                  onChange={handleChange} 
-                  placeholder="exemplo@tecnico.com"
-                  className="w-full pl-12 p-4 bg-white border border-slate-200 rounded-xl font-bold text-black outline-none focus:ring-2 focus:ring-primary shadow-sm transition-all" 
-                />
-              </div>
-            </div>
-            <div className="w-full md:w-auto">
-              <div className={`p-4 rounded-xl border flex items-center gap-3 transition-all ${formData.coachEmail ? 'bg-primary/10 border-primary/30' : 'bg-slate-800/50 border-white/5 opacity-50'}`}>
-                {formData.coachEmail ? (
-                  <>
-                    <CheckCircle2 size={20} className="text-primary" />
-                    <div>
-                      <p className="text-[10px] font-black text-white uppercase italic">Sincronização Ativa</p>
-                      <p className="text-[8px] text-slate-400 uppercase font-mono">Seu técnico verá seus dados</p>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <UserPlus size={20} className="text-slate-500" />
-                    <div>
-                      <p className="text-[10px] font-black text-slate-500 uppercase italic">Aguardando Vínculo</p>
-                      <p className="text-[8px] text-slate-600 uppercase font-mono">Insira um e-mail válido</p>
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
-          <p className="mt-4 text-[9px] text-slate-500 italic leading-relaxed">
-            Ao vincular o e-mail do seu treinador, ele terá acesso automático às suas planilhas de treino, diários de performance, testes físicos e análises biomecânicas em tempo real.
-          </p>
-        </div>
-      )}
+      {/* Equipe: o atleta entra com o código do técnico (substitui o antigo vínculo por e-mail) */}
+      {user.role === 'Athlete' && <AthleteTeams athleteId={user.id} />}
 
       {/* Profile Parameters */}
       <div className="hud-card p-8 rounded-2xl border border-white/5 shadow-2xl relative overflow-hidden">
