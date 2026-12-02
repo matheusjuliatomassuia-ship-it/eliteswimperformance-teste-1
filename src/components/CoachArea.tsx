@@ -1,19 +1,51 @@
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { DailyMetric, AthleteProfile } from '../../types';
 import { URINE_COLORS } from '../../constants';
-import { Activity, HeartPulse, Flame, Thermometer, ClipboardX, User, Users, LayoutGrid, Layers, MessageSquare } from 'lucide-react';
+import { Activity, HeartPulse, Flame, Thermometer, ClipboardX, User, Users, LayoutGrid, Layers, MessageSquare, Dumbbell } from 'lucide-react';
+import { loadCoachTeams, CoachTeam } from '../data/teams';
+import {
+  loadPlans, loadFeedback, sessionsOn, sessionLoad, addDays, todayStr,
+  PLAN_KINDS, PlanKind, TrainingPlan, SessionFeedback,
+} from '../data/trainingPlans';
 
-interface CoachAreaProps { metrics: DailyMetric[]; athletes?: AthleteProfile[]; }
+interface CoachAreaProps { metrics: DailyMetric[]; athletes?: AthleteProfile[]; coachId: string; }
 
-const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [] }) => {
+// Treino de um atleta no dia escolhido (vem das respostas por sessão)
+interface AthleteTrainingDay {
+  planned: number;      // sessões previstas (ou respondidas) no dia
+  done: number;         // sessões feitas
+  skipped: number;      // sessões marcadas como "não fiz"
+  load: number;         // soma de PSE × minutos reais
+  pse: number | null;   // PSE médio = carga ÷ minutos
+  psr: number | null;   // média do PSR informado
+  weekLoad: number;     // carga dos últimos 7 dias (até o dia escolhido)
+}
+
+const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [], coachId }) => {
   // Data de hoje no fuso do aparelho (toISOString usaria o horário de Londres)
   const [selectedDate, setSelectedDate] = useState(() => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   });
   const [viewMode, setViewMode] = useState<'athletes' | 'team'>('athletes');
-  const [modality, setModality] = useState<'both' | 'pool' | 'gym'>('both');
+  const [kindFilter, setKindFilter] = useState<'all' | PlanKind>('all');
+
+  // Equipes, planos e respostas de treino (carga = PSE × minutos reais)
+  const [teams, setTeams] = useState<CoachTeam[]>([]);
+  const [plans, setPlans] = useState<TrainingPlan[]>([]);
+  const [feedback, setFeedback] = useState<SessionFeedback[]>([]);
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const [t, p, f] = await Promise.all([loadCoachTeams(coachId), loadPlans(), loadFeedback()]);
+      if (!alive) return;
+      setTeams(t);
+      setPlans(p);
+      setFeedback(f);
+    })();
+    return () => { alive = false; };
+  }, [coachId, athletes]);
   
   const getPositiveColor = (v: number) => { 
     if (v === 0) return 'bg-slate-100 text-slate-300'; 
@@ -48,15 +80,7 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [] }) => {
       info: m.menstrualInfo
     }));
 
-    const totalLoad = dayMetrics.reduce((acc, m) => acc + (m.sRPE || 0), 0);
-    const avgLoad = dayMetrics.length > 0 ? totalLoad / dayMetrics.length : 0;
-
     const teamAverages = dayMetrics.length > 0 ? {
-      sRPE: totalLoad / dayMetrics.length,
-      rpe: dayMetrics.reduce((acc, m) => acc + (m.rpe || 0), 0) / dayMetrics.length,
-      psr: dayMetrics.reduce((acc, m) => acc + (m.psr || 0), 0) / dayMetrics.length,
-      gymRpe: dayMetrics.reduce((acc, m) => acc + (m.gymRpe || 0), 0) / dayMetrics.length,
-      gymPsr: dayMetrics.reduce((acc, m) => acc + (m.gymPsr || 0), 0) / dayMetrics.length,
       fatigue: dayMetrics.reduce((acc, m) => acc + (m.fatigue || 0), 0) / dayMetrics.length,
       stress: dayMetrics.reduce((acc, m) => acc + (m.stress || 0), 0) / dayMetrics.length,
       mood: dayMetrics.reduce((acc, m) => acc + (m.mood || 0), 0) / dayMetrics.length,
@@ -65,13 +89,83 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [] }) => {
       urine: dayMetrics.reduce((acc, m) => acc + (m.urineColor || 0), 0) / dayMetrics.length,
     } : null;
 
-    return { pendingAthletes, painAlerts, menstrualAlerts, dayMetrics, avgLoad, teamAverages };
+    return { pendingAthletes, painAlerts, menstrualAlerts, dayMetrics, teamAverages };
   }, [metrics, athletes, selectedDate]);
 
   // Deduplicar atletas para evitar erros de chave duplicada
   const uniqueAthletes = useMemo(() => {
     return Array.from(new Map(athletes.map(a => [a.id, a])).values());
   }, [athletes]);
+
+  // Carga de treino por atleta no dia escolhido + alerta de treinos sem resposta
+  const training = useMemo(() => {
+    const kindOf = new Map(plans.map(p => [p.id, p.kind]));
+    const matches = (planId: string) => kindFilter === 'all' || kindOf.get(planId) === kindFilter;
+    const weekStart = addDays(selectedDate, -6);
+    const isFuture = selectedDate > todayStr();
+
+    const rows = new Map<string, AthleteTrainingDay>();
+    const unanswered: { name: string; title: string; time: string | null }[] = [];
+
+    for (const a of uniqueAthletes) {
+      // Equipes e grupos do atleta decidem quais planos são dele
+      const ctx = {
+        athleteId: a.id,
+        teamIds: new Set(teams.filter(t => t.athletes.some(x => x.id === a.id)).map(t => t.id)),
+        groupIds: new Set(teams.flatMap(t => t.groups).filter(g => g.athleteIds.includes(a.id)).map(g => g.id)),
+      };
+      const dayPlans = sessionsOn(plans, ctx, selectedDate);
+      const myFeedback = feedback.filter(f => f.athleteId === a.id);
+      const dayFeedback = myFeedback.filter(f => f.sessionDate === selectedDate);
+
+      // Alerta (todos os tipos): sessão prevista e ainda sem resposta
+      if (!isFuture) {
+        for (const p of dayPlans) {
+          if (!dayFeedback.some(f => f.planId === p.id)) {
+            unanswered.push({ name: a.name, title: p.title || p.kind, time: p.startTime });
+          }
+        }
+      }
+
+      // Colunas da tabela (respeitam o filtro de tipo)
+      const answered = dayFeedback.filter(f => matches(f.planId));
+      const planIds = new Set([...dayPlans.filter(p => matches(p.id)).map(p => p.id), ...answered.map(f => f.planId)]);
+      const done = answered.filter(f => f.completed);
+      const load = done.reduce((acc, f) => acc + sessionLoad(f), 0);
+      const minutes = done.reduce((acc, f) => acc + (f.rpe != null && f.actualMinutes != null ? f.actualMinutes : 0), 0);
+      const psrValues = done.filter(f => f.psr != null).map(f => f.psr as number);
+      const weekLoad = myFeedback
+        .filter(f => matches(f.planId) && f.sessionDate >= weekStart && f.sessionDate <= selectedDate)
+        .reduce((acc, f) => acc + sessionLoad(f), 0);
+
+      rows.set(a.id, {
+        planned: planIds.size,
+        done: done.length,
+        skipped: answered.length - done.length,
+        load,
+        pse: minutes > 0 ? load / minutes : null,
+        psr: psrValues.length > 0 ? psrValues.reduce((x, y) => x + y, 0) / psrValues.length : null,
+        weekLoad,
+      });
+    }
+
+    // Média da equipe: carga e PSE só de quem treinou; carga 7 dias de todos
+    const list = [...rows.values()];
+    const trained = list.filter(r => r.done > 0);
+    const sumLoad = trained.reduce((acc, r) => acc + r.load, 0);
+    const sumMinutes = trained.reduce((acc, r) => acc + (r.pse ? r.load / r.pse : 0), 0);
+    const psrList = list.filter(r => r.psr != null).map(r => r.psr as number);
+    const team = {
+      planned: list.reduce((acc, r) => acc + r.planned, 0),
+      done: list.reduce((acc, r) => acc + r.done, 0),
+      load: trained.length > 0 ? sumLoad / trained.length : null,
+      pse: sumMinutes > 0 ? sumLoad / sumMinutes : null,
+      psr: psrList.length > 0 ? psrList.reduce((x, y) => x + y, 0) / psrList.length : null,
+      weekLoad: list.length > 0 ? list.reduce((acc, r) => acc + r.weekLoad, 0) / list.length : null,
+    };
+
+    return { rows, unanswered, team, isFuture };
+  }, [plans, feedback, teams, uniqueAthletes, selectedDate, kindFilter]);
 
   return (
     <div className="space-y-6 animate-in fade-in pb-16">
@@ -88,13 +182,15 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [] }) => {
          <div className="flex flex-wrap items-center justify-center gap-4">
             <div className="hidden lg:block text-right">
                <p className="text-[8px] font-black text-slate-500 uppercase tracking-widest italic">Carga Média do Dia</p>
-               <p className="text-xl font-black text-primary italic font-mono">{stats.avgLoad.toFixed(2)}</p>
+               <p className="text-xl font-black text-primary italic font-mono">{training.team.load != null ? Math.round(training.team.load) : '---'}</p>
             </div>
             
-            <div className="flex bg-slate-950 p-1 rounded-xl border border-white/10 shadow-inner">
-               <button onClick={() => setModality('both')} className={`px-4 py-2 text-[10px] font-black rounded-lg transition-all ${modality === 'both' ? 'bg-primary text-white shadow-lg' : 'text-slate-500 hover:text-white'}`}>AMBOS</button>
-               <button onClick={() => setModality('pool')} className={`px-4 py-2 text-[10px] font-black rounded-lg transition-all ${modality === 'pool' ? 'bg-sky-500 text-white shadow-lg' : 'text-slate-500 hover:text-white'}`}>PISCINA</button>
-               <button onClick={() => setModality('gym')} className={`px-4 py-2 text-[10px] font-black rounded-lg transition-all ${modality === 'gym' ? 'bg-indigo-500 text-white shadow-lg' : 'text-slate-500 hover:text-white'}`}>ACADEMIA</button>
+            <div className="flex flex-wrap bg-slate-950 p-1 rounded-xl border border-white/10 shadow-inner" title="Filtra as colunas de treino da tabela">
+               {(['all', ...PLAN_KINDS] as const).map(k => (
+                 <button key={k} onClick={() => setKindFilter(k)} className={`px-3 py-2 text-[10px] font-black rounded-lg transition-all uppercase ${kindFilter === k ? 'bg-primary text-white shadow-lg' : 'text-slate-500 hover:text-white'}`}>
+                   {k === 'all' ? 'Todos' : k}
+                 </button>
+               ))}
             </div>
 
             <div className="flex gap-3 bg-black/40 p-2 rounded-xl border border-white/5 shadow-inner">
@@ -104,7 +200,7 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [] }) => {
       </div>
 
       {/* ALERT CARDS */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
          <div className={`p-4 rounded-2xl border transition-all ${stats.painAlerts.length > 0 ? 'bg-danger/10 border-danger/30 shadow-[0_0_20px_rgba(239,68,68,0.1)]' : 'bg-white/5 border-white/5 opacity-40'}`}>
             <div className="flex items-center justify-between mb-3">
                <div className="flex items-center gap-2"><Flame size={18} className="text-danger" /><h3 className="text-[10px] font-black text-white uppercase italic">Dor Muscular Elevada</h3></div>
@@ -140,6 +236,20 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [] }) => {
                )) : <p className="text-[10px] text-emerald-500 font-black italic uppercase">Equipe 100% Sincronizada!</p>}
             </div>
          </div>
+
+         <div className={`p-4 rounded-2xl border transition-all ${training.unanswered.length > 0 ? 'bg-amber-500/10 border-amber-500/30' : 'bg-white/5 border-white/5 opacity-40'}`}>
+            <div className="flex items-center justify-between mb-3">
+               <div className="flex items-center gap-2"><Dumbbell size={18} className="text-amber-400" /><h3 className="text-[10px] font-black text-white uppercase italic">Treinos sem Resposta</h3></div>
+               <span className="text-[10px] font-mono text-amber-400 font-bold">{training.unanswered.length}</span>
+            </div>
+            <div className="space-y-1 max-h-[80px] overflow-y-auto">
+               {training.isFuture ? (
+                 <p className="text-[10px] text-slate-600 italic">Dia futuro: ainda não há respostas</p>
+               ) : training.unanswered.length > 0 ? training.unanswered.map((u, i) => (
+                 <p key={i} className="text-[10px] text-slate-300 font-bold uppercase truncate">• {u.name} ({u.title}{u.time ? ` ${u.time}` : ''})</p>
+               )) : <p className="text-[10px] text-slate-600 italic">Todos os treinos respondidos</p>}
+            </div>
+         </div>
       </div>
 
       {/* CONSOLIDATED TELEMETRY TABLE - Matching Monitoring Style */}
@@ -173,13 +283,11 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [] }) => {
                 <th className="px-6 py-5 border-r border-slate-200 text-left sticky left-0 bg-slate-50 z-10">
                   {viewMode === 'athletes' ? 'NADADOR' : 'EQUIPE GERAL'}
                 </th>
-                <th className="px-4 py-5 font-black text-slate-800">CARGA {viewMode === 'athletes' ? 'TOTAL' : 'MÉDIA'}</th>
-                <th className="px-4 py-5">
-                  {modality === 'both' ? 'PSE (P/A)' : modality === 'pool' ? 'PSE PISCINA' : 'PSE ACADEMIA'}
-                </th>
-                <th className="px-4 py-5">
-                  {modality === 'both' ? 'PSR (P/A)' : modality === 'pool' ? 'PSR PISCINA' : 'PSR ACADEMIA'}
-                </th>
+                <th className="px-4 py-5" title="Sessões feitas / sessões previstas no dia">SESSÕES</th>
+                <th className="px-4 py-5 font-black text-slate-800">CARGA {viewMode === 'athletes' ? 'DO DIA' : 'MÉDIA'}</th>
+                <th className="px-4 py-5">PSE MÉDIO</th>
+                <th className="px-4 py-5">PSR MÉDIO</th>
+                <th className="px-4 py-5" title="Soma da carga dos últimos 7 dias, até o dia escolhido">CARGA 7 DIAS</th>
                 <th className="px-4 py-5">FADIGA</th>
                 <th className="px-4 py-5">ESTRESSE</th>
                 <th className="px-4 py-5">HUMOR</th>
@@ -192,6 +300,7 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [] }) => {
               {viewMode === 'athletes' ? (
                 uniqueAthletes.map((athlete) => {
                   const m = stats.dayMetrics.find(m => m.athleteId === athlete.id);
+                  const t = training.rows.get(athlete.id);
                   return (
                     <tr key={athlete.id} className="group hover:bg-slate-50 transition-colors">
                       <td className="px-6 py-4 border-r border-slate-200 text-left sticky left-0 bg-white group-hover:bg-slate-50 z-10">
@@ -200,31 +309,30 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [] }) => {
                            <span className="text-[8px] text-slate-400 uppercase font-mono mt-1">{athlete.groupId}</span>
                         </div>
                       </td>
-                      <td className="px-4 py-4 font-mono font-black text-slate-900 text-[15px]">{m ? (m.sRPE || 0).toFixed(1) : '---'}</td>
+                      <td className="px-4 py-4 font-mono font-black text-slate-700 text-[13px]">
+                        {t && t.planned > 0 ? (
+                          <div className="flex flex-col items-center">
+                            <span>{t.done}/{t.planned}</span>
+                            {t.skipped > 0 && <span className="text-[9px] text-red-500 font-bold uppercase">{t.skipped} não fez</span>}
+                          </div>
+                        ) : '-'}
+                      </td>
+                      <td className="px-4 py-4 font-mono font-black text-slate-900 text-[15px]">{t && t.done > 0 ? Math.round(t.load) : '---'}</td>
                       <td className="px-2 py-4">
-                        {m ? (
-                          <div className={`px-2 h-8 mx-auto flex items-center justify-center rounded-lg font-black text-[10px] shadow-sm ${getNegativeColor(modality === 'gym' ? m.gymRpe! : m.rpe)}`}>
-                            {modality === 'both' 
-                              ? `${m.rpe.toFixed(1)} / ${(m.gymRpe || 0).toFixed(1)}`
-                              : modality === 'pool' 
-                                ? m.rpe.toFixed(1)
-                                : (m.gymRpe || 0).toFixed(1)
-                            }
+                        {t && t.pse != null ? (
+                          <div className={`w-10 h-8 mx-auto flex items-center justify-center rounded-lg font-black text-xs shadow-sm ${getNegativeColor(t.pse)}`}>
+                            {t.pse.toFixed(1)}
                           </div>
                         ) : '-'}
                       </td>
                       <td className="px-2 py-4">
-                        {m ? (
-                          <div className={`px-2 h-8 mx-auto flex items-center justify-center rounded-lg font-black text-[10px] shadow-sm ${getPositiveColor(modality === 'gym' ? m.gymPsr! : m.psr)}`}>
-                            {modality === 'both' 
-                              ? `${m.psr.toFixed(1)} / ${(m.gymPsr || 0).toFixed(1)}`
-                              : modality === 'pool' 
-                                ? m.psr.toFixed(1)
-                                : (m.gymPsr || 0).toFixed(1)
-                            }
+                        {t && t.psr != null ? (
+                          <div className={`w-10 h-8 mx-auto flex items-center justify-center rounded-lg font-black text-xs shadow-sm ${getPositiveColor(t.psr)}`}>
+                            {t.psr.toFixed(1)}
                           </div>
                         ) : '-'}
                       </td>
+                      <td className="px-4 py-4 font-mono font-black text-slate-700 text-[13px]">{t && t.weekLoad > 0 ? Math.round(t.weekLoad) : '-'}</td>
                       <td className="px-2 py-4">
                         {m ? (
                           <div className={`w-10 h-8 mx-auto flex items-center justify-center rounded-lg font-black text-xs shadow-sm ${getNegativeColor(m.fatigue)}`}>
@@ -274,7 +382,7 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [] }) => {
                   );
                 })
               ) : (
-                stats.teamAverages ? (
+                (stats.teamAverages || training.team.planned > 0) ? (
                   <tr className="bg-white animate-in fade-in border-t-2 border-primary/20">
                     <td className="px-6 py-10 border-r border-slate-200 text-left sticky left-0 bg-white z-10">
                        <div className="flex items-center gap-3">
@@ -285,60 +393,66 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [] }) => {
                           </div>
                        </div>
                     </td>
-                    <td className="px-4 py-10 font-mono font-black text-primary text-2xl italic">{stats.teamAverages.sRPE.toFixed(1)}</td>
-                    <td className="px-2 py-10">
-                      <div className={`w-32 h-12 mx-auto flex items-center justify-center rounded-xl font-black text-sm shadow-lg ${getNegativeColor(modality === 'gym' ? stats.teamAverages.gymRpe : stats.teamAverages.rpe)}`}>
-                        {modality === 'both' 
-                          ? `${stats.teamAverages.rpe.toFixed(1)} / ${stats.teamAverages.gymRpe.toFixed(1)}`
-                          : modality === 'pool' 
-                            ? stats.teamAverages.rpe.toFixed(1)
-                            : stats.teamAverages.gymRpe.toFixed(1)
-                        }
-                      </div>
+                    <td className="px-4 py-10 font-mono font-black text-slate-700 text-lg">
+                      {training.team.planned > 0 ? `${training.team.done}/${training.team.planned}` : '-'}
                     </td>
+                    <td className="px-4 py-10 font-mono font-black text-primary text-2xl italic">{training.team.load != null ? Math.round(training.team.load) : '---'}</td>
                     <td className="px-2 py-10">
-                      <div className={`w-32 h-12 mx-auto flex items-center justify-center rounded-xl font-black text-sm shadow-lg ${getPositiveColor(modality === 'gym' ? stats.teamAverages.gymPsr : stats.teamAverages.psr)}`}>
-                        {modality === 'both' 
-                          ? `${stats.teamAverages.psr.toFixed(1)} / ${stats.teamAverages.gymPsr.toFixed(1)}`
-                          : modality === 'pool' 
-                            ? stats.teamAverages.psr.toFixed(1)
-                            : stats.teamAverages.gymPsr.toFixed(1)
-                        }
-                      </div>
+                      {training.team.pse != null ? (
+                        <div className={`w-14 h-12 mx-auto flex items-center justify-center rounded-xl font-black text-lg shadow-lg ${getNegativeColor(training.team.pse)}`}>
+                          {training.team.pse.toFixed(1)}
+                        </div>
+                      ) : '-'}
                     </td>
                     <td className="px-2 py-10">
-                      <div className={`w-14 h-12 mx-auto flex items-center justify-center rounded-xl font-black text-lg shadow-lg ${getNegativeColor(stats.teamAverages.fatigue)}`}>
-                        {stats.teamAverages.fatigue.toFixed(1)}
-                      </div>
+                      {training.team.psr != null ? (
+                        <div className={`w-14 h-12 mx-auto flex items-center justify-center rounded-xl font-black text-lg shadow-lg ${getPositiveColor(training.team.psr)}`}>
+                          {training.team.psr.toFixed(1)}
+                        </div>
+                      ) : '-'}
                     </td>
-                    <td className="px-2 py-10">
-                      <div className={`w-14 h-12 mx-auto flex items-center justify-center rounded-xl font-black text-lg shadow-lg ${getNegativeColor(stats.teamAverages.stress)}`}>
-                        {stats.teamAverages.stress.toFixed(1)}
-                      </div>
+                    <td className="px-4 py-10 font-mono font-black text-slate-700 text-lg">
+                      {training.team.weekLoad ? Math.round(training.team.weekLoad) : '-'}
                     </td>
-                    <td className="px-2 py-10">
-                      <div className={`w-14 h-12 mx-auto flex items-center justify-center rounded-xl font-black text-lg shadow-lg ${getPositiveColor(stats.teamAverages.mood)}`}>
-                        {stats.teamAverages.mood.toFixed(1)}
-                      </div>
-                    </td>
-                    <td className="px-2 py-10">
-                      <div className={`w-14 h-12 mx-auto flex items-center justify-center rounded-xl font-black text-lg shadow-lg ${getNegativeColor(stats.teamAverages.soreness)}`}>
-                        {stats.teamAverages.soreness.toFixed(1)}
-                      </div>
-                    </td>
-                    <td className="px-4 py-10">
-                       <span className="text-2xl font-black text-slate-700 italic font-mono">{stats.teamAverages.sleep.toFixed(1)}h</span>
-                    </td>
-                    <td className="px-6 py-10">
-                      <div className="flex flex-col items-center justify-center gap-2">
-                        <div className="w-10 h-10 rounded-full border-2 border-slate-200 shadow-xl" style={{ backgroundColor: URINE_COLORS[Math.round(stats.teamAverages.urine) - 1] || '#fff' }}></div>
-                        <span className="text-[10px] font-black text-slate-500 uppercase">Nível {stats.teamAverages.urine.toFixed(1)}</span>
-                      </div>
-                    </td>
+                    {stats.teamAverages ? (
+                      <>
+                        <td className="px-2 py-10">
+                          <div className={`w-14 h-12 mx-auto flex items-center justify-center rounded-xl font-black text-lg shadow-lg ${getNegativeColor(stats.teamAverages.fatigue)}`}>
+                            {stats.teamAverages.fatigue.toFixed(1)}
+                          </div>
+                        </td>
+                        <td className="px-2 py-10">
+                          <div className={`w-14 h-12 mx-auto flex items-center justify-center rounded-xl font-black text-lg shadow-lg ${getNegativeColor(stats.teamAverages.stress)}`}>
+                            {stats.teamAverages.stress.toFixed(1)}
+                          </div>
+                        </td>
+                        <td className="px-2 py-10">
+                          <div className={`w-14 h-12 mx-auto flex items-center justify-center rounded-xl font-black text-lg shadow-lg ${getPositiveColor(stats.teamAverages.mood)}`}>
+                            {stats.teamAverages.mood.toFixed(1)}
+                          </div>
+                        </td>
+                        <td className="px-2 py-10">
+                          <div className={`w-14 h-12 mx-auto flex items-center justify-center rounded-xl font-black text-lg shadow-lg ${getNegativeColor(stats.teamAverages.soreness)}`}>
+                            {stats.teamAverages.soreness.toFixed(1)}
+                          </div>
+                        </td>
+                        <td className="px-4 py-10">
+                           <span className="text-2xl font-black text-slate-700 italic font-mono">{stats.teamAverages.sleep.toFixed(1)}h</span>
+                        </td>
+                        <td className="px-6 py-10">
+                          <div className="flex flex-col items-center justify-center gap-2">
+                            <div className="w-10 h-10 rounded-full border-2 border-slate-200 shadow-xl" style={{ backgroundColor: URINE_COLORS[Math.round(stats.teamAverages.urine) - 1] || '#fff' }}></div>
+                            <span className="text-[10px] font-black text-slate-500 uppercase">Nível {stats.teamAverages.urine.toFixed(1)}</span>
+                          </div>
+                        </td>
+                      </>
+                    ) : (
+                      <td colSpan={6} className="px-4 py-10 text-slate-400 italic text-xs">Nenhum diário de bem-estar neste dia</td>
+                    )}
                   </tr>
                 ) : (
                   <tr>
-                    <td colSpan={10} className="py-20 text-center text-slate-400 italic text-sm">
+                    <td colSpan={11} className="py-20 text-center text-slate-400 italic text-sm">
                       Nenhum dado reportado no dia {selectedDate} para calcular médias.
                     </td>
                   </tr>
@@ -346,6 +460,17 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [] }) => {
               )}
             </tbody>
           </table>
+        </div>
+        <div className="px-5 py-3 bg-slate-50 border-t border-slate-200">
+          <p className="text-[12px] text-slate-500 leading-relaxed">
+            <strong className="text-slate-700">Carga</strong> = PSE × minutos reais de cada sessão (método de Foster). Ela mede o quanto o treino pesou, não se o atleta está bem.
+            Ex.: 60 min com PSE 3 = 180 (leve); 90 min com PSE 7 = 630 (pesado). Não existe um número certo para todos: o sinal de alerta é a carga subir muito
+            em relação às semanas anteriores do próprio atleta, principalmente junto com PSR baixo ou fadiga e dor altas.
+          </p>
+          <p className="text-[12px] text-slate-500 mt-1">
+            <strong className="text-slate-700">PSE médio</strong> = carga ÷ minutos. <strong className="text-slate-700">PSR</strong> = como o atleta terminou (0 = exausto, 10 = recuperado); não entra na conta da carga.
+            As colunas de treino seguem o filtro de tipo no topo.
+          </p>
         </div>
         <div className="p-3 bg-slate-900/50 flex justify-center border-t border-slate-800">
           <p className="text-[8px] text-slate-600 font-bold uppercase italic tracking-widest flex items-center gap-2">

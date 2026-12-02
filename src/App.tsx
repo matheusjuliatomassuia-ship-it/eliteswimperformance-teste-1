@@ -554,7 +554,7 @@ const App: React.FC = () => {
       case 'coach': return (
         <div className="space-y-8">
           <TeamManager coachId={userId} onAthletesChange={setManagedAthletes} />
-          <CoachArea metrics={metrics} athletes={managedAthletes} />
+          <CoachArea metrics={metrics} athletes={managedAthletes} coachId={userId} />
         </div>
       );
       case 'meet_records': return <MeetRecords records={meetRecords} athletes={managedAthletes} groups={managedGroups} onUpdateRecords={setMeetRecords} onSyncTimes={syncCompetitionTimes} userRole={userRole} />;

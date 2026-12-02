@@ -182,6 +182,7 @@ const FeedbackForm: React.FC<{
     if (completed === null) return 'Diga se você fez ou não fez este treino.';
     if (completed) {
       if (rpe === null) return 'Marque o seu esforço (PSE).';
+      if (psr === null) return 'Marque como você terminou o treino (PSR).';
       if (!Number.isInteger(minutesNumber) || minutesNumber < 1 || minutesNumber > 600) {
         return 'Informe quantos minutos você treinou (entre 1 e 600).';
       }
@@ -221,7 +222,7 @@ const FeedbackForm: React.FC<{
         ['Treino', plan.title],
         ['Fiz o treino', 'Sim'],
         ['Esforço (PSE)', String(rpe)],
-        ['Recuperação (PSR)', psr === null ? '—' : String(psr)],
+        ['Recuperação (PSR)', String(psr)],
         ['Duração', `${minutesNumber} min`],
         ['Carga', String((rpe ?? 0) * minutesNumber)],
         ['Comentário', notes ? 'preenchido' : '—'],
@@ -247,7 +248,7 @@ const FeedbackForm: React.FC<{
       {completed === true && (
         <div className="space-y-5">
           <Scale label="Esforço do treino (PSE)" value={rpe} onChange={setRpe} hint="0 = repouso, sem esforço · 5 = difícil · 10 = esforço máximo" />
-          <Scale label="Recuperação ao terminar (PSR)" value={psr} onChange={setPsr} hint="0 = nada recuperado, exausto · 10 = totalmente recuperado (opcional)" />
+          <Scale label="Recuperação ao terminar (PSR)" value={psr} onChange={setPsr} hint="0 = nada recuperado, exausto · 10 = totalmente recuperado" />
           <div className="space-y-2">
             <label htmlFor={`min-${plan.id}-${date}`} className={labelClass}>Quanto tempo você treinou? (minutos)</label>
             <div className="flex flex-wrap items-center gap-3">
@@ -317,6 +318,12 @@ const FeedbackForm: React.FC<{
                 </React.Fragment>
               ))}
             </dl>
+            {completed && (
+              <p className="text-[13px] text-slate-400 mb-6 leading-relaxed">
+                <strong className="text-slate-200">O que é a carga?</strong> É o esforço (PSE) vezes os minutos: mostra o quanto o treino pesou. Quanto maior, mais pesado.
+                Ex.: 60 min leves (PSE 3) = 180; 90 min puxados (PSE 7) = 630. Carga alta não é um problema sozinha: o técnico acompanha se ela sobe muito de uma semana para outra.
+              </p>
+            )}
             <div className="flex gap-3">
               <button type="button" onClick={() => setConfirming(false)} className="flex-1 py-3 rounded-2xl border border-white/10 text-slate-200 font-black text-xs uppercase tracking-widest hover:bg-white/5">
                 Voltar e revisar
