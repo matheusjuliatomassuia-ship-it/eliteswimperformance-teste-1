@@ -29,6 +29,7 @@ import {
   supabase,
 } from './supabaseSync';
 import { fetchProfile, updateProfile, changePassword, signOut, roleFromDb } from './auth';
+import { loadDailyLogs, saveDailyLog, DailyLogPart } from './data/dailyLogs';
 import { LayoutDashboard, FilePenLine, Timer, Activity, Trophy, Dumbbell, ListChecks, Clock, Megaphone, LogOut, UserCog, ClipboardList, BookOpen, Menu, X, CalendarRange, Settings, Layers, ClipboardCheck, Video, Waves, Medal, Target, Anchor } from 'lucide-react';
 
 // ─── Coleções sincronizadas com Supabase ─────────────────────────────────────
@@ -110,7 +111,7 @@ const App: React.FC = () => {
         savedGymLogs,
         savedPlans,
       ] = await Promise.all([
-        loadFromSupabase(uid, COLLECTIONS.METRICS),
+        loadDailyLogs(), // diário: tabela daily_logs
         loadFromSupabase(uid, COLLECTIONS.TIMES),
         loadFromSupabase(uid, COLLECTIONS.PB_RECORDS),
         loadFromSupabase(uid, COLLECTIONS.MEET_RECORDS),
@@ -185,6 +186,9 @@ const App: React.FC = () => {
       if (savedPlans) setPlannedSessions(savedPlans);
       if (savedMeetRecords) setMeetRecords(savedMeetRecords);
 
+      // Diários dos atletas da equipe (o banco só devolve os que o técnico pode ver)
+      setMetrics(await loadDailyLogs());
+
       // Busca atletas vinculados ao treinador pelo email
       const athleteProfiles = await loadAthletesByCoach(coachMail || '');
       console.log(`[EliteSwim] Atletas encontrados: ${athleteProfiles.length}`);
@@ -245,11 +249,6 @@ const App: React.FC = () => {
   // ─── AUTO-SAVE: persiste mudanças no Supabase ────────────────────────────────
   // Atleta salva com seu próprio userId
   // Treinador salva dados compartilhados com seu userId
-  useEffect(() => {
-    if (!userId) return;
-    debouncedSave(userId, COLLECTIONS.METRICS, metrics);
-  }, [metrics, userId]);
-
   useEffect(() => {
     if (!userId) return;
     debouncedSave(userId, COLLECTIONS.TIMES, times);
@@ -491,16 +490,21 @@ const App: React.FC = () => {
     }
   };
 
-  const handleAddMetric = (newMetric: DailyMetric) => {
+  // Salva o diário do dia na tabela daily_logs e atualiza a tela
+  const handleAddMetric = async (metric: DailyMetric, part: DailyLogPart): Promise<string | null> => {
+    const { saved, error } = await saveDailyLog(metric, userId, part);
+    if (error || !saved) return error;
+    const newMetric = saved;
     setMetrics(prev => {
       const index = prev.findIndex(m => m.athleteId === newMetric.athleteId && m.date === newMetric.date);
       if (index >= 0) {
         const updated = [...prev];
-        updated[index] = { ...updated[index], ...newMetric };
+        updated[index] = newMetric;
         return updated;
       }
       return [...prev, newMetric];
     });
+    return null;
   };
 
   useEffect(() => {

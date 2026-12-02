@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { DailyMetric } from "../../types";
+import type { DailyLogPart } from "../data/dailyLogs";
 import { URINE_COLORS } from "../../constants";
 import {
   Smile,
@@ -21,6 +22,7 @@ import {
   Flame,
   ClipboardCheck,
   MessageSquare,
+  Lock,
 } from "lucide-react";
 
 interface ScaleButtonProps {
@@ -46,6 +48,39 @@ const ScaleButton: React.FC<ScaleButtonProps> = ({
     {val}
   </button>
 );
+
+// Seletor de horário no formato 24 h (00–23), igual em qualquer navegador.
+// O <input type="time"> segue o idioma do navegador e pode aparecer com AM/PM.
+const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
+const MINUTES = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, "0"));
+
+interface TimeSelectProps {
+  value?: string;
+  onChange: (v: string) => void;
+  colorClass: string;
+  label: string;
+}
+const TimeSelect: React.FC<TimeSelectProps> = ({ value = "00:00", onChange, colorClass, label }) => {
+  const [h, m] = value.split(":");
+  // Se vier um minuto fora da lista (registro antigo), mostra ele também
+  const minuteOptions = MINUTES.includes(m) ? MINUTES : [...MINUTES, m].sort();
+  const selectClass = `flex-1 bg-slate-900 border border-white/10 rounded-xl px-3 py-3 text-xl font-black ${colorClass} outline-none focus:ring-2 focus:ring-primary/50 transition-all font-mono text-center cursor-pointer disabled:cursor-not-allowed`;
+  return (
+    <div className="flex items-center gap-2">
+      <select aria-label={`${label} - hora`} value={h} onChange={(e) => onChange(`${e.target.value}:${m}`)} className={selectClass}>
+        {HOURS.map((x) => (
+          <option key={x} value={x} className="bg-slate-900">{x}</option>
+        ))}
+      </select>
+      <span className={`text-xl font-black ${colorClass}`}>:</span>
+      <select aria-label={`${label} - minuto`} value={m} onChange={(e) => onChange(`${h}:${e.target.value}`)} className={selectClass}>
+        {minuteOptions.map((x) => (
+          <option key={x} value={x} className="bg-slate-900">{x}</option>
+        ))}
+      </select>
+    </div>
+  );
+};
 
 interface ScaleProps {
   label: string;
@@ -113,8 +148,15 @@ const DynamicScale: React.FC<ScaleProps> = ({
   );
 };
 
+// Data de hoje no fuso do aparelho (toISOString usaria o horário de Londres:
+// depois das 21h no Brasil, o registro iria para o dia seguinte)
+const todayLocal = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
 interface DailyLogProps {
-  onAddLog: (log: DailyMetric) => void;
+  onAddLog: (log: DailyMetric, part: DailyLogPart) => Promise<string | null>; // devolve mensagem de erro, se houver
   userId?: string;
   previousLogs?: DailyMetric[];
 }
@@ -124,9 +166,10 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
   );
   const [isSending, setIsSending] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [confirmPart, setConfirmPart] = useState<DailyLogPart | null>(null); // janela de confirmação aberta
 
   const [formData, setFormData] = useState<Partial<DailyMetric>>({
-    date: new Date().toISOString().split("T")[0],
+    date: todayLocal(),
     mood: 5,
     stress: 3,
     sleepQuality: 7,
@@ -143,6 +186,75 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
     notes: "",
     painInfo: { location: "", intensity: 0, notes: "" },
   });
+
+  // Registro de hoje (se já existir) e quais partes já foram enviadas
+  const today = todayLocal();
+  const todayLog = useMemo(
+    () => previousLogs?.find((l) => l.date === today),
+    [previousLogs, today],
+  );
+  const wellbeingLocked = !!todayLog?.wellbeingSubmittedAt;
+  const trainingLocked = !!todayLog?.trainingSubmittedAt;
+
+  // Mostra na tela o que já foi enviado hoje (somente leitura)
+  useEffect(() => {
+    if (!todayLog) return;
+    setFormData((prev) => ({
+      ...prev,
+      ...(todayLog.wellbeingSubmittedAt
+        ? {
+            bedtime: todayLog.bedtime,
+            wakeTime: todayLog.wakeTime,
+            sleepHours: todayLog.sleepHours,
+            sleepQuality: todayLog.sleepQuality,
+            mood: todayLog.mood,
+            stress: todayLog.stress,
+            fatigue: todayLog.fatigue,
+            soreness: todayLog.soreness,
+            urineColor: todayLog.urineColor,
+            painInfo: todayLog.painInfo,
+          }
+        : {}),
+      ...(todayLog.trainingSubmittedAt
+        ? {
+            rpe: todayLog.rpe,
+            psr: todayLog.psr,
+            gymRpe: todayLog.gymRpe,
+            gymPsr: todayLog.gymPsr,
+            notes: todayLog.notes,
+          }
+        : {}),
+    }));
+  }, [todayLog]);
+
+  const sentAt = (iso?: string) =>
+    iso ? new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "";
+
+  // Resumo mostrado na janela de confirmação
+  const summaryItems = (part: DailyLogPart): [string, string][] => {
+    const n = (v?: number) => (v ? String(v) : "—");
+    if (part === "wellbeing") {
+      return [
+        ["Deitei às", formData.bedtime || "—"],
+        ["Acordei às", formData.wakeTime || "—"],
+        ["Total dormido", `${formData.sleepHours ?? 0} h`],
+        ["Qualidade do sono", n(formData.sleepQuality)],
+        ["Humor", n(formData.mood)],
+        ["Estresse", n(formData.stress)],
+        ["Fadiga", n(formData.fatigue)],
+        ["Urina (cor)", n(formData.urineColor)],
+        ["Dor", n(formData.soreness)],
+        ["Local da dor", formData.painInfo?.location || "—"],
+      ];
+    }
+    return [
+      ["PSE água", n(formData.rpe)],
+      ["PSR água", n(formData.psr)],
+      ["PSE academia", n(formData.gymRpe)],
+      ["PSR academia", n(formData.gymPsr)],
+      ["Feedback", formData.notes ? "preenchido" : "—"],
+    ];
+  };
 
   // Cálculo de Horas de Sono
   useEffect(() => {
@@ -166,13 +278,13 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
   }, [formData.bedtime, formData.wakeTime]);
 
   const weeklyAverage = useMemo(() => {
-    if (!previousLogs || previousLogs.length === 0) return 8.2;
+    if (!previousLogs || previousLogs.length === 0) return null; // sem registros: não inventa média
     const now = new Date();
     const last7Days = previousLogs.filter((l) => {
       const d = new Date(l.date);
       return now.getTime() - d.getTime() <= 7 * 24 * 60 * 60 * 1000;
     });
-    if (last7Days.length === 0) return 8.2;
+    if (last7Days.length === 0) return null;
     const total = last7Days.reduce(
       (acc, curr) => acc + (curr.sleepHours || 0),
       0,
@@ -194,32 +306,34 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
     return Math.min(100, Math.round((total / max) * 100));
   }, [formData]);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (part: DailyLogPart) => {
+    if (isSending) return;
+    setConfirmPart(null);
     setIsSending(true);
 
     // Carga Simbolizada baseada em PSE
     const poolLoad = (formData.rpe || 0) * 90;
     const gymLoad = (formData.gymRpe || 0) * 60;
 
-    setTimeout(() => {
-      onAddLog({
+    const errorMessage = await onAddLog(
+      {
         ...formData,
-        id: Date.now().toString(),
+        date: todayLocal(),
         readinessScore,
         sRPE: poolLoad + gymLoad,
-        poolLoad,
-        gymLoad,
-        athleteId: userId || "1",
-      } as DailyMetric);
+        athleteId: userId,
+      } as DailyMetric,
+      part,
+    );
 
-      setIsSending(false);
-      setShowSuccess(true);
-      setTimeout(() => {
-        setShowSuccess(false);
-        setActiveTab("wellbeing");
-      }, 3000);
-    }, 1200);
+    setIsSending(false);
+    if (errorMessage) {
+      alert(errorMessage);
+      return;
+    }
+
+    setShowSuccess(true);
+    setTimeout(() => setShowSuccess(false), 3000);
   };
 
   const getScoreColor = (score: number) => {
@@ -243,6 +357,38 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
               <p className="text-[10px] text-emerald-100 font-bold opacity-80 uppercase">
                 Dados de elite processados com sucesso.
               </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Janela de confirmação: depois de enviar não dá para alterar */}
+      {confirmPart && (
+        <div className="fixed inset-0 z-[200] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div role="dialog" aria-modal="true" aria-labelledby="confirm-title" className="bg-surface border border-white/10 rounded-3xl p-6 md:p-8 w-full max-w-md shadow-2xl">
+            <h3 id="confirm-title" className="text-lg font-black text-white uppercase italic tracking-widest mb-2">
+              Confirmar envio
+            </h3>
+            <p className="text-sm text-slate-300 mb-5">
+              Confira se as informações estão certas. Depois de enviar,{" "}
+              <strong className="text-white">não será possível alterar</strong> o{" "}
+              {confirmPart === "wellbeing" ? "bem-estar" : "treino"} de hoje.
+            </p>
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm mb-6 bg-slate-950 rounded-2xl p-4 border border-white/5">
+              {summaryItems(confirmPart).map(([k, v]) => (
+                <React.Fragment key={k}>
+                  <dt className="text-slate-400">{k}</dt>
+                  <dd className="text-white font-bold text-right">{v}</dd>
+                </React.Fragment>
+              ))}
+            </dl>
+            <div className="flex gap-3">
+              <button type="button" onClick={() => setConfirmPart(null)} className="flex-1 py-3 rounded-2xl border border-white/10 text-slate-200 font-black text-xs uppercase tracking-widest hover:bg-white/5">
+                Voltar e revisar
+              </button>
+              <button type="button" onClick={() => handleSubmit(confirmPart)} className="flex-1 py-3 rounded-2xl bg-primary text-white font-black text-xs uppercase tracking-widest hover:bg-sky-600">
+                Confirmar envio
+              </button>
             </div>
           </div>
         </div>
@@ -320,6 +466,7 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
       <div className="min-h-[500px]">
         {activeTab === "wellbeing" && (
           <div className="grid grid-cols-1 gap-6 animate-in fade-in slide-in-from-bottom-4">
+            <fieldset disabled={wellbeingLocked} className="min-w-0 m-0 p-0 border-0">
             <div className="bg-surface border border-white/5 p-4 md:p-6 rounded-3xl space-y-8">
               <h3 className="text-sm font-black text-white uppercase italic tracking-widest border-b border-white/5 pb-4 flex items-center">
                 <Moon size={18} className="mr-2 text-indigo-400" /> Sono
@@ -333,13 +480,11 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
                       às
                     </label>
                   </div>
-                  <input
-                    type="time"
+                  <TimeSelect
+                    label="Deitei às"
                     value={formData.bedtime}
-                    onChange={(e) =>
-                      setFormData({ ...formData, bedtime: e.target.value })
-                    }
-                    className="w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-3 text-xl font-black text-primary outline-none focus:ring-2 focus:ring-primary/50 transition-all font-mono"
+                    onChange={(v) => setFormData({ ...formData, bedtime: v })}
+                    colorClass="text-primary"
                   />
                 </div>
 
@@ -350,13 +495,11 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
                       Acordei às
                     </label>
                   </div>
-                  <input
-                    type="time"
+                  <TimeSelect
+                    label="Acordei às"
                     value={formData.wakeTime}
-                    onChange={(e) =>
-                      setFormData({ ...formData, wakeTime: e.target.value })
-                    }
-                    className="w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-3 text-xl font-black text-emerald-400 outline-none focus:ring-2 focus:ring-emerald-400/50 transition-all font-mono"
+                    onChange={(v) => setFormData({ ...formData, wakeTime: v })}
+                    colorClass="text-emerald-400"
                   />
                 </div>
               </div>
@@ -383,7 +526,7 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
                     Média Semanal
                   </span>
                   <p className="text-3xl font-black italic font-mono text-emerald-400">
-                    {weeklyAverage}
+                    {weeklyAverage ?? "--"}
                     <span className="text-sm text-emerald-500 ml-1">h</span>
                   </p>
                 </div>
@@ -471,24 +614,32 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
                 />
                 <button
                   type="button"
-                  onClick={handleSubmit}
+                  onClick={() => setConfirmPart("wellbeing")}
                   disabled={isSending}
                   className={`w-full bg-primary hover:bg-sky-600 disabled:opacity-50 disabled:cursor-not-allowed text-white font-black py-4 rounded-2xl shadow-[0_10px_30px_rgba(14,165,233,0.3)] transition-all flex items-center justify-center gap-3 uppercase italic tracking-widest text-sm active:scale-95 border-b-4 border-sky-700 mt-2`}
                 >
-                  {isSending ? (
+                  {wellbeingLocked ? (
+                    <Lock size={18} />
+                  ) : isSending ? (
                     <Loader2 size={18} className="animate-spin" />
                   ) : (
                     <Send size={18} />
                   )}
-                  {isSending ? "Sincronizando..." : "Enviar Telemetria"}
+                  {wellbeingLocked
+                    ? `Enviado hoje às ${sentAt(todayLog?.wellbeingSubmittedAt)}`
+                    : isSending
+                      ? "Sincronizando..."
+                      : "Enviar Telemetria"}
                 </button>
               </div>
             </div>
+            </fieldset>
           </div>
         )}
 
         {activeTab === "training" && (
           <div className="grid grid-cols-1 gap-6 animate-in fade-in slide-in-from-bottom-4">
+            <fieldset disabled={trainingLocked} className="min-w-0 m-0 p-0 border-0">
             {/* Piscina */}
             <div className="bg-surface border border-white/5 p-4 md:p-8 rounded-3xl space-y-12">
               <h3 className="text-sm font-black text-white uppercase italic tracking-widest border-b border-white/5 pb-4 flex items-center">
@@ -553,19 +704,26 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
               <div className="pt-4 border-t border-white/5">
                 <button
                   type="button"
-                  onClick={handleSubmit}
+                  onClick={() => setConfirmPart("training")}
                   disabled={isSending}
                   className={`w-full bg-primary hover:bg-sky-600 disabled:opacity-50 disabled:cursor-not-allowed text-white font-black py-4 rounded-2xl shadow-[0_10px_30px_rgba(14,165,233,0.3)] transition-all flex items-center justify-center gap-3 uppercase italic tracking-widest text-sm active:scale-95 border-b-4 border-sky-700 mt-2`}
                 >
-                  {isSending ? (
+                  {trainingLocked ? (
+                    <Lock size={18} />
+                  ) : isSending ? (
                     <Loader2 size={18} className="animate-spin" />
                   ) : (
                     <Send size={18} />
                   )}
-                  {isSending ? "Sincronizando..." : "Enviar Telemetria"}
+                  {trainingLocked
+                    ? `Enviado hoje às ${sentAt(todayLog?.trainingSubmittedAt)}`
+                    : isSending
+                      ? "Sincronizando..."
+                      : "Enviar Telemetria"}
                 </button>
               </div>
             </div>
+            </fieldset>
           </div>
         )}
       </div>

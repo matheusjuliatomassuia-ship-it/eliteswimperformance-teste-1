@@ -225,6 +225,8 @@ export interface DailyMetric {
   trainingLoad: number;
   poolLoad: number;
   gymLoad: number;
+  wellbeingSubmittedAt?: string; // quando o bem-estar do dia foi enviado (vazio = ainda não)
+  trainingSubmittedAt?: string;  // quando o treino do dia foi enviado (vazio = ainda não)
 }
 
 export interface SwimTime {
