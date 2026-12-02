@@ -1,6 +1,7 @@
 // Equipes, grupos de treino e convites (tabelas teams, team_members,
 // team_groups, team_group_members e team_invites).
 // As regras do banco (RLS) garantem que cada técnico só mexe nas próprias equipes.
+import { normalizeCategory } from '../../constants';
 import { supabase } from '../supabaseSync';
 import { AthleteProfile } from '../../types';
 
@@ -126,7 +127,7 @@ export function athletesFromTeams(teams: CoachTeam[]): AthleteProfile[] {
         byId.set(a.id, {
           id: a.id,
           name: a.name,
-          groupId: a.category || 'Geral',
+          groupId: normalizeCategory(a.category) || 'Geral', // código da categoria (ex.: juvenil2)
           birthDate: a.birthDate,
           gender: a.gender,
           photoUrl: a.photoUrl,

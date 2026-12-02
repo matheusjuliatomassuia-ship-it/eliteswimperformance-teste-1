@@ -1,5 +1,5 @@
 
-import { DailyMetric, SwimTime, BodyComposition, Stroke, Course, Competition, Strategy, GymExercise, GymLog, Note, SwimStandard, Resource, PlannedSession, Group, WorkoutDefinition, AthleteProfile, PhysicalAssessment, BiomechanicsAnalysis } from './types';
+import { DailyMetric, SwimTime, BodyComposition, Stroke, Course, Competition, Strategy, GymExercise, GymLog, Note, SwimStandard, Resource, PlannedSession, Group, AthleteProfile, PhysicalAssessment, BiomechanicsAnalysis } from './types';
 
 /**
  * Converte string de tempo (MM:SS.CC ou SS.CC) para segundos (number)
@@ -44,6 +44,8 @@ export const normalizeSwimTime = (raw: string): string => {
 
 export const URINE_COLORS = ['#fcfcb8', '#fcf46c', '#fae841', '#f5d625', '#dca909', '#b8860b', '#856108'];
 
+// Categorias fixas da natação (usadas nos filtros por categoria das telas).
+// O atleta escolhe a dele no Perfil. (Cálculo automático pela idade: etapa 4.)
 export const MOCK_GROUPS: Group[] = [
   { id: 'mirim', name: 'MIRIM' },
   { id: 'petiz1', name: 'PETIZ 1' },
@@ -57,13 +59,14 @@ export const MOCK_GROUPS: Group[] = [
   { id: 'senior', name: 'SÊNIOR' }
 ];
 
-export const MOCK_WORKOUT_TYPES: WorkoutDefinition[] = [
-  { id: 'wt1', name: 'Natação', active: true },
-  { id: 'wt2', name: 'Musculação', active: true },
-  { id: 'wt3', name: 'Preparação Física', active: true },
-  { id: 'wt4', name: 'Fisioterapia', active: true },
-];
+// Converte a categoria escrita no perfil ("Juvenil 2", "JÚNIOR 1") no código da lista ("juvenil2", "junior1").
+// Devolve '' quando não reconhece.
+export const normalizeCategory = (text: string | null | undefined): string => {
+  const key = (text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  return MOCK_GROUPS.some(g => g.id === key) ? key : '';
+};
 
+// Sem atletas de exemplo: os atletas vêm das contas e equipes (sem dados pessoais no código)
 export const MOCK_ATHLETE_PROFILES: AthleteProfile[] = [];
 
 export const MOCK_BIOMECHANICS: BiomechanicsAnalysis[] = [];

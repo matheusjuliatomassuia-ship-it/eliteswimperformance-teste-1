@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { User, Mail, Shield, Award, MapPin, Camera, KeyRound, Calendar, ChevronRight, Trash2, Plus, Save, LogOut, Settings, ShieldCheck, RefreshCw, CloudUpload, Sparkles, Database, CheckCircle2, Lock, FileText, Link as LinkIcon, UserPlus, Eye, EyeOff } from 'lucide-react';
 import { UserRole } from '../../types';
+import { MOCK_GROUPS, normalizeCategory } from '../../constants';
 import AthleteTeams from './AthleteTeams';
 interface ProfileProps {
   user: {
@@ -178,8 +179,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
         <button onClick={onLogout} className="bg-danger/10 text-danger border border-danger/20 hover:bg-danger hover:text-white px-8 py-3 rounded-xl font-black text-[10px] uppercase tracking-widest transition-all shadow-lg italic flex items-center gap-2 flex-shrink-0"><LogOut size={16} /> Logout</button>
       </div>
 
-      {/* Vínculo com Treinador (Exclusivo Atleta) */}
-      {/* Equipe: o atleta entra com o código do técnico (substitui o antigo vínculo por e-mail) */}
+      {/* Equipes: o atleta entra com o código de convite do técnico (o vínculo por e-mail saiu) */}
       {user.role === 'Athlete' && <AthleteTeams athleteId={user.id} />}
 
       {/* Profile Parameters */}
@@ -216,6 +216,19 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
 
             <div className="space-y-2">
               <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Categoria</label>
+              {user.role === 'Athlete' ? (
+                // Lista fixa: assim os filtros por categoria das telas funcionam.
+                // Categorias já digitadas antes ("Juvenil 2") são reconhecidas.
+                <select
+                  name="category"
+                  value={MOCK_GROUPS.find(g => g.id === normalizeCategory(formData.category))?.name || ''}
+                  onChange={handleChange}
+                  className="w-full p-4 bg-white border border-slate-200 rounded-xl font-bold text-black outline-none focus:ring-2 focus:ring-primary shadow-sm transition-all"
+                >
+                  <option value="">Escolha sua categoria</option>
+                  {MOCK_GROUPS.map(g => <option key={g.id} value={g.name}>{g.name}</option>)}
+                </select>
+              ) : (
               <input 
                 type="text" 
                 name="category" 
@@ -224,6 +237,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
                 placeholder="Ex: Juvenil 2" 
                 className="w-full p-4 bg-white border border-slate-200 rounded-xl font-bold text-black outline-none focus:ring-2 focus:ring-primary shadow-sm transition-all" 
               />
+              )}
             </div>
 
             <div className="space-y-2">

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { MOCK_METRICS, MOCK_TIMES, MOCK_BODY, MOCK_COMPETITIONS, MOCK_STRATEGIES, MOCK_PLANS, MOCK_ATHLETE_PROFILES, MOCK_GROUPS, MOCK_WORKOUT_TYPES, MOCK_ASSESSMENTS, MOCK_BIOMECHANICS, MOCK_RESOURCES, timeToSeconds } from '../constants';
-import { DailyMetric, UserRole, SwimTime, BodyComposition, WorkoutPlan, PlannedSession, AthleteProfile, Group, WorkoutDefinition, Competition, Strategy, PhysicalAssessment, BiomechanicsAnalysis, MeetRecord, Resource, Course, GymLog } from '../types';
+import { MOCK_METRICS, MOCK_TIMES, MOCK_BODY, MOCK_COMPETITIONS, MOCK_STRATEGIES, MOCK_PLANS, MOCK_ATHLETE_PROFILES, MOCK_GROUPS, MOCK_ASSESSMENTS, MOCK_BIOMECHANICS, MOCK_RESOURCES, timeToSeconds } from '../constants';
+import { DailyMetric, UserRole, SwimTime, BodyComposition, WorkoutPlan, PlannedSession, AthleteProfile, Competition, Strategy, PhysicalAssessment, BiomechanicsAnalysis, MeetRecord, Resource, Course, GymLog } from '../types';
 import Dashboard from './components/Dashboard';
 import DailyLog from './components/DailyLog';
 import Performance from './components/Performance';
@@ -19,7 +19,6 @@ import Profile from './components/Profile';
 import CoachArea from './components/CoachArea';
 import Resources from './components/Resources';
 import Planning from './components/Planning';
-import CoachRegistrations from './components/CoachRegistrations';
 import Assessments from './components/Assessments';
 import Biomechanics from './components/Biomechanics';
 import MeetRecords from './components/MeetRecords';
@@ -35,7 +34,7 @@ import { fetchProfile, updateProfile, changePassword, signOut, roleFromDb } from
 import { loadDailyLogs, saveDailyLog, DailyLogPart } from './data/dailyLogs';
 import { loadCoachTeams, athletesFromTeams } from './data/teams';
 import { loadSwimTimes, insertSwimTimes, deleteSwimTimes, loadPbRecords, savePbRecords, PbRecords } from './data/swimTimes';
-import { LayoutDashboard, FilePenLine, Timer, Activity, Trophy, Dumbbell, ListChecks, Clock, Megaphone, LogOut, UserCog, ClipboardList, BookOpen, Menu, X, CalendarRange, Settings, Layers, ClipboardCheck, Video, Waves, Medal, Target, Anchor } from 'lucide-react';
+import { LayoutDashboard, FilePenLine, Timer, Activity, Trophy, Dumbbell, ListChecks, Clock, Megaphone, LogOut, UserCog, ClipboardList, BookOpen, Menu, X, CalendarRange, Layers, ClipboardCheck, Video, Waves, Medal, Target, Anchor } from 'lucide-react';
 
 // ─── Coleções sincronizadas com Supabase ─────────────────────────────────────
 // Cada string é o nome da "collection" na tabela data_store
@@ -53,8 +52,6 @@ const COLLECTIONS = {
   ASSESSMENTS: 'assessments',
   BIOMECHANICS: 'biomechanics',
   MANAGED_ATHLETES: 'managedAthletes',
-  MANAGED_GROUPS: 'managedGroups',
-  MANAGED_WORKOUTS: 'managedWorkouts',
   RESOURCES: 'resources',
 };
 
@@ -95,8 +92,8 @@ const App: React.FC = () => {
   const [biomechanics, setBiomechanics] = useState<BiomechanicsAnalysis[]>([]);
   const [plannedSessions, setPlannedSessions] = useState<PlannedSession[]>([]);
   const [managedAthletes, setManagedAthletes] = useState<AthleteProfile[]>(MOCK_ATHLETE_PROFILES);
-  const [managedGroups, setManagedGroups] = useState<Group[]>(MOCK_GROUPS);
-  const [managedWorkouts, setManagedWorkouts] = useState<WorkoutDefinition[]>(MOCK_WORKOUT_TYPES);
+  // Categorias fixas (Mirim a Sênior), usadas nos filtros das telas
+  const managedGroups = MOCK_GROUPS;
 
   // ─── CARREGAR DADOS DO SUPABASE após login ───────────────────────────────────
  const loadUserData = useCallback(async (uid: string, role: UserRole, coachMail?: string) => {
@@ -168,16 +165,12 @@ const App: React.FC = () => {
       const [
         savedCompetitions,
         savedStrategies,
-        savedGroups,
-        savedWorkouts,
         savedResources,
         savedPlans,
         savedMeetRecords,
       ] = await Promise.all([
         loadFromSupabase(uid, COLLECTIONS.COMPETITIONS),
         loadFromSupabase(uid, COLLECTIONS.STRATEGIES),
-        loadFromSupabase(uid, COLLECTIONS.MANAGED_GROUPS),
-        loadFromSupabase(uid, COLLECTIONS.MANAGED_WORKOUTS),
         loadFromSupabase(uid, COLLECTIONS.RESOURCES),
         loadFromSupabase(uid, COLLECTIONS.PLANS),
         loadFromSupabase(uid, COLLECTIONS.MEET_RECORDS),
@@ -185,8 +178,6 @@ const App: React.FC = () => {
 
       if (savedCompetitions) setCompetitions(savedCompetitions);
       if (savedStrategies) setStrategies(savedStrategies);
-      if (savedGroups) setManagedGroups(savedGroups);
-      if (savedWorkouts) setManagedWorkouts(savedWorkouts);
       if (savedResources) setResources(savedResources);
       if (savedPlans) setPlannedSessions(savedPlans);
       if (savedMeetRecords) setMeetRecords(savedMeetRecords);
@@ -306,16 +297,6 @@ const App: React.FC = () => {
 
   useEffect(() => {
     if (!userId || userRole !== 'Coach') return;
-    debouncedSave(userId, COLLECTIONS.MANAGED_GROUPS, managedGroups);
-  }, [managedGroups, userId, userRole]);
-
-  useEffect(() => {
-    if (!userId || userRole !== 'Coach') return;
-    debouncedSave(userId, COLLECTIONS.MANAGED_WORKOUTS, managedWorkouts);
-  }, [managedWorkouts, userId, userRole]);
-
-  useEffect(() => {
-    if (!userId || userRole !== 'Coach') return;
     debouncedSave(userId, COLLECTIONS.RESOURCES, resources);
   }, [resources, userId, userRole]);
 
@@ -349,8 +330,6 @@ const App: React.FC = () => {
     setBiomechanics([]);
     setPlannedSessions([]);
     setManagedAthletes(MOCK_ATHLETE_PROFILES);
-    setManagedGroups(MOCK_GROUPS);
-    setManagedWorkouts(MOCK_WORKOUT_TYPES);
     setCurrentTab('log');
   }, []);
 
@@ -566,7 +545,6 @@ const App: React.FC = () => {
       case 'records': return <MyTimes data={pbRecords} onUpdate={handleUpdatePbRecords} userRole={userRole} athletes={managedAthletes} currentUserId={userId} forcedCategory={userCategory} onGlobalSync={handleAddTime} />;
       case 'strategy': return <StrategyComponent competitions={competitions} strategies={strategies} onUpdateCompetitions={setCompetitions} onUpdateStrategies={setStrategies} userRole={userRole} currentUserId={userId} />;
       case 'log': return <DailyLog onAddLog={handleAddMetric} userId={userId} previousLogs={metrics.filter(m => m.athleteId === userId)} />;
-      case 'registrations': return <CoachRegistrations athletes={managedAthletes} groups={managedGroups} workoutTypes={managedWorkouts} onUpdateAthletes={setManagedAthletes} onUpdateGroups={setManagedGroups} onUpdateWorkoutTypes={setManagedWorkouts} />;
       case 'assessments': return <Assessments userRole={userRole} assessments={assessments} athletes={managedAthletes} onUpdateAssessments={setAssessments} currentUserId={userId} />;
       case 'biomechanics': return <Biomechanics userRole={userRole} analyses={biomechanics} athletes={managedAthletes} onUpdateAnalyses={setBiomechanics} onDeleteAnalysis={(id) => setBiomechanics(prev => prev.filter(b => b.id !== id))} currentUserId={userId} />;
       case 'announcements': return <Announcements userRole={userRole} userName={userName} />;
@@ -587,7 +565,6 @@ const App: React.FC = () => {
     { id: 'meet_records', label: 'COMPETIÇÕES', icon: Medal },
     { id: 'performance', label: 'TEMPOS', icon: Timer },
     { id: 'records', label: 'RECORDES', icon: Trophy },
-    { id: 'registrations', label: 'CADASTROS', icon: Settings },
   ] : [
     { id: 'log', label: 'DIÁRIO', icon: FilePenLine },
     { id: 'performance', label: 'TEMPOS', icon: Timer },
