@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { MOCK_METRICS, MOCK_TIMES, MOCK_BODY, MOCK_PLANS, MOCK_ATHLETE_PROFILES, MOCK_GROUPS, MOCK_ASSESSMENTS, MOCK_BIOMECHANICS, MOCK_RESOURCES, timeToSeconds } from '../constants';
-import { DailyMetric, UserRole, SwimTime, BodyComposition, WorkoutPlan, PlannedSession, AthleteProfile, Competition, PhysicalAssessment, BiomechanicsAnalysis, Resource, Course, GymLog } from '../types';
+import { MOCK_METRICS, MOCK_TIMES, MOCK_BODY, MOCK_PLANS, MOCK_ATHLETE_PROFILES, MOCK_GROUPS, MOCK_ASSESSMENTS, MOCK_BIOMECHANICS, timeToSeconds } from '../constants';
+import { DailyMetric, UserRole, SwimTime, BodyComposition, WorkoutPlan, PlannedSession, AthleteProfile, Competition, PhysicalAssessment, BiomechanicsAnalysis, Course, GymLog } from '../types';
 import Dashboard from './components/Dashboard';
 import DailyLog from './components/DailyLog';
 import Performance from './components/Performance';
@@ -50,7 +50,6 @@ const COLLECTIONS = {
   ASSESSMENTS: 'assessments',
   BIOMECHANICS: 'biomechanics',
   MANAGED_ATHLETES: 'managedAthletes',
-  RESOURCES: 'resources',
 };
 
 const App: React.FC = () => {
@@ -79,7 +78,6 @@ const App: React.FC = () => {
   const [metrics, setMetrics] = useState<DailyMetric[]>([]);
   const [times, setTimes] = useState<SwimTime[]>([]);
   const [pbRecords, setPbRecords] = useState<Record<string, Record<string, Record<string, string>>>>({});
-  const [resources, setResources] = useState<Resource[]>(MOCK_RESOURCES);
   const [bodyData, setBodyData] = useState<BodyComposition[]>([]);
   const [gymPlans, setGymPlans] = useState<WorkoutPlan[]>([]);
   const [gymLogs, setGymLogs] = useState<GymLog[]>([]);
@@ -143,29 +141,18 @@ const App: React.FC = () => {
         const [
           coachAssessments,
           coachBiomechanics,
-          coachResources,
         ] = await Promise.all([
           loadFromSupabase(coachId, COLLECTIONS.ASSESSMENTS),
           loadFromSupabase(coachId, COLLECTIONS.BIOMECHANICS),
-          loadFromSupabase(coachId, COLLECTIONS.RESOURCES),
         ]);
 
         if (coachAssessments) setAssessments(coachAssessments);
         if (coachBiomechanics) setBiomechanics(coachBiomechanics);
-        if (coachResources) setResources(coachResources);
       }
 
     } else {
       // ── Treinador: carrega seus dados + dados dos atletas ──
-      const [
-        savedResources,
-        savedPlans,
-      ] = await Promise.all([
-        loadFromSupabase(uid, COLLECTIONS.RESOURCES),
-        loadFromSupabase(uid, COLLECTIONS.PLANS),
-      ]);
-
-      if (savedResources) setResources(savedResources);
+      const savedPlans = await loadFromSupabase(uid, COLLECTIONS.PLANS);
       if (savedPlans) setPlannedSessions(savedPlans);
 
       // Atletas de todas as equipes do técnico (tabelas teams e team_members)
@@ -266,11 +253,6 @@ const App: React.FC = () => {
     debouncedSave(userId, COLLECTIONS.BIOMECHANICS, biomechanics);
   }, [biomechanics, userId]);
 
-  useEffect(() => {
-    if (!userId || userRole !== 'Coach') return;
-    debouncedSave(userId, COLLECTIONS.RESOURCES, resources);
-  }, [resources, userId, userRole]);
-
   // ─── SESSÃO (Supabase Auth) ───────────────────────────────────────────
   // Volta tudo ao estado inicial (usado ao sair, para o próximo usuário não ver dados de quem saiu)
   const resetUserState = useCallback(() => {
@@ -290,7 +272,6 @@ const App: React.FC = () => {
     setMetrics([]);
     setTimes([]);
     setPbRecords({});
-    setResources(MOCK_RESOURCES);
     setBodyData([]);
     setGymPlans([]);
     setGymLogs([]);
@@ -528,10 +509,10 @@ const App: React.FC = () => {
       case 'log': return <DailyLog onAddLog={handleAddMetric} userId={userId} previousLogs={metrics.filter(m => m.athleteId === userId)} />;
       case 'assessments': return <Assessments userRole={userRole} assessments={assessments} athletes={managedAthletes} onUpdateAssessments={setAssessments} currentUserId={userId} />;
       case 'biomechanics': return <Biomechanics userRole={userRole} analyses={biomechanics} athletes={managedAthletes} onUpdateAnalyses={setBiomechanics} onDeleteAnalysis={(id) => setBiomechanics(prev => prev.filter(b => b.id !== id))} currentUserId={userId} />;
-      case 'announcements': return <Announcements userRole={userRole} userName={userName} />;
+      case 'announcements': return <Announcements userRole={userRole} userId={userId} userName={userName} />;
       case 'planning': return <Planning plans={plannedSessions} metrics={metrics} onUpdatePlans={setPlannedSessions} userRole={userRole} onNavigate={setCurrentTab} />;
       case 'profile': return <Profile user={{ id: userId, name: userName, email: userEmail, role: userRole, photoUrl: userPhoto, club: userClub, category: userCategory, birthDate: userBirthDate, gender: userGender, state: userState, country: userCountry, coachEmail: coachEmail }} onLogout={handleLogout} onUpdateUser={handleUpdateUser} onChangePassword={changePassword} />;
-      case 'resources': return <Resources resources={resources} onUpdateResources={setResources} userRole={userRole} />;
+      case 'resources': return <Resources userRole={userRole} userId={userId} />;
       case 'dashboard': return <Dashboard metrics={metrics} userRole={userRole} athletes={managedAthletes} groups={managedGroups} competitions={competitions} />;
       default: return <DailyLog onAddLog={handleAddMetric} userId={userId} previousLogs={metrics.filter(m => m.athleteId === userId)} />;
     }
