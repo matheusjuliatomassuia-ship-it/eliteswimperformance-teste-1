@@ -32,6 +32,7 @@ import {
 import { fetchProfile, updateProfile, changePassword, signOut, roleFromDb } from './auth';
 import { loadDailyLogs, saveDailyLog, DailyLogPart } from './data/dailyLogs';
 import { loadCoachTeams, athletesFromTeams } from './data/teams';
+import { loadSwimTimes, insertSwimTimes, deleteSwimTimes, loadPbRecords, savePbRecords, PbRecords } from './data/swimTimes';
 import { LayoutDashboard, FilePenLine, Timer, Activity, Trophy, Dumbbell, ListChecks, Clock, Megaphone, LogOut, UserCog, ClipboardList, BookOpen, Menu, X, CalendarRange, Settings, Layers, ClipboardCheck, Video, Waves, Medal, Target, Anchor } from 'lucide-react';
 
 // ─── Coleções sincronizadas com Supabase ─────────────────────────────────────
@@ -114,8 +115,8 @@ const App: React.FC = () => {
         savedPlans,
       ] = await Promise.all([
         loadDailyLogs(), // diário: tabela daily_logs
-        loadFromSupabase(uid, COLLECTIONS.TIMES),
-        loadFromSupabase(uid, COLLECTIONS.PB_RECORDS),
+        loadSwimTimes(),  // tempos: tabela swim_times
+        loadPbRecords(),  // recordes: tabela athlete_records
         loadFromSupabase(uid, COLLECTIONS.MEET_RECORDS),
         loadFromSupabase(uid, COLLECTIONS.BODY),
         loadFromSupabase(uid, COLLECTIONS.GYM_PLANS),
@@ -191,8 +192,10 @@ const App: React.FC = () => {
       // Atletas de todas as equipes do técnico (tabelas teams e team_members)
       setManagedAthletes(athletesFromTeams(await loadCoachTeams(uid)));
 
-      // Diários dos atletas da equipe (o banco só devolve os que o técnico pode ver)
+      // Diários, tempos e recordes dos atletas da equipe (o banco só devolve os permitidos)
       setMetrics(await loadDailyLogs());
+      setTimes(await loadSwimTimes());
+      setPbRecords(await loadPbRecords());
 
       // Busca atletas vinculados ao treinador pelo email
       const athleteProfiles = await loadAthletesByCoach(coachMail || '');
@@ -254,16 +257,6 @@ const App: React.FC = () => {
   // ─── AUTO-SAVE: persiste mudanças no Supabase ────────────────────────────────
   // Atleta salva com seu próprio userId
   // Treinador salva dados compartilhados com seu userId
-  useEffect(() => {
-    if (!userId) return;
-    debouncedSave(userId, COLLECTIONS.TIMES, times);
-  }, [times, userId]);
-
-  useEffect(() => {
-    if (!userId) return;
-    debouncedSave(userId, COLLECTIONS.PB_RECORDS, pbRecords);
-  }, [pbRecords, userId]);
-
   useEffect(() => {
     if (!userId) return;
     debouncedSave(userId, COLLECTIONS.MEET_RECORDS, meetRecords);
@@ -444,38 +437,62 @@ const App: React.FC = () => {
     }
   };
 
-  const handleAddTime = (newTime: SwimTime) => {
-    setTimes(prev => [...prev, newTime]);
-    const { athleteId, event, course, time, seconds } = newTime;
-    const targetAthleteId = athleteId || userId;
-    const poolKey = course === Course.LCM ? '50m' : '25m';
-    setPbRecords(prev => {
-      const updated = { ...prev };
-      if (!updated[targetAthleteId]) updated[targetAthleteId] = { '25m': {}, '50m': {} };
-      if (!updated[targetAthleteId][poolKey]) updated[targetAthleteId][poolKey] = {};
-      const currentBestString = updated[targetAthleteId][poolKey][event];
+  // Atualiza o quadro de recordes com tempos novos, sem alterar o objeto antigo
+  const mergeBestTimes = (current: PbRecords, newTimes: SwimTime[]): PbRecords => {
+    const updated: PbRecords = { ...current };
+    newTimes.forEach(({ athleteId, event, course, time, seconds }) => {
+      const targetAthleteId = athleteId || userId;
+      const poolKey = course === Course.LCM ? '50m' : '25m';
+      const athlete: Record<string, Record<string, string>> = { '25m': {}, '50m': {}, ...(updated[targetAthleteId] || {}) };
+      const pool = { ...(athlete[poolKey] || {}) };
+      const currentBestString = pool[event];
       const currentBestSeconds = (currentBestString && currentBestString !== '--:--.--') ? timeToSeconds(currentBestString) : Infinity;
-      if (seconds > 0 && seconds < currentBestSeconds) { updated[targetAthleteId][poolKey][event] = time; }
-      return updated;
+      if (seconds > 0 && seconds < currentBestSeconds) { pool[event] = time; }
+      updated[targetAthleteId] = { ...athlete, [poolKey]: pool };
     });
+    return updated;
   };
 
-  const syncCompetitionTimes = (newMeetTimes: SwimTime[]) => {
-    setTimes(prev => [...prev, ...newMeetTimes]);
-    setPbRecords(prev => {
-      const updated = { ...prev };
-      newMeetTimes.forEach(newTime => {
-        const { athleteId, event, course, time, seconds } = newTime;
-        const targetAthleteId = athleteId || userId;
-        const poolKey = course === Course.LCM ? '50m' : '25m';
-        if (!updated[targetAthleteId]) updated[targetAthleteId] = { '25m': {}, '50m': {} };
-        if (!updated[targetAthleteId][poolKey]) updated[targetAthleteId][poolKey] = {};
-        const currentBestString = updated[targetAthleteId][poolKey][event];
-        const currentBestSeconds = (currentBestString && currentBestString !== '--:--.--') ? timeToSeconds(currentBestString) : Infinity;
-        if (seconds > 0 && seconds < currentBestSeconds) { updated[targetAthleteId][poolKey][event] = time; }
-      });
-      return updated;
-    });
+  // Salva no banco o quadro de recordes só dos atletas que mudaram
+  const persistPbChanges = async (before: PbRecords, after: PbRecords) => {
+    const changed = Object.keys(after).filter(id => JSON.stringify(before[id]) !== JSON.stringify(after[id]));
+    const errors = await Promise.all(changed.map(id => savePbRecords(id, after[id])));
+    const firstError = errors.find(Boolean);
+    if (firstError) alert(firstError);
+  };
+
+  // Grava tempos novos na tabela swim_times e atualiza os recordes
+  const saveNewTimes = async (newTimes: SwimTime[]) => {
+    const { saved, error } = await insertSwimTimes(newTimes, userId);
+    if (error) { alert(error); return; }
+    setTimes(prev => [...prev, ...saved]);
+    const updatedPb = mergeBestTimes(pbRecords, saved);
+    setPbRecords(updatedPb);
+    persistPbChanges(pbRecords, updatedPb);
+  };
+
+  const handleAddTime = (newTime: SwimTime) => { saveNewTimes([newTime]); };
+
+  const syncCompetitionTimes = (newMeetTimes: SwimTime[]) => { saveNewTimes(newMeetTimes); };
+
+  // A tela de Tempos devolve a lista inteira; aqui descobrimos o que foi apagado ou incluído
+  const handleUpdateTimes = async (newList: SwimTime[]) => {
+    const newIds = new Set(newList.map(t => t.id));
+    const removedIds = times.filter(t => !newIds.has(t.id)).map(t => t.id);
+    const oldIds = new Set(times.map(t => t.id));
+    const added = newList.filter(t => !oldIds.has(t.id));
+    if (removedIds.length > 0) {
+      const error = await deleteSwimTimes(removedIds);
+      if (error) { alert(error); return; }
+      setTimes(prev => prev.filter(t => !removedIds.includes(t.id)));
+    }
+    if (added.length > 0) await saveNewTimes(added);
+  };
+
+  // Edição manual do quadro de recordes (tela Recordes)
+  const handleUpdatePbRecords = (newRecords: PbRecords) => {
+    setPbRecords(newRecords);
+    persistPbChanges(pbRecords, newRecords);
   };
 
   const handleLogout = async () => {
@@ -539,12 +556,12 @@ const App: React.FC = () => {
         </div>
       );
       case 'meet_records': return <MeetRecords records={meetRecords} athletes={managedAthletes} groups={managedGroups} onUpdateRecords={setMeetRecords} onSyncTimes={syncCompetitionTimes} userRole={userRole} />;
-      case 'performance': return <Performance times={times} onUpdate={setTimes} userRole={userRole} athletes={managedAthletes} groups={managedGroups} onSyncWithRecords={handleAddTime} currentUserId={userId} />;
+      case 'performance': return <Performance times={times} onUpdate={handleUpdateTimes} userRole={userRole} athletes={managedAthletes} groups={managedGroups} onSyncWithRecords={handleAddTime} currentUserId={userId} />;
       case 'training': return <TrainingHub userRole={userRole} plans={plannedSessions} gymPlans={gymPlans} onUpdateGymPlans={setGymPlans} gymLogs={gymLogs} onUpdateGymLogs={setGymLogs} onUpdatePlans={setPlannedSessions} preventives={[]} onUpdatePreventives={() => {}} athletes={managedAthletes} groups={managedGroups} currentUserId={userId} onSimulateAthleteView={handleSimulateAthleteView} />;
       case 'monitoring': return <Monitoring data={bodyData} metrics={metrics} plannedSessions={plannedSessions} athletes={managedAthletes} groups={managedGroups} onUpdate={setBodyData} userRole={userRole} />;
       case 'indices': return <Indices />;
       case 'calculator': return <Calculator />;
-      case 'records': return <MyTimes data={pbRecords} onUpdate={setPbRecords} userRole={userRole} athletes={managedAthletes} currentUserId={userId} forcedCategory={userCategory} onGlobalSync={handleAddTime} />;
+      case 'records': return <MyTimes data={pbRecords} onUpdate={handleUpdatePbRecords} userRole={userRole} athletes={managedAthletes} currentUserId={userId} forcedCategory={userCategory} onGlobalSync={handleAddTime} />;
       case 'strategy': return <StrategyComponent competitions={competitions} strategies={strategies} onUpdateCompetitions={setCompetitions} onUpdateStrategies={setStrategies} userRole={userRole} currentUserId={userId} />;
       case 'log': return <DailyLog onAddLog={handleAddMetric} userId={userId} previousLogs={metrics.filter(m => m.athleteId === userId)} />;
       case 'registrations': return <CoachRegistrations athletes={managedAthletes} groups={managedGroups} workoutTypes={managedWorkouts} onUpdateAthletes={setManagedAthletes} onUpdateGroups={setManagedGroups} onUpdateWorkoutTypes={setManagedWorkouts} />;

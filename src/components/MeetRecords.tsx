@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { maskSwimTime, isValidSwimTime } from '../utils/swimTime';
 import { MeetRecord, AthleteProfile, AthleteEntry, Split, SwimTime, Course, Stroke, Group } from '../../types';
 import { Trophy, Calendar, MapPin, Plus, Save, Trash2, X, ChevronDown, ChevronUp, User, List, Clock, Waves, Sparkles, CheckCircle2, Filter, CheckSquare, Square, Anchor, AlertTriangle } from 'lucide-react';
 import { timeToSeconds, MOCK_GROUPS, normalizeSwimTime } from '../../constants';
@@ -309,7 +310,7 @@ const MeetRecords: React.FC<MeetRecordsProps> = ({ records, athletes, groups, on
                                  <div className="space-y-2"><label className="text-[9px] font-black text-slate-600 uppercase flex items-center gap-1"><Filter size={10}/> Categoria</label><select value={currentAthlete?.groupId || ''} onChange={e => { const a = athletes.find(at => at.groupId === e.target.value); handleUpdateEntry(entry.id, 'athleteId', a?.id || ''); }} className="w-full p-2.5 bg-white border border-white/10 rounded-xl text-black text-xs font-bold"><option value="">Todas...</option>{groups.filter(g => meetForm.groupIds?.includes(g.id) || !meetForm.groupIds?.length).map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></div>
                                  <div className="space-y-2"><label className="text-[9px] font-black text-slate-600 uppercase">Atleta</label><select value={entry.athleteId} onChange={e => handleUpdateEntry(entry.id, 'athleteId', e.target.value)} className="w-full p-2.5 bg-white border border-white/10 rounded-xl text-black text-xs font-bold" required><option value="">Escolher...</option>{filtered.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select></div>
                                  <div className="space-y-2"><label className="text-[9px] font-black text-slate-600 uppercase">Prova</label><select value={entry.event} onChange={e => handleUpdateEntry(entry.id, 'event', e.target.value)} className="w-full p-2.5 bg-white border border-white/10 rounded-xl text-black text-xs font-bold">{(meetForm.type === 'OpenWater' ? OPEN_WATER_OPTIONS : filteredPoolOptions).map(opt => <option key={opt} value={opt}>{opt}</option>)}</select></div>
-                                 <div className="space-y-2"><label className="text-[9px] font-black text-slate-600 uppercase">Tempo</label><input type="text" value={entry.time} onChange={e => handleUpdateEntry(entry.id, 'time', e.target.value)} placeholder="0.24.50" className="w-full p-2.5 bg-white border border-white/10 rounded-xl text-black text-xs font-mono font-black italic text-center" /></div>
+                                 <div className="space-y-2"><label className="text-[9px] font-black text-slate-600 uppercase">Tempo</label><input type="text" value={entry.time} onChange={e => handleUpdateEntry(entry.id, 'time', maskSwimTime(e.target.value))} placeholder="00:24.50" inputMode="numeric" className="w-full p-2.5 bg-white border border-white/10 rounded-xl text-black text-xs font-mono font-black italic text-center" /></div>
                               </div>
                            </div>
                          );

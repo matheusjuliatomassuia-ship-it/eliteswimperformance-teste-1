@@ -1,5 +1,6 @@
 
 import React, { useState, useMemo } from 'react';
+import { maskSwimTime, isValidSwimTime } from '../utils/swimTime';
 import { 
   Trophy, Save, Waves, Activity, CheckCircle2, Calendar, Edit2, Zap, User, Info
 } from 'lucide-react';
@@ -175,10 +176,9 @@ const MyTimes: React.FC<MyTimesProps> = ({ data, onUpdate, userRole = 'Athlete',
       return;
     }
 
-    if (!updatedData[athleteKey]) updatedData[athleteKey] = { '25m': {}, '50m': {} };
-    if (!updatedData[athleteKey][poolKey]) updatedData[athleteKey][poolKey] = {};
-    
-    updatedData[athleteKey][poolKey][event] = timeToSave;
+    // Cria cópias novas em vez de alterar o objeto antigo (assim o App sabe o que mudou e salva)
+    const athleteData: Record<string, Record<string, string>> = { '25m': {}, '50m': {}, ...(updatedData[athleteKey] || {}) };
+    updatedData[athleteKey] = { ...athleteData, [poolKey]: { ...(athleteData[poolKey] || {}), [event]: timeToSave } };
     onUpdate(updatedData);
 
     setLastUpdatedEvent(event);
@@ -281,6 +281,8 @@ const MyTimes: React.FC<MyTimesProps> = ({ data, onUpdate, userRole = 'Athlete',
                                   type="text"
                                   defaultValue={isNeutralPB ? '' : pbValue}
                                   placeholder="--:--.--"
+                                  inputMode="numeric"
+                                  onChange={(e) => { e.target.value = maskSwimTime(e.target.value); }}
                                   onBlur={(e) => handleUpdateRecord(event, e.target.value)}
                                   onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
                                   className={`w-28 bg-transparent text-center font-mono font-black text-base italic outline-none border-b border-transparent focus:border-primary/50 focus:text-white transition-all ${isNeutralPB ? 'text-white/30 placeholder:text-white/20' : 'text-white'}`}

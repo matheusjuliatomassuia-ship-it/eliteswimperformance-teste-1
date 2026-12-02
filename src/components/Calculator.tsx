@@ -1,5 +1,6 @@
 
 import React, { useState, useMemo } from 'react';
+import { maskSwimTime, isValidSwimTime } from '../utils/swimTime';
 import { timeToSeconds } from '../../constants';
 import { OFFICIAL_INDICES_DATA } from '../../constants/indicesData';
 import { Timer, Target, CheckCircle2, AlertCircle } from 'lucide-react';
@@ -90,7 +91,7 @@ const Calculator: React.FC = () => {
             <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">Tempo Atual / Balizamento (00:00.00)</label>
             <div className="relative">
               <Timer className={`absolute left-3 top-3 ${gender === 'F' ? 'text-pink-500' : 'text-primary'}`} size={18} />
-              <input type="text" value={userTime} onChange={e => setUserTime(e.target.value)} placeholder="00:00.00" className={`w-full pl-10 pr-4 py-2.5 bg-white border-2 rounded-xl text-black font-mono font-black italic text-lg outline-none ${gender === 'F' ? 'border-pink-500/20' : 'border-primary/20'}`} />
+              <input type="text" value={userTime} onChange={e => setUserTime(maskSwimTime(e.target.value))} placeholder="00:00.00" inputMode="numeric" className={`w-full pl-10 pr-4 py-2.5 bg-white border-2 rounded-xl text-black font-mono font-black italic text-lg outline-none ${gender === 'F' ? 'border-pink-500/20' : 'border-primary/20'}`} />
             </div>
           </div>
           <div className="flex bg-slate-900 p-1 rounded-xl border border-white/10 h-[48px]">

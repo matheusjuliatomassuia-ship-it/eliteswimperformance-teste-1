@@ -1,5 +1,6 @@
 
 import React, { useState, useMemo } from 'react';
+import { maskSwimTime, isValidSwimTime } from '../utils/swimTime';
 import { SwimTime, Course, AthleteProfile, Group, Stroke } from '../../types';
 import { timeToSeconds } from '../../constants';
 import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine, AreaChart, Area } from 'recharts';
@@ -21,7 +22,7 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
   const isCoach = userRole === 'Coach';
   const [selectedAthleteId, setSelectedAthleteId] = useState<string>(athletes[0]?.id || currentUserId);
   const [showAddModal, setShowAddModal] = useState(false);
-  const [newTimeForm, setNewTimeForm] = useState({ event: '100m Livre', course: Course.LCM, time: '', date: new Date().toISOString().split('T')[0], type: 'Treino' as any, athleteId: isCoach ? (athletes[0]?.id || currentUserId) : currentUserId, meetName: '' });
+  const [newTimeForm, setNewTimeForm] = useState({ event: '100m Livre', course: Course.LCM, time: '', date: new Date().toLocaleDateString('en-CA'), /* hoje no fuso local, formato AAAA-MM-DD */ type: 'Treino' as any, athleteId: isCoach ? (athletes[0]?.id || currentUserId) : currentUserId, meetName: '' });
 
   // Controle de exclusão
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -77,6 +78,10 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
   const handleRegisterTime = (e: React.FormEvent) => {
     e.preventDefault(); 
     if (!newTimeForm.time) return;
+    if (!isValidSwimTime(newTimeForm.time)) {
+      alert('Tempo inválido. Digite só os números (ex.: 5645 para 00:56.45). Os segundos vão de 00 a 59.');
+      return;
+    }
     
     // Suporte para entrada flexível (MM:SS.CC ou SS.CC)
     let rawTime = newTimeForm.time.trim();
@@ -195,7 +200,7 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
                 </div>
               </div>
               <div className="space-y-1"><label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Local / Evento</label><input type="text" placeholder="Ex: Uberlândia" value={newTimeForm.meetName} onChange={e => setNewTimeForm({...newTimeForm, meetName: e.target.value})} className="w-full p-3 bg-white border border-slate-200 rounded-xl font-bold" /></div>
-              <div className="space-y-1"><label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Tempo (00:00.00)</label><input type="text" placeholder="00:00.00" value={newTimeForm.time} onChange={e => setNewTimeForm({...newTimeForm, time: e.target.value})} className="w-full p-4 bg-slate-50 border-2 border-slate-200 rounded-2xl text-primary font-mono font-black italic text-center text-3xl outline-none" /></div>
+              <div className="space-y-1"><label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Tempo (00:00.00)</label><input type="text" placeholder="00:00.00" inputMode="numeric" value={newTimeForm.time} onChange={e => setNewTimeForm({...newTimeForm, time: maskSwimTime(e.target.value)})} className="w-full p-4 bg-slate-50 border-2 border-slate-200 rounded-2xl text-primary font-mono font-black italic text-center text-3xl outline-none" /></div>
               <button type="submit" className="w-full bg-primary text-white font-black py-4 rounded-2xl shadow-lg uppercase tracking-widest text-xs italic flex items-center justify-center gap-2"><Save size={18} /> Salvar Marca</button>
             </form>
           </div>

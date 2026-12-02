@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { maskSwimTime, isValidSwimTime } from '../utils/swimTime';
 import { Competition, Strategy, Group } from '../../types';
 import { Calendar, MapPin, Target, Zap, Plus, Save, Trash2, X, ChevronRight, Edit3, Award, Users, Repeat, MessageSquare, User, List, Flag, Clock, CheckSquare, Square, FileText, AlertTriangle } from 'lucide-react';
 import { MOCK_GROUPS } from '../../constants';
@@ -221,7 +222,7 @@ const StrategyComponent: React.FC<StrategyProps> = ({
                     </div>
                     <div className="space-y-2">
                        <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Tempo de Meta (Alvo)</label>
-                       <input type="text" placeholder="00:00.00" value={newStrategy.targetTime} onChange={e => setNewStrategy({...newStrategy, targetTime: e.target.value})} className="w-full p-3 bg-white border border-white/10 rounded-xl text-black font-mono font-black italic outline-none focus:ring-1 focus:ring-primary" />
+                       <input type="text" placeholder="00:00.00" inputMode="numeric" value={newStrategy.targetTime} onChange={e => setNewStrategy({...newStrategy, targetTime: maskSwimTime(e.target.value)})} className="w-full p-3 bg-white border border-white/10 rounded-xl text-black font-mono font-black italic outline-none focus:ring-1 focus:ring-primary" />
                     </div>
                  </div>
 
@@ -262,7 +263,7 @@ const StrategyComponent: React.FC<StrategyProps> = ({
                                <span className="text-[7px] text-slate-600 block uppercase font-black">METROS</span>
                             </div>
                             <div className="col-span-3">
-                               <input type="text" placeholder="Passagem" value={s.time} onChange={e => handleUpdateSplit(idx, 'time', e.target.value)} className="w-full bg-white text-xs font-mono font-bold text-black border border-white/5 rounded p-1 focus:border-primary outline-none" />
+                               <input type="text" placeholder="Passagem" inputMode="numeric" value={s.time} onChange={e => handleUpdateSplit(idx, 'time', maskSwimTime(e.target.value))} className="w-full bg-white text-xs font-mono font-bold text-black border border-white/5 rounded p-1 focus:border-primary outline-none" />
                             </div>
                             <div className="col-span-6 relative">
                                <input type="text" placeholder="Instrução para este trecho..." value={s.instruction} onChange={e => handleUpdateSplit(idx, 'instruction', e.target.value)} className="w-full bg-white text-[10px] text-black font-bold italic border border-white/5 rounded p-1 focus:border-primary outline-none pr-8" />
