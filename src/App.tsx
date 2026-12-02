@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { MOCK_METRICS, MOCK_TIMES, MOCK_BODY, MOCK_COMPETITIONS, MOCK_STRATEGIES, MOCK_PLANS, MOCK_ATHLETE_PROFILES, MOCK_GROUPS, MOCK_ASSESSMENTS, MOCK_BIOMECHANICS, MOCK_RESOURCES, timeToSeconds } from '../constants';
-import { DailyMetric, UserRole, SwimTime, BodyComposition, WorkoutPlan, PlannedSession, AthleteProfile, Competition, Strategy, PhysicalAssessment, BiomechanicsAnalysis, MeetRecord, Resource, Course, GymLog } from '../types';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { MOCK_METRICS, MOCK_TIMES, MOCK_BODY, MOCK_STRATEGIES, MOCK_PLANS, MOCK_ATHLETE_PROFILES, MOCK_GROUPS, MOCK_ASSESSMENTS, MOCK_BIOMECHANICS, MOCK_RESOURCES, timeToSeconds } from '../constants';
+import { DailyMetric, UserRole, SwimTime, BodyComposition, WorkoutPlan, PlannedSession, AthleteProfile, Competition, Strategy, PhysicalAssessment, BiomechanicsAnalysis, Resource, Course, GymLog } from '../types';
 import Dashboard from './components/Dashboard';
 import DailyLog from './components/DailyLog';
 import Performance from './components/Performance';
@@ -21,7 +21,8 @@ import Resources from './components/Resources';
 import Planning from './components/Planning';
 import Assessments from './components/Assessments';
 import Biomechanics from './components/Biomechanics';
-import MeetRecords from './components/MeetRecords';
+import Competitions from './components/Competitions';
+import { loadCompetitions, TeamCompetition } from './data/competitions';
 import {
   saveToSupabase,
   loadFromSupabase,
@@ -42,12 +43,10 @@ const COLLECTIONS = {
   METRICS: 'metrics',
   TIMES: 'times',
   PB_RECORDS: 'pbRecords',
-  MEET_RECORDS: 'meetRecords',
   BODY: 'body',
   GYM_PLANS: 'gymPlans',
   GYM_LOGS: 'gymLogs',
   PLANS: 'plans',
-  COMPETITIONS: 'competitions',
   STRATEGIES: 'strategies',
   ASSESSMENTS: 'assessments',
   BIOMECHANICS: 'biomechanics',
@@ -81,12 +80,16 @@ const App: React.FC = () => {
   const [metrics, setMetrics] = useState<DailyMetric[]>([]);
   const [times, setTimes] = useState<SwimTime[]>([]);
   const [pbRecords, setPbRecords] = useState<Record<string, Record<string, Record<string, string>>>>({});
-  const [meetRecords, setMeetRecords] = useState<MeetRecord[]>([]);
   const [resources, setResources] = useState<Resource[]>(MOCK_RESOURCES);
   const [bodyData, setBodyData] = useState<BodyComposition[]>([]);
   const [gymPlans, setGymPlans] = useState<WorkoutPlan[]>([]);
   const [gymLogs, setGymLogs] = useState<GymLog[]>([]);
-  const [competitions, setCompetitions] = useState<Competition[]>(MOCK_COMPETITIONS);
+  // Competições da equipe (tabela team_items): calendário + resultados
+  const [teamCompetitions, setTeamCompetitions] = useState<TeamCompetition[]>([]);
+  // Formato antigo usado pelo Painel e pela Tática
+  const competitions = useMemo<Competition[]>(() => teamCompetitions.map(c => ({
+    id: c.id, name: c.name, date: c.startDate, endDate: c.endDate, location: c.location, priority: c.priority, groupIds: c.categoryIds,
+  })), [teamCompetitions]);
   const [strategies, setStrategies] = useState<Strategy[]>(MOCK_STRATEGIES);
   const [assessments, setAssessments] = useState<PhysicalAssessment[]>([]);
   const [biomechanics, setBiomechanics] = useState<BiomechanicsAnalysis[]>([]);
@@ -101,13 +104,15 @@ const App: React.FC = () => {
   console.log('[EliteSwim] Carregando dados do Supabase...');
 
   try {
+    // Competições da equipe (o banco só devolve as das equipes do usuário)
+    setTeamCompetitions((await loadCompetitions()) ?? []);
+
     if (role === 'Athlete') {
       // ── Atleta: carrega seus próprios dados ──
       const [
         savedMetrics,
         savedTimes,
         savedPbRecords,
-        savedMeetRecords,
         savedBody,
         savedGymPlans,
         savedGymLogs,
@@ -116,7 +121,6 @@ const App: React.FC = () => {
         loadDailyLogs(), // diário: tabela daily_logs
         loadSwimTimes(),  // tempos: tabela swim_times
         loadPbRecords(),  // recordes: tabela athlete_records
-        loadFromSupabase(uid, COLLECTIONS.MEET_RECORDS),
         loadFromSupabase(uid, COLLECTIONS.BODY),
         loadFromSupabase(uid, COLLECTIONS.GYM_PLANS),
         loadFromSupabase(uid, COLLECTIONS.GYM_LOGS),
@@ -126,7 +130,6 @@ const App: React.FC = () => {
       if (savedMetrics) setMetrics(savedMetrics); else setMetrics(MOCK_METRICS);
       if (savedTimes) setTimes(savedTimes); else setTimes(MOCK_TIMES);
       if (savedPbRecords) setPbRecords(savedPbRecords); else setPbRecords({});
-      if (savedMeetRecords) setMeetRecords(savedMeetRecords); else setMeetRecords([]);
       if (savedBody) setBodyData(savedBody); else setBodyData(MOCK_BODY);
       if (savedGymPlans) setGymPlans(savedGymPlans); else setGymPlans([]);
       if (savedGymLogs) setGymLogs(savedGymLogs); else setGymLogs([]);
@@ -140,20 +143,17 @@ const App: React.FC = () => {
         console.log(`[EliteSwim] Carregando dados do coach: ${coachId}`);
 
         const [
-          coachCompetitions,
           coachStrategies,
           coachAssessments,
           coachBiomechanics,
           coachResources,
         ] = await Promise.all([
-          loadFromSupabase(coachId, COLLECTIONS.COMPETITIONS),
           loadFromSupabase(coachId, COLLECTIONS.STRATEGIES),
           loadFromSupabase(coachId, COLLECTIONS.ASSESSMENTS),
           loadFromSupabase(coachId, COLLECTIONS.BIOMECHANICS),
           loadFromSupabase(coachId, COLLECTIONS.RESOURCES),
         ]);
 
-        if (coachCompetitions) setCompetitions(coachCompetitions);
         if (coachStrategies) setStrategies(coachStrategies);
         if (coachAssessments) setAssessments(coachAssessments);
         if (coachBiomechanics) setBiomechanics(coachBiomechanics);
@@ -163,24 +163,18 @@ const App: React.FC = () => {
     } else {
       // ── Treinador: carrega seus dados + dados dos atletas ──
       const [
-        savedCompetitions,
         savedStrategies,
         savedResources,
         savedPlans,
-        savedMeetRecords,
       ] = await Promise.all([
-        loadFromSupabase(uid, COLLECTIONS.COMPETITIONS),
         loadFromSupabase(uid, COLLECTIONS.STRATEGIES),
         loadFromSupabase(uid, COLLECTIONS.RESOURCES),
         loadFromSupabase(uid, COLLECTIONS.PLANS),
-        loadFromSupabase(uid, COLLECTIONS.MEET_RECORDS),
       ]);
 
-      if (savedCompetitions) setCompetitions(savedCompetitions);
       if (savedStrategies) setStrategies(savedStrategies);
       if (savedResources) setResources(savedResources);
       if (savedPlans) setPlannedSessions(savedPlans);
-      if (savedMeetRecords) setMeetRecords(savedMeetRecords);
 
       // Atletas de todas as equipes do técnico (tabelas teams e team_members)
       setManagedAthletes(athletesFromTeams(await loadCoachTeams(uid)));
@@ -252,11 +246,6 @@ const App: React.FC = () => {
   // Treinador salva dados compartilhados com seu userId
   useEffect(() => {
     if (!userId) return;
-    debouncedSave(userId, COLLECTIONS.MEET_RECORDS, meetRecords);
-  }, [meetRecords, userId]);
-
-  useEffect(() => {
-    if (!userId) return;
     debouncedSave(userId, COLLECTIONS.BODY, bodyData);
   }, [bodyData, userId]);
 
@@ -274,11 +263,6 @@ const App: React.FC = () => {
     if (!userId) return;
     debouncedSave(userId, COLLECTIONS.PLANS, plannedSessions);
   }, [plannedSessions, userId]);
-
-  useEffect(() => {
-    if (!userId) return;
-    debouncedSave(userId, COLLECTIONS.COMPETITIONS, competitions);
-  }, [competitions, userId]);
 
   useEffect(() => {
     if (!userId) return;
@@ -319,12 +303,11 @@ const App: React.FC = () => {
     setMetrics([]);
     setTimes([]);
     setPbRecords({});
-    setMeetRecords([]);
     setResources(MOCK_RESOURCES);
     setBodyData([]);
     setGymPlans([]);
     setGymLogs([]);
-    setCompetitions(MOCK_COMPETITIONS);
+    setTeamCompetitions([]);
     setStrategies(MOCK_STRATEGIES);
     setAssessments([]);
     setBiomechanics([]);
@@ -443,18 +426,30 @@ const App: React.FC = () => {
   };
 
   // Grava tempos novos na tabela swim_times e atualiza os recordes
-  const saveNewTimes = async (newTimes: SwimTime[]) => {
+  const saveNewTimes = async (newTimes: SwimTime[]): Promise<SwimTime[]> => {
     const { saved, error } = await insertSwimTimes(newTimes, userId);
-    if (error) { alert(error); return; }
+    if (error) { alert(error); return []; }
     setTimes(prev => [...prev, ...saved]);
     const updatedPb = mergeBestTimes(pbRecords, saved);
     setPbRecords(updatedPb);
     persistPbChanges(pbRecords, updatedPb);
+    return saved;
+  };
+
+  // Apaga tempos (usado ao tirar resultados de competição); os recordes já batidos continuam
+  const removeTimes = async (ids: string[]): Promise<string | null> => {
+    const error = await deleteSwimTimes(ids);
+    if (!error) setTimes(prev => prev.filter(t => !ids.includes(t.id)));
+    return error;
+  };
+
+  // Competição editada: os tempos ligados mudaram de nome/data no banco
+  const reloadCompetitionData = async () => {
+    setTeamCompetitions((await loadCompetitions()) ?? []);
+    setTimes(await loadSwimTimes());
   };
 
   const handleAddTime = (newTime: SwimTime) => { saveNewTimes([newTime]); };
-
-  const syncCompetitionTimes = (newMeetTimes: SwimTime[]) => { saveNewTimes(newMeetTimes); };
 
   // A tela de Tempos devolve a lista inteira; aqui descobrimos o que foi apagado ou incluído
   const handleUpdateTimes = async (newList: SwimTime[]) => {
@@ -536,14 +531,14 @@ const App: React.FC = () => {
           <CoachArea metrics={metrics} athletes={managedAthletes} coachId={userId} />
         </div>
       );
-      case 'meet_records': return <MeetRecords records={meetRecords} athletes={managedAthletes} groups={managedGroups} onUpdateRecords={setMeetRecords} onSyncTimes={syncCompetitionTimes} userRole={userRole} />;
+      case 'meet_records': return <Competitions competitions={teamCompetitions} userRole={userRole} userId={userId} onReload={reloadCompetitionData} onAddTimes={saveNewTimes} onRemoveTimes={removeTimes} />;
       case 'performance': return <Performance times={times} onUpdate={handleUpdateTimes} userRole={userRole} athletes={managedAthletes} groups={managedGroups} onSyncWithRecords={handleAddTime} currentUserId={userId} />;
       case 'training': return userRole === 'Coach' ? <TrainingPlanner coachId={userId} /> : <AthleteTraining athleteId={userId} mode="week" />;
       case 'monitoring': return <Monitoring data={bodyData} metrics={metrics} plannedSessions={plannedSessions} athletes={managedAthletes} groups={managedGroups} onUpdate={setBodyData} userRole={userRole} />;
       case 'indices': return <Indices />;
       case 'calculator': return <Calculator />;
       case 'records': return <MyTimes data={pbRecords} onUpdate={handleUpdatePbRecords} userRole={userRole} athletes={managedAthletes} currentUserId={userId} forcedCategory={userCategory} onGlobalSync={handleAddTime} />;
-      case 'strategy': return <StrategyComponent competitions={competitions} strategies={strategies} onUpdateCompetitions={setCompetitions} onUpdateStrategies={setStrategies} userRole={userRole} currentUserId={userId} />;
+      case 'strategy': return <StrategyComponent competitions={competitions} strategies={strategies} onUpdateCompetitions={() => {}} onUpdateStrategies={setStrategies} userRole={userRole} currentUserId={userId} />;
       case 'log': return <DailyLog onAddLog={handleAddMetric} userId={userId} previousLogs={metrics.filter(m => m.athleteId === userId)} />;
       case 'assessments': return <Assessments userRole={userRole} assessments={assessments} athletes={managedAthletes} onUpdateAssessments={setAssessments} currentUserId={userId} />;
       case 'biomechanics': return <Biomechanics userRole={userRole} analyses={biomechanics} athletes={managedAthletes} onUpdateAnalyses={setBiomechanics} onDeleteAnalysis={(id) => setBiomechanics(prev => prev.filter(b => b.id !== id))} currentUserId={userId} />;
@@ -570,6 +565,7 @@ const App: React.FC = () => {
     { id: 'performance', label: 'TEMPOS', icon: Timer },
     { id: 'training', label: 'TREINO', icon: Layers },
     { id: 'records', label: 'RECORDES', icon: Trophy },
+    { id: 'meet_records', label: 'COMPETIÇÕES', icon: Medal },
   ];
 
   const moreItems = [

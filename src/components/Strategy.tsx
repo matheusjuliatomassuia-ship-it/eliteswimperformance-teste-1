@@ -179,7 +179,7 @@ const StrategyComponent: React.FC<StrategyProps> = ({
 
       <div className="flex space-x-1 bg-white/5 p-1 rounded-xl w-fit border border-white/5">
         <button onClick={() => setActiveTab('plans')} className={`px-6 py-2 text-xs font-black uppercase italic rounded-lg transition-all ${activeTab === 'plans' ? 'bg-primary text-white shadow-lg' : 'text-slate-500 hover:text-slate-300'}`}>Plano Tático</button>
-        <button onClick={() => setActiveTab('calendar')} className={`px-6 py-2 text-xs font-black uppercase italic rounded-lg transition-all ${activeTab === 'calendar' ? 'bg-primary text-white shadow-lg' : 'text-slate-500 hover:text-slate-300'}`}>Calendário de Competições</button>
+        {/* Calendário de competições mudou para a aba Competições (uma lista só, no banco) */}
       </div>
 
       {activeTab === 'plans' && (

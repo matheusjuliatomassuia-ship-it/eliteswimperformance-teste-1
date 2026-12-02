@@ -18,15 +18,17 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, athletes = [],
   const [insight, setInsight] = useState<string>("Iniciando processamento técnico via IA...");
   const isCoach = userRole === 'Coach';
   const today = new Date(); today.setHours(0, 0, 0, 0);
+  // Data AAAA-MM-DD no fuso do aparelho (new Date('2026-12-02') seria meia-noite de Londres = 21h do dia anterior aqui)
+  const localDate = (s: string) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 
   const countdowns = useMemo(() => {
-    const getNextComp = (priority: 'A' | 'B' | 'C') => competitions.filter(c => c.priority === priority && new Date(c.endDate) >= today).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())[0];
-    const calculateDays = (dateStr: string) => { const target = new Date(dateStr); target.setHours(0, 0, 0, 0); return Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)); };
+    const getNextComp = (priority: 'A' | 'B' | 'C') => competitions.filter(c => c.priority === priority && localDate(c.endDate) >= today).sort((a, b) => localDate(a.date).getTime() - localDate(b.date).getTime())[0];
+    const calculateDays = (dateStr: string) => { const target = localDate(dateStr); target.setHours(0, 0, 0, 0); return Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)); };
     const nextA = getNextComp('A'); const nextB = getNextComp('B'); const nextC = getNextComp('C');
     return {
-      A: nextA ? { days: calculateDays(nextA.date), name: nextA.name, active: new Date(nextA.date) <= today && new Date(nextA.endDate) >= today } : null,
-      B: nextB ? { days: calculateDays(nextB.date), name: nextB.name, active: new Date(nextB.date) <= today && new Date(nextB.endDate) >= today } : null,
-      C: nextC ? { days: calculateDays(nextC.date), name: nextC.name, active: new Date(nextC.date) <= today && new Date(nextC.endDate) >= today } : null,
+      A: nextA ? { days: calculateDays(nextA.date), name: nextA.name, active: localDate(nextA.date) <= today && localDate(nextA.endDate) >= today } : null,
+      B: nextB ? { days: calculateDays(nextB.date), name: nextB.name, active: localDate(nextB.date) <= today && localDate(nextB.endDate) >= today } : null,
+      C: nextC ? { days: calculateDays(nextC.date), name: nextC.name, active: localDate(nextC.date) <= today && localDate(nextC.endDate) >= today } : null,
     };
   }, [competitions]);
 
