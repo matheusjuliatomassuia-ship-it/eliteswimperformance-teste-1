@@ -22,13 +22,12 @@ import Assessments from './components/Assessments';
 import Biomechanics from './components/Biomechanics';
 import Competitions from './components/Competitions';
 import { loadCompetitions, TeamCompetition } from './data/competitions';
-import { loadRecords, addRecord, deleteRecord } from './data/athleteRecords';
+import { loadRecords, addRecord, updateRecord, deleteRecord } from './data/athleteRecords';
+import { deleteVideo, VIDEO_PREFIX } from './data/videos';
 import {
   saveToSupabase,
   loadFromSupabase,
   debouncedSave,
-  loadAthletesByCoach,
-  loadAllAthletesData,
   supabase,
 } from './supabaseSync';
 import { fetchProfile, updateProfile, changePassword, signOut, roleFromDb } from './auth';
@@ -45,7 +44,6 @@ const COLLECTIONS = {
   PB_RECORDS: 'pbRecords',
   GYM_PLANS: 'gymPlans',
   GYM_LOGS: 'gymLogs',
-  BIOMECHANICS: 'biomechanics',
   MANAGED_ATHLETES: 'managedAthletes',
 };
 
@@ -100,6 +98,9 @@ const App: React.FC = () => {
     // Avaliações físicas (tabela athlete_records): o atleta recebe as dele, o técnico as da equipe
     const assessmentRows = await loadRecords<Omit<PhysicalAssessment, 'id' | 'athleteId' | 'date'>>('assessment');
     setAssessments((assessmentRows ?? []).map(r => ({ ...r.data, id: r.id, athleteId: r.athleteId, date: r.date } as PhysicalAssessment)));
+    // Análises do Vídeo Lab (athlete_records); os vídeos ficam no Storage
+    const videoRows = await loadRecords<Omit<BiomechanicsAnalysis, 'id' | 'athleteId' | 'date'>>('biomechanics');
+    setBiomechanics((videoRows ?? []).map(r => ({ ...r.data, id: r.id, athleteId: r.athleteId, date: r.date } as BiomechanicsAnalysis)));
 
     if (role === 'Athlete') {
       // ── Atleta: carrega seus próprios dados ──
@@ -123,17 +124,6 @@ const App: React.FC = () => {
       if (savedGymPlans) setGymPlans(savedGymPlans); else setGymPlans([]);
       if (savedGymLogs) setGymLogs(savedGymLogs); else setGymLogs([]);
 
-      // ── AGORA: Se tem coach, carrega dados DO COACH ──
-      if (coachMail) {
-        // Constrói o UID do coach a partir do e-mail
-        const coachId = 'coach_' + coachMail.toLowerCase().replace(/[.@]/g, '_');
-
-        console.log(`[EliteSwim] Carregando dados do coach: ${coachId}`);
-
-        const coachBiomechanics = await loadFromSupabase(coachId, COLLECTIONS.BIOMECHANICS);
-        if (coachBiomechanics) setBiomechanics(coachBiomechanics);
-      }
-
     } else {
       // ── Treinador: carrega seus dados + dados dos atletas ──
 
@@ -145,50 +135,6 @@ const App: React.FC = () => {
       setTimes(await loadSwimTimes());
       setPbRecords(await loadPbRecords());
 
-      // Busca atletas vinculados ao treinador pelo email
-      const athleteProfiles = await loadAthletesByCoach(coachMail || '');
-      console.log(`[EliteSwim] Atletas encontrados: ${athleteProfiles.length}`);
-
-      if (athleteProfiles.length > 0) {
-        // Monta lista de AthleteProfile para o treinador
-        const athleteList: AthleteProfile[] = athleteProfiles.map((p: any) => ({
-          id: p.id,
-          name: p.name,
-          email: p.email,
-          coachEmail: p.coachEmail,
-          groupId: p.category || 'Geral',
-          birthDate: p.birthDate || '',
-          gender: p.gender || 'M',
-          photoUrl: p.photoUrl,
-          active: true,
-        }));
-        setManagedAthletes(prev => {
-          // Merge: mantém atletas mock + adiciona/atualiza atletas reais
-          const ids = new Set(athleteList.map(a => a.id));
-          const filtered = prev.filter(a => !ids.has(a.id));
-          return [...filtered, ...athleteList];
-        });
-
-        // Carrega métricas e tempos de todos os atletas
-        const athleteIds = athleteProfiles.map((p: any) => p.id);
-        const [allMetrics, allTimes, allPbRows, allBiomechanics] = await Promise.all([
-          loadAllAthletesData(athleteIds, COLLECTIONS.METRICS),
-          loadAllAthletesData(athleteIds, COLLECTIONS.TIMES),
-          Promise.all(athleteIds.map((id: string) => loadFromSupabase(id, COLLECTIONS.PB_RECORDS).then((d: any) => ({ id, data: d })))),
-          loadAllAthletesData(athleteIds, COLLECTIONS.BIOMECHANICS),
-        ]);
-
-        if (allMetrics.length > 0) setMetrics(allMetrics);
-        if (allTimes.length > 0) setTimes(allTimes);
-        if (allBiomechanics.length > 0) setBiomechanics(allBiomechanics);
-
-        // Merge pbRecords de todos os atletas
-        const mergedPb: Record<string, Record<string, Record<string, string>>> = {};
-        (allPbRows as { id: string; data: any }[]).forEach(({ id, data }) => {
-          if (data) mergedPb[id] = data;
-        });
-        if (Object.keys(mergedPb).length > 0) setPbRecords(mergedPb);
-      }
     }
   } catch (e) {
     console.error('[EliteSwim] Erro ao carregar dados:', e);
@@ -210,11 +156,6 @@ const App: React.FC = () => {
     if (!userId) return;
     debouncedSave(userId, COLLECTIONS.GYM_LOGS, gymLogs);
   }, [gymLogs, userId]);
-
-  useEffect(() => {
-    if (!userId) return;
-    debouncedSave(userId, COLLECTIONS.BIOMECHANICS, biomechanics);
-  }, [biomechanics, userId]);
 
   // ─── SESSÃO (Supabase Auth) ───────────────────────────────────────────
   // Volta tudo ao estado inicial (usado ao sair, para o próximo usuário não ver dados de quem saiu)
@@ -380,6 +321,32 @@ const App: React.FC = () => {
     return problem;
   };
 
+  // Vídeo Lab: análise criada, salva (desenhos e notas) ou apagada junto com o vídeo
+  const createAnalysis = async (a: BiomechanicsAnalysis): Promise<string | null> => {
+    const { id, athleteId, date, ...data } = a;
+    const newId = await addRecord('biomechanics', athleteId, date, data);
+    if (!newId) return 'O vídeo foi enviado, mas a análise não foi salva. Tente de novo.';
+    setBiomechanics(prev => [...prev, { ...a, id: newId }]);
+    return null;
+  };
+
+  const saveAnalysis = async (a: BiomechanicsAnalysis): Promise<string | null> => {
+    const { id, athleteId, date, ...data } = a;
+    const problem = await updateRecord(id, date, data);
+    if (!problem) setBiomechanics(prev => prev.map(x => x.id === id ? a : x));
+    return problem;
+  };
+
+  const removeAnalysis = async (a: BiomechanicsAnalysis): Promise<string | null> => {
+    if (a.videoUrl.startsWith(VIDEO_PREFIX)) {
+      const problem = await deleteVideo(a.videoUrl.slice(VIDEO_PREFIX.length));
+      if (problem) return problem;
+    }
+    const problem = await deleteRecord(a.id);
+    if (!problem) setBiomechanics(prev => prev.filter(x => x.id !== a.id));
+    return problem;
+  };
+
   const removeTimes = async (ids: string[]): Promise<string | null> => {
     const error = await deleteSwimTimes(ids);
     if (!error) setTimes(prev => prev.filter(t => !ids.includes(t.id)));
@@ -484,7 +451,7 @@ const App: React.FC = () => {
       case 'strategy': return <StrategyComponent userRole={userRole} userId={userId} competitions={teamCompetitions} />;
       case 'log': return <DailyLog onAddLog={handleAddMetric} userId={userId} previousLogs={metrics.filter(m => m.athleteId === userId)} />;
       case 'assessments': return <Assessments userRole={userRole} assessments={assessments} athletes={managedAthletes} onAddAssessment={addAssessment} onDeleteAssessment={removeAssessment} currentUserId={userId} />;
-      case 'biomechanics': return <Biomechanics userRole={userRole} analyses={biomechanics} athletes={managedAthletes} onUpdateAnalyses={setBiomechanics} onDeleteAnalysis={(id) => setBiomechanics(prev => prev.filter(b => b.id !== id))} currentUserId={userId} />;
+      case 'biomechanics': return <Biomechanics userRole={userRole} analyses={biomechanics} athletes={managedAthletes} onCreateAnalysis={createAnalysis} onSaveAnalysis={saveAnalysis} onDeleteAnalysis={removeAnalysis} currentUserId={userId} />;
       case 'announcements': return <Announcements userRole={userRole} userId={userId} userName={userName} />;
       case 'profile': return <Profile user={{ id: userId, name: userName, email: userEmail, role: userRole, photoUrl: userPhoto, club: userClub, category: userCategory, birthDate: userBirthDate, gender: userGender, state: userState, country: userCountry, coachEmail: coachEmail }} onLogout={handleLogout} onUpdateUser={handleUpdateUser} onChangePassword={changePassword} />;
       case 'resources': return <Resources userRole={userRole} userId={userId} />;

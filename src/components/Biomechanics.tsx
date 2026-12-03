@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { BiomechanicsAnalysis, AthleteProfile, Stroke, DrawingData } from '../../types';
-import { saveVideoLocal, getVideoLocal } from '../../services/videoStorage';
+import { getVideoLocal } from '../../services/videoStorage';
+import { uploadVideo, videoLink, VIDEO_PREFIX, MAX_VIDEO_MB } from '../data/videos';
+import { todayStr } from '../data/trainingPlans';
 import { 
   Video, Plus, Trash2, X, Save, UploadCloud, Play, Pause, 
   RotateCw, Timer, Scissors, Eraser, 
@@ -14,14 +16,15 @@ interface BiomechanicsProps {
   userRole: string;
   analyses: BiomechanicsAnalysis[];
   athletes: AthleteProfile[];
-  onUpdateAnalyses: (data: BiomechanicsAnalysis[]) => void;
-  onDeleteAnalysis: (id: string) => void;
+  onCreateAnalysis: (a: BiomechanicsAnalysis) => Promise<string | null>;   // devolve erro ou null
+  onSaveAnalysis: (a: BiomechanicsAnalysis) => Promise<string | null>;
+  onDeleteAnalysis: (a: BiomechanicsAnalysis) => Promise<string | null>;
   currentUserId?: string;
 }
 
 type Tool = 'pointer' | 'arrow' | 'curvedArrow' | 'line' | 'angle' | 'zoom' | 'eraser';
 
-const Biomechanics: React.FC<BiomechanicsProps> = ({ userRole, analyses, athletes, onUpdateAnalyses, onDeleteAnalysis, currentUserId }) => {
+const Biomechanics: React.FC<BiomechanicsProps> = ({ userRole, analyses, athletes, onCreateAnalysis, onSaveAnalysis, onDeleteAnalysis, currentUserId }) => {
   const [viewState, setViewState] = useState<'list' | 'viewer' | 'upload'>('list');
   const [selectedAnalysisId, setSelectedAnalysisId] = useState<string | null>(null);
   const [listFilterAthleteId, setListFilterAthleteId] = useState<string>('all');
@@ -65,8 +68,10 @@ const Biomechanics: React.FC<BiomechanicsProps> = ({ userRole, analyses, athlete
     title: '',
     athleteId: '',
     stroke: Stroke.Free,
-    date: new Date().toISOString().split('T')[0]
+    date: todayStr()
   });
+  const [uploadError, setUploadError] = useState('');
+  const [videoError, setVideoError] = useState('');
 
   const isCoach = userRole === 'Coach';
 
@@ -77,11 +82,20 @@ const Biomechanics: React.FC<BiomechanicsProps> = ({ userRole, analyses, athlete
       if (!activeAnalysis) return;
       setIsResolving(true);
       try {
-        if (activeAnalysis.videoUrl.startsWith('local-id:')) {
+        setVideoError('');
+        if (activeAnalysis.videoUrl.startsWith(VIDEO_PREFIX)) {
+          // Vídeo no Supabase: pede um link temporário (1 hora)
+          const link = await videoLink(activeAnalysis.videoUrl.slice(VIDEO_PREFIX.length));
+          if (link) setResolvedVideoUrl(link);
+          else setVideoError('Não foi possível abrir o vídeo. Recarregue a página.');
+        } else if (activeAnalysis.videoUrl.startsWith('local-id:')) {
+          // Vídeos antigos ficavam só no navegador de quem enviou
           const blob = await getVideoLocal(activeAnalysis.videoUrl.replace('local-id:', ''));
           if (blob) {
             objectUrl = URL.createObjectURL(blob);
             setResolvedVideoUrl(objectUrl);
+          } else {
+            setVideoError('Este vídeo é antigo e ficou guardado só no navegador de quem enviou. Envie de novo para todos verem.');
           }
         } else {
           setResolvedVideoUrl(activeAnalysis.videoUrl);
@@ -321,19 +335,42 @@ const Biomechanics: React.FC<BiomechanicsProps> = ({ userRole, analyses, athlete
     return Math.max(0, end - wallTimer.start).toFixed(3);
   };
 
-  const handleSaveLab = () => {
+  const handleSaveLab = async () => {
     if (activeAnalysis) {
-      onUpdateAnalyses(analyses.map(a => a.id === activeAnalysis.id ? {
-        ...a, 
+      const problem = await onSaveAnalysis({
+        ...activeAnalysis,
         drawings, 
         pushOffTime: wallTimer.start || 0, 
         coachNotes,
         focusPoints,
         strokeEvents: Array(strokeCount).fill({id:'',time:0})
-      } : a));
-      alert("Relatório Biomecânico finalizado! O atleta já pode visualizar o feedback.");
+      });
+      if (problem) { alert(problem); return; }
+      alert("Relatório salvo! O atleta já pode ver o vídeo e o feedback.");
       setViewState('list'); // Voltar para a lista após finalizar
     }
+  };
+
+  // Envia o vídeo para o Supabase e cria a análise
+  const handleUpload = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedFile || !uploadForm.athleteId) return;
+    setUploadError('');
+    setIsUploading(true);
+    const sent = await uploadVideo(uploadForm.athleteId, selectedFile);
+    if ('error' in sent) { setUploadError(sent.error); setIsUploading(false); return; }
+    const problem = await onCreateAnalysis({ ...uploadForm, id: '', videoUrl: `${VIDEO_PREFIX}${sent.path}`, coachNotes: '', focusPoints: [] });
+    setIsUploading(false);
+    if (problem) { setUploadError(problem); return; }
+    setSelectedFile(null);
+    setUploadForm(f => ({ ...f, title: '' }));
+    setViewState('list');
+  };
+
+  const handleDelete = async (analysis: BiomechanicsAnalysis) => {
+    if (!confirm(`Apagar a análise "${analysis.title}" e o vídeo? Não dá para desfazer.`)) return;
+    const problem = await onDeleteAnalysis(analysis);
+    if (problem) alert(problem);
   };
 
   return (
@@ -430,7 +467,7 @@ const Biomechanics: React.FC<BiomechanicsProps> = ({ userRole, analyses, athlete
                         <div className="flex items-center text-[9px] font-black text-slate-500 uppercase font-mono"><Calendar size={12} className="mr-1" /> {analysis.date.split('-').reverse().join('/')}</div>
                         <div className="flex items-center gap-2">
                            <button onClick={(e) => { e.stopPropagation(); setSelectedAnalysisId(analysis.id); setViewState('viewer'); }} className="text-slate-400 hover:text-white transition-colors"><ChevronRight size={16} /></button>
-                           {isCoach && <button onClick={(e) => { e.stopPropagation(); onDeleteAnalysis(analysis.id); }} className="text-slate-600 hover:text-danger ml-2"><Trash2 size={14} /></button>}
+                           {isCoach && <button onClick={(e) => { e.stopPropagation(); handleDelete(analysis); }} aria-label={`Apagar ${analysis.title}`} className="text-slate-500 hover:text-danger ml-2"><Trash2 size={14} /></button>}
                         </div>
                       </div>
                   </div>
@@ -447,7 +484,8 @@ const Biomechanics: React.FC<BiomechanicsProps> = ({ userRole, analyses, athlete
       ) : viewState === 'upload' ? (
         <div className="max-w-xl mx-auto hud-card p-8 rounded-2xl border border-white/5 animate-in slide-in-from-bottom-4">
            <h3 className="text-lg font-black text-white uppercase italic tracking-widest mb-6 flex items-center"><UploadCloud className="mr-2 text-primary" /> Carregar Filmagem</h3>
-           <form onSubmit={async (e) => { e.preventDefault(); if(!selectedFile || !uploadForm.athleteId) return; setIsUploading(true); const vidId = `vid_${Date.now()}`; await saveVideoLocal(vidId, selectedFile); onUpdateAnalyses([...analyses, { ...uploadForm, id: Date.now().toString(), videoUrl: `local-id:${vidId}`, coachNotes: '', focusPoints: [] }]); setViewState('list'); setIsUploading(false); }} className="space-y-4">
+           <form onSubmit={handleUpload} className="space-y-4">
+              <p className="text-[12px] text-slate-400">Vídeo de até {MAX_VIDEO_MB} MB (MP4 ou MOV). Se for maior, corte só o trecho que interessa no editor do celular ou grave em 720p. O atleta escolhido vê o vídeo e o seu feedback.</p>
               <div className="border-2 border-dashed border-white/10 rounded-xl p-8 text-center hover:border-primary transition-colors cursor-pointer relative">
                  <input type="file" accept="video/*" className="absolute inset-0 opacity-0 cursor-pointer" onChange={(e) => setSelectedFile(e.target.files?.[0] || null)} />
                  <FileVideo size={48} className="mx-auto mb-4 text-slate-700" />
@@ -462,8 +500,8 @@ const Biomechanics: React.FC<BiomechanicsProps> = ({ userRole, analyses, athlete
                   className="w-full p-3 bg-white/5 border border-white/10 rounded-xl text-white outline-none focus:ring-1 focus:ring-primary font-bold"
                   required
                  >
-                   <option value="" className="bg-surface text-slate-500">Selecionar Atleta...</option>
-                   {athletes.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+                   <option value="" className="bg-slate-900 text-slate-400">Selecionar Atleta...</option>
+                   {athletes.map(a => <option key={a.id} value={a.id} className="bg-slate-900 text-white">{a.name}</option>)}
                  </select>
               </div>
 
@@ -472,8 +510,9 @@ const Biomechanics: React.FC<BiomechanicsProps> = ({ userRole, analyses, athlete
                  <input type="text" value={uploadForm.title} onChange={e => setUploadForm({...uploadForm, title: e.target.value})} className="w-full p-3 bg-white/5 border border-white/10 rounded-xl text-white outline-none focus:ring-1 focus:ring-primary" placeholder="Ex: Análise de Virada - Regional" required />
               </div>
               
+              {uploadError && <p role="alert" className="text-sm font-bold text-red-300">{uploadError}</p>}
               <button type="submit" disabled={isUploading || !selectedFile || !uploadForm.athleteId} className="w-full bg-primary text-white font-black py-4 rounded-xl hover:brightness-110 transition-all uppercase tracking-widest disabled:opacity-50 mt-4 shadow-xl">
-                 {isUploading ? 'Processando Telemetria...' : 'Iniciar Laboratório'}
+                 {isUploading ? 'Enviando vídeo...' : 'Enviar e abrir no laboratório'}
               </button>
            </form>
         </div>
@@ -522,6 +561,7 @@ const Biomechanics: React.FC<BiomechanicsProps> = ({ userRole, analyses, athlete
             {/* Player Central */}
             <div className="lg:col-span-3 space-y-4">
                 <div className="relative group rounded-xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-white/10 bg-black">
+                  {videoError && <p role="alert" className="p-4 text-sm font-bold text-amber-300">{videoError}</p>}
                   {isResolving ? (
                       <div className="aspect-video flex items-center justify-center text-slate-600 font-mono text-xs uppercase tracking-widest"><Loader2 className="animate-spin mr-2" /> Decodificando Vídeo...</div>
                   ) : (
