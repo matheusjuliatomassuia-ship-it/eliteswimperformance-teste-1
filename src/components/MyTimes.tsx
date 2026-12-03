@@ -1,6 +1,7 @@
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { maskSwimTime, isValidSwimTime } from '../utils/swimTime';
+import { BrazilFlag, SPFlag } from './IndexFlags';
 import { 
   Trophy, Save, Waves, Activity, CheckCircle2, Calendar, Edit2, Zap, User, Info
 } from 'lucide-react';
@@ -20,6 +21,13 @@ interface MyTimesProps {
 
 const MyTimes: React.FC<MyTimesProps> = ({ data, onUpdate, userRole = 'Athlete', athletes = [], currentUserId = '1', forcedCategory, onGlobalSync }) => {
   const [selectedAthleteId, setSelectedAthleteId] = useState(userRole === 'Coach' ? (athletes[0]?.id || '1') : currentUserId);
+  // Os atletas chegam depois de a tela abrir: sem isso o técnico via a lista
+  // mostrando um atleta mas com o quadro de outro (vazio)
+  useEffect(() => {
+    if (userRole === 'Coach' && athletes.length > 0 && !athletes.some(a => a.id === selectedAthleteId)) {
+      setSelectedAthleteId(athletes[0].id);
+    }
+  }, [athletes, selectedAthleteId, userRole]);
   const [activeCourse, setActiveCourse] = useState<Course>(Course.LCM);
   const [activeSeason, setActiveSeason] = useState<'INV' | 'VER'>('INV'); 
   
@@ -185,25 +193,6 @@ const MyTimes: React.FC<MyTimesProps> = ({ data, onUpdate, userRole = 'Athlete',
     setTimeout(() => setLastUpdatedEvent(null), 2000);
   };
 
-  const BrazilFlag = () => (
-    <div className="w-5 h-3.5 bg-[#009b3a] relative overflow-hidden flex items-center justify-center rounded-sm shadow-sm border border-white/10" title="Índice Brasileiro">
-       <div className="w-[12px] h-[8px] bg-[#fedf00] [clip-path:polygon(50%_0%,100%_50%,50%_100%,0%_50%)]"></div>
-       <div className="absolute w-[4px] h-[4px] bg-[#002776] rounded-full"></div>
-    </div>
-  );
-
-  const SPFlag = () => (
-    <div className="w-5 h-3.5 bg-white relative overflow-hidden flex flex-col justify-between rounded-sm shadow-sm border border-white/10" title="Índice Paulista">
-       <div className="h-[1px] bg-black"></div>
-       <div className="h-[1px] bg-black"></div>
-       <div className="h-[1px] bg-black"></div>
-       <div className="h-[1px] bg-black"></div>
-       <div className="absolute top-0 left-0 w-2.5 h-2 bg-red-600 flex items-center justify-center">
-          <div className="w-1.5 h-1.5 bg-white rounded-full"></div>
-       </div>
-    </div>
-  );
-
   return (
     <div className="space-y-8 animate-in fade-in pb-24 text-slate-200">
       <div className="bg-surface border border-white/10 p-5 rounded-2xl flex flex-col lg:flex-row justify-between items-center gap-4 shadow-xl">
@@ -293,7 +282,7 @@ const MyTimes: React.FC<MyTimesProps> = ({ data, onUpdate, userRole = 'Athlete',
                              </td>
                              <td className="px-4 py-3 text-right">
                                 {isNeutralPB ? (
-                                   <span className="text-[8px] font-black text-slate-800 uppercase italic">Vazio</span>
+                                   <span className="text-[11px] font-bold text-slate-500 uppercase italic">Vazio</span>
                                 ) : (
                                    <div className="flex flex-col items-end gap-1.5">
                                       <div className="flex gap-2">
@@ -301,12 +290,12 @@ const MyTimes: React.FC<MyTimesProps> = ({ data, onUpdate, userRole = 'Athlete',
                                          {isRegional && <SPFlag />}
                                       </div>
                                       {!isNational && !isRegional ? (
-                                         <div className="opacity-30 flex flex-col items-end">
-                                            <span className="text-[7px] font-black text-slate-600 uppercase italic">Abaixo do Índice</span>
-                                            <span className="text-[6px] text-slate-700 font-bold uppercase">Meta: {targetCBDA || targetFAP || '---'}</span>
+                                         <div className="flex flex-col items-end">
+                                            <span className="text-[11px] font-bold text-slate-400 uppercase italic">Sem índice ainda</span>
+                                            <span className="text-[11px] text-slate-500 font-mono">Meta: {targetFAP || targetCBDA || '---'}</span>
                                          </div>
                                       ) : (
-                                         <span className="text-[6px] text-primary/60 font-black uppercase">Marca de Elite</span>
+                                         <span className="text-[11px] text-primary font-black uppercase">Índice alcançado</span>
                                       )}
                                    </div>
                                 )}
@@ -329,17 +318,17 @@ const MyTimes: React.FC<MyTimesProps> = ({ data, onUpdate, userRole = 'Athlete',
          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="flex items-center gap-3 bg-black/20 p-3 rounded-xl border border-white/10">
                <BrazilFlag />
-               <span className="text-[9px] font-bold text-slate-300 uppercase">Bandeira Brasil: Índice Brasileiro (CBDA)</span>
+               <span className="text-[12px] font-bold text-slate-300">Bandeira do Brasil: índice brasileiro (CBDA)</span>
             </div>
             <div className="flex items-center gap-3 bg-black/20 p-3 rounded-xl border border-white/10">
                <SPFlag />
-               <span className="text-[9px] font-bold text-slate-300 uppercase">Bandeira SP: Índice Paulista (FAP)</span>
+               <span className="text-[12px] font-bold text-slate-300">Bandeira de SP: índice paulista (FAP)</span>
             </div>
          </div>
          <div className="flex items-start gap-3 bg-primary/5 p-4 rounded-xl border border-primary/10">
             <Info size={14} className="text-primary mt-0.5" />
-            <p className="text-[8px] text-slate-400 italic uppercase tracking-tighter leading-relaxed">
-               Os recordes são sincronizados automaticamente com a categoria <b>{currentCategoryLabel}</b> do atleta selecionado. Ao bater um índice oficial em competição, o selo da federação correspondente aparecerá automaticamente no quadro.
+            <p className="text-[12px] text-slate-400 leading-relaxed">
+               Os índices são da categoria <b>{currentCategoryLabel}</b> do atleta selecionado (pela data de nascimento ou, sem ela, pela categoria do Perfil). A bandeira aparece quando o melhor tempo alcança o índice; sem índice, mostra a meta da federação paulista.
             </p>
          </div>
       </div>

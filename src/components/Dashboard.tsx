@@ -5,6 +5,7 @@ import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Ba
 import { Activity, Battery, Moon, TrendingUp, Shield, Medal, Target, Zap, Clock } from 'lucide-react';
 import { getCoachingInsight } from '../../services/geminiService';
 import { MOCK_TIMES } from '../../constants';
+import { loadFeedback, sessionLoad, formatDateBr, SessionFeedback } from '../data/trainingPlans';
 
 interface DashboardProps {
   metrics: DailyMetric[];
@@ -17,6 +18,21 @@ interface DashboardProps {
 const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, athletes = [], groups = [], competitions = [] }) => {
   const [insight, setInsight] = useState<string>("Iniciando processamento técnico via IA...");
   const isCoach = userRole === 'Coach';
+
+  // Respostas por sessão (para a coluna "Último treino")
+  const [feedback, setFeedback] = useState<SessionFeedback[]>([]);
+  useEffect(() => { if (isCoach) loadFeedback().then(setFeedback); }, [isCoach]);
+
+  // Último dia com treino feito: carga somada e PSE médio (carga ÷ minutos)
+  const lastTraining = (athleteId: string) => {
+    const done = feedback.filter(f => f.athleteId === athleteId && f.completed && f.rpe != null && f.actualMinutes);
+    if (done.length === 0) return null;
+    const lastDate = done.map(f => f.sessionDate).sort().pop()!;
+    const day = done.filter(f => f.sessionDate === lastDate);
+    const load = day.reduce((acc, f) => acc + sessionLoad(f), 0);
+    const minutes = day.reduce((acc, f) => acc + (f.actualMinutes || 0), 0);
+    return { date: lastDate, load, pse: minutes > 0 ? load / minutes : 0 };
+  };
   const today = new Date(); today.setHours(0, 0, 0, 0);
   // Data AAAA-MM-DD no fuso do aparelho (new Date('2026-12-02') seria meia-noite de Londres = 21h do dia anterior aqui)
   const localDate = (s: string) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -78,7 +94,7 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, athletes = [],
                   <tr className="border-b border-white/5">
                     <th className="py-4 px-4 text-slate-500 font-black uppercase text-[10px] tracking-widest">Atleta</th>
                     <th className="py-4 px-4 text-slate-500 font-black uppercase text-[10px] tracking-widest text-center">Prontidão</th>
-                    <th className="py-4 px-4 text-slate-500 font-black uppercase text-[10px] tracking-widest text-center whitespace-nowrap">PSE (P/A)</th>
+                    <th className="py-4 px-4 text-slate-500 font-black uppercase text-[10px] tracking-widest text-center whitespace-nowrap" title="Último dia com treino respondido: carga somada (PSE × minutos) e PSE médio">Último treino</th>
                     <th className="py-4 px-4 text-slate-500 font-black uppercase text-[10px] tracking-widest text-right">Status</th>
                   </tr>
                 </thead>
@@ -89,8 +105,7 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, athletes = [],
                       .sort((m1, m2) => new Date(m2.date).getTime() - new Date(m1.date).getTime())[0];
                     
                     const score = latestMetric?.readinessScore || 0;
-                    const rpe = latestMetric?.rpe || 0;
-                    const gymRpe = latestMetric?.gymRpe || 0;
+                    const last = lastTraining(a.id);
 
                     return (
                       <tr key={a.id} className="hover:bg-white/[0.02] transition-colors group">
@@ -109,9 +124,14 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, athletes = [],
                           </div>
                         </td>
                         <td className="py-4 px-4 text-center">
-                          <span className="font-mono text-[10px] font-black italic text-slate-400">
-                            {latestMetric ? `${rpe} / ${gymRpe}` : '---'}
-                          </span>
+                          {last ? (
+                            <div className="flex flex-col items-center">
+                              <span className="font-mono text-[12px] font-black text-slate-200">carga {Math.round(last.load)} · PSE {last.pse.toFixed(1)}</span>
+                              <span className="text-[11px] text-slate-500">{formatDateBr(last.date)}</span>
+                            </div>
+                          ) : (
+                            <span className="font-mono text-[11px] text-slate-500">sem respostas</span>
+                          )}
                         </td>
                         <td className="py-4 px-4 text-right">
                           <span className={`px-2 py-1 rounded text-[9px] font-black uppercase border ${

@@ -4,7 +4,10 @@ import {
 } from 'lucide-react';
 import { loadCoachTeams, CoachTeam } from '../data/teams';
 import { formatDateBr } from '../data/trainingPlans';
-import { maskSwimTime, isValidSwimTime } from '../utils/swimTime';
+import { maskSwimTime, isValidSwimTime, SWIM_TIME_HINT } from '../utils/swimTime';
+import { IndexPanel } from './IndexFlags';
+import { PoolKey } from '../utils/indexes';
+import { fetchProfile } from '../auth';
 import { TeamCompetition, POOL_EVENTS, OPEN_WATER_EVENTS, eventsFor } from '../data/competitions';
 import {
   TacticalPlan, TacticalPlanInput, StrategyComment, StrategySplit,
@@ -51,6 +54,8 @@ const StrategyComponent: React.FC<StrategyProps> = ({ userRole, userId, competit
   const [commentText, setCommentText] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<TacticalPlan | null>(null);
   const [busy, setBusy] = useState(false);
+  const [myProfile, setMyProfile] = useState<{ gender?: 'M' | 'F'; birthDate?: string; category?: string } | null>(null);
+  const [poolChoice, setPoolChoice] = useState<PoolKey>('50m'); // piscina para os índices quando não há competição
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
@@ -65,7 +70,25 @@ const StrategyComponent: React.FC<StrategyProps> = ({ userRole, userId, competit
   useEffect(() => {
     reload();
     if (isCoach && userId) loadCoachTeams(userId).then(setTeams);
+    // Atleta: dados do próprio perfil para calcular os índices da categoria
+    if (!isCoach && userId) {
+      fetchProfile(userId).then((p) => p && setMyProfile({ gender: p.gender === 'F' ? 'F' : 'M', birthDate: p.birth_date || '', category: p.category || '' }));
+    }
   }, [reload, isCoach, userId]);
+
+  // Gênero, nascimento e categoria do atleta (para os índices)
+  const athleteInfo = (id: string) => {
+    if (!isCoach) return myProfile;
+    const a = teams.flatMap((t) => t.athletes).find((x) => x.id === id);
+    return a ? { gender: a.gender, birthDate: a.birthDate, category: a.category } : null;
+  };
+
+  // Piscina da competição ligada; sem competição, a escolhida no formulário (padrão 50 m)
+  const poolOf = (competitionId: string | null, fallback: PoolKey): PoolKey | null => {
+    const comp = competitionId ? competitions.find((c) => c.id === competitionId) : undefined;
+    if (!comp) return fallback;
+    return comp.type === 'OpenWater' ? null : comp.poolSize;
+  };
 
   // Atletas do técnico (sem repetir quem está em mais de uma equipe)
   const athletes = useMemo(() => {
@@ -235,8 +258,24 @@ const StrategyComponent: React.FC<StrategyProps> = ({ userRole, userId, competit
           <div className="space-y-2">
             <label htmlFor="st-target" className={labelClass}>Tempo-alvo</label>
             <input id="st-target" inputMode="numeric" value={draft.targetTime || ''} onChange={(e) => setDraft({ ...draft, targetTime: maskSwimTime(e.target.value) })} placeholder="00:56.45" className={`${inputClass} font-mono`} />
+            <p className="text-[12px] text-slate-500">{SWIM_TIME_HINT}</p>
           </div>
         </div>
+
+        {/* Sinalizador de índice: quais índices o tempo-alvo alcança */}
+        {draft.event && draft.targetTime && isValidSwimTime(draft.targetTime) && (
+          <div className="bg-black/30 p-4 rounded-2xl border border-white/5 space-y-2">
+            {!draft.competitionId && (
+              <div className="flex items-center gap-2" role="group" aria-label="Piscina para conferir os índices">
+                <span className="text-[11px] text-slate-400">Piscina:</span>
+                {(['50m', '25m'] as const).map((p) => (
+                  <button key={p} type="button" aria-pressed={poolChoice === p} onClick={() => setPoolChoice(p)} className={`px-2 py-1 text-[11px] font-black rounded ${poolChoice === p ? 'bg-primary text-white' : 'text-slate-400 border border-white/10'}`}>{p}</button>
+                ))}
+              </div>
+            )}
+            <IndexPanel time={draft.targetTime} event={draft.event} pool={poolOf(draft.competitionId, poolChoice)} athlete={athleteInfo(draft.athleteId)} />
+          </div>
+        )}
 
         <div className="bg-black/30 p-4 rounded-2xl border border-white/5 space-y-3">
           <div className="flex flex-wrap items-center gap-3">
@@ -302,6 +341,9 @@ const StrategyComponent: React.FC<StrategyProps> = ({ userRole, userId, competit
     const planComments = comments.filter((c) => c.strategyId === p.id);
     return (
       <div className="border-t border-white/5 pt-4 space-y-4">
+        {p.targetTime && isValidSwimTime(p.targetTime) && (
+          <IndexPanel time={p.targetTime} event={p.event} pool={poolOf(p.competitionId, '50m')} athlete={athleteInfo(p.athleteId)} />
+        )}
         {p.splits.length > 0 && (
           <div className="space-y-1">
             <p className={labelClass}>Parciais</p>

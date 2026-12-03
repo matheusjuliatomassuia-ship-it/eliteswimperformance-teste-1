@@ -1,5 +1,5 @@
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { maskSwimTime, isValidSwimTime } from '../utils/swimTime';
 import { SwimTime, Course, AthleteProfile, Group, Stroke } from '../../types';
 import { timeToSeconds } from '../../constants';
@@ -21,6 +21,10 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
   const [selectedCourse, setSelectedCourse] = useState<Course>(Course.LCM);
   const isCoach = userRole === 'Coach';
   const [selectedAthleteId, setSelectedAthleteId] = useState<string>(athletes[0]?.id || currentUserId);
+  // Os atletas chegam depois de a tela abrir: escolhe o primeiro quando a lista carrega
+  useEffect(() => {
+    if (isCoach && athletes.length > 0 && !athletes.some(a => a.id === selectedAthleteId)) setSelectedAthleteId(athletes[0].id);
+  }, [athletes, selectedAthleteId, isCoach]);
   const [showAddModal, setShowAddModal] = useState(false);
   const [newTimeForm, setNewTimeForm] = useState({ event: '100m Livre', course: Course.LCM, time: '', date: new Date().toLocaleDateString('en-CA'), /* hoje no fuso local, formato AAAA-MM-DD */ type: 'Treino' as any, athleteId: isCoach ? (athletes[0]?.id || currentUserId) : currentUserId, meetName: '' });
 
@@ -250,7 +254,11 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
               </select>
             </div>
           )}
-          <button onClick={() => setShowAddModal(true)} className="bg-primary text-white font-black px-6 py-2.5 rounded-xl hover:brightness-110 shadow-lg flex items-center uppercase text-[10px] tracking-widest italic flex-1 lg:flex-none justify-center">
+          <button onClick={() => {
+            // Já abre com o atleta, a prova e a piscina que estão na tela (e nunca com o próprio técnico)
+            setNewTimeForm(f => ({ ...f, athleteId: isCoach ? (selectedAthleteId || athletes[0]?.id || '') : currentUserId, event: selectedEvent, course: selectedCourse }));
+            setShowAddModal(true);
+          }} className="bg-primary text-white font-black px-6 py-2.5 rounded-xl hover:brightness-110 shadow-lg flex items-center uppercase text-[10px] tracking-widest italic flex-1 lg:flex-none justify-center">
             <Plus size={18} className="mr-2" /> Adicionar Tempo
           </button>
         </div>
@@ -437,8 +445,9 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
                     <td className="px-6 py-4 text-right">
                        <button 
                         onClick={() => requestDeleteTime(t.id)}
-                        className="p-2 text-slate-600 hover:text-danger bg-white/5 rounded-lg transition-all opacity-0 group-hover:opacity-100"
+                        className="p-2 text-slate-400 hover:text-danger bg-white/5 rounded-lg transition-all"
                         title="Excluir Registro"
+                        aria-label="Excluir este tempo"
                        >
                           <Trash2 size={16} />
                        </button>
