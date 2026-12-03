@@ -69,7 +69,7 @@ npm run dev
 
 O site já vem ligado ao banco de dados da equipe. A chave que aparece no código é a chave pública do Supabase: ela só permite o que as regras de acesso (RLS) liberam para cada usuário logado.
 
-Para usar um banco próprio, crie um projeto no Supabase, rode no **SQL Editor** os arquivos da pasta `supabase/` nesta ordem (`schema.sql`, `002`, `003`, `004`, `005`, `006`) e troque o endereço e a chave pública em `src/supabaseSync.ts`.
+Para usar um banco próprio, crie um projeto no Supabase, rode no **SQL Editor** os arquivos da pasta `supabase/` nesta ordem (`schema.sql`, `002`, `003`, `004`, `005`, `006`, `007`) e troque o endereço e a chave pública em `src/supabaseSync.ts`.
 
 Para gerar a versão de publicação (a mesma que vai para o Netlify):
 
