@@ -21,6 +21,7 @@ import Resources from './components/Resources';
 import Assessments from './components/Assessments';
 import Biomechanics from './components/Biomechanics';
 import Competitions from './components/Competitions';
+import Evolution from './components/Evolution';
 import { loadCompetitions, TeamCompetition } from './data/competitions';
 import { loadRecords, addRecord, updateRecord, deleteRecord } from './data/athleteRecords';
 import { deleteVideo, VIDEO_PREFIX } from './data/videos';
@@ -29,7 +30,7 @@ import { fetchProfile, updateProfile, changePassword, signOut, roleFromDb } from
 import { loadDailyLogs, saveDailyLog, DailyLogPart } from './data/dailyLogs';
 import { loadCoachTeams, athletesFromTeams } from './data/teams';
 import { loadSwimTimes, insertSwimTimes, deleteSwimTimes, loadPbRecords, savePbRecords, PbRecords } from './data/swimTimes';
-import { LayoutDashboard, FilePenLine, Timer, Activity, Trophy, Dumbbell, ListChecks, Clock, Megaphone, LogOut, UserCog, ClipboardList, BookOpen, Menu, X, CalendarRange, Layers, ClipboardCheck, Video, Waves, Medal, Target, Anchor } from 'lucide-react';
+import { LayoutDashboard, FilePenLine, Timer, Activity, Trophy, Dumbbell, ListChecks, Clock, Megaphone, LogOut, UserCog, ClipboardList, BookOpen, Menu, X, CalendarRange, Layers, ClipboardCheck, Video, Waves, Medal, Target, Anchor, TrendingUp, Users } from 'lucide-react';
 
 const App: React.FC = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -372,6 +373,7 @@ const App: React.FC = () => {
       case 'meet_records': return <Competitions competitions={teamCompetitions} userRole={userRole} userId={userId} onReload={reloadCompetitionData} onAddTimes={saveNewTimes} onRemoveTimes={removeTimes} />;
       case 'performance': return <Performance times={times} onUpdate={handleUpdateTimes} userRole={userRole} athletes={managedAthletes} groups={managedGroups} onSyncWithRecords={handleAddTime} currentUserId={userId} />;
       case 'training': return userRole === 'Coach' ? <TrainingPlanner coachId={userId} /> : <AthleteTraining athleteId={userId} mode="week" />;
+      case 'evolution': return <Evolution isCoach={userRole === 'Coach'} userId={userId} athletes={managedAthletes} metrics={metrics} times={times} onOpenTimes={() => setCurrentTab('performance')} />;
       case 'monitoring': return <Monitoring metrics={metrics} userId={userId} athletes={managedAthletes} groups={managedGroups} userRole={userRole} />;
       case 'indices': return <Indices />;
       case 'calculator': return <Calculator />;
@@ -393,12 +395,14 @@ const App: React.FC = () => {
     { id: 'coach', label: 'EQUIPE', icon: ClipboardList },
     { id: 'training', label: 'TREINO', icon: Layers },
     { id: 'monitoring', label: 'MONITORAMENTO', icon: Activity },
+    { id: 'evolution', label: 'ATLETAS', icon: Users },
     { id: 'meet_records', label: 'COMPETIÇÕES', icon: Medal },
     { id: 'performance', label: 'TEMPOS', icon: Timer },
     { id: 'records', label: 'RECORDES', icon: Trophy },
   ] : [
     { id: 'log', label: 'DIÁRIO', icon: FilePenLine },
     { id: 'dashboard', label: 'PAINEL', icon: LayoutDashboard },
+    { id: 'evolution', label: 'MINHA EVOLUÇÃO', icon: TrendingUp },
     { id: 'performance', label: 'TEMPOS', icon: Timer },
     { id: 'training', label: 'TREINO', icon: Layers },
     { id: 'records', label: 'RECORDES', icon: Trophy },
