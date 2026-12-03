@@ -2,6 +2,8 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { maskSwimTime, isValidSwimTime } from '../utils/swimTime';
 import { BrazilFlag, SPFlag } from './IndexFlags';
+import { fetchProfile } from '../auth';
+import { competitiveAge as ageFor } from '../utils/indexes';
 import { 
   Trophy, Save, Waves, Activity, CheckCircle2, Calendar, Edit2, Zap, User, Info
 } from 'lucide-react';
@@ -46,7 +48,18 @@ const MyTimes: React.FC<MyTimesProps> = ({ data, onUpdate, userRole = 'Athlete',
     });
   }, [athletes]);
 
-  const athlete = uniqueAthletes.find(a => a.id === selectedAthleteId);
+  // O atleta não aparece na própria lista de "atletas gerenciados": para ele,
+  // gênero, nascimento e categoria vêm do perfil (mesma regra da Tática)
+  const [myProfile, setMyProfile] = useState<{ gender: 'M' | 'F'; birthDate: string; category: string } | null>(null);
+  useEffect(() => {
+    if (userRole !== 'Coach' && currentUserId) {
+      fetchProfile(currentUserId).then(p => p && setMyProfile({ gender: p.gender === 'F' ? 'F' : 'M', birthDate: p.birth_date || '', category: p.category || '' }));
+    }
+  }, [userRole, currentUserId]);
+  const listed = uniqueAthletes.find(a => a.id === selectedAthleteId);
+  const athlete = userRole === 'Coach'
+    ? (listed ? { gender: listed.gender, birthDate: listed.birthDate, category: listed.groupId } : null)
+    : myProfile;
   const athleteRecords = data[selectedAthleteId || '1'] || { '25m': {}, '50m': {} };
   const currentPBs = athleteRecords[poolKey] || {};
 
@@ -57,28 +70,6 @@ const MyTimes: React.FC<MyTimesProps> = ({ data, onUpdate, userRole = 'Athlete',
     { name: "Nado Borboleta", events: ["50m Borboleta", "100m Borboleta", "200m Borboleta"], color: "text-pink-400" },
     { name: "Nado Medley", events: ["100m Medley", "200m Medley", "400m Medley"], color: "text-amber-400" }
   ];
-
-  // Helper para mapear string de categoria para idade técnica de referência baseada na tabela 2026
-  const mapCategoryToAge = (catStr: string): number | null => {
-    if (!catStr) return null;
-    const s = catStr.toLowerCase();
-    
-    // Novas categorias detalhadas
-    if (s.includes('petiz 1') || s === 'petiz1') return 11;
-    if (s.includes('petiz 2') || s === 'petiz2') return 12;
-    if (s.includes('infantil 1') || s === 'infantil1') return 13;
-    if (s.includes('infantil 2') || s === 'infantil2') return 14;
-    if (s.includes('juvenil 1') || s === 'juvenil1') return 15;
-    if (s.includes('juvenil 2') || s === 'juvenil2') return 16;
-    if (s.includes('júnior 1') || s.includes('junior 1') || s === 'junior1') return 17;
-    if (s.includes('júnior 2') || s.includes('junior 2') || s === 'junior2') return 18;
-    if (s.includes('sênior') || s.includes('senior')) return 20;
-    
-    // Bloco Mirim Unificado
-    if (s.includes('mirim')) return 10; 
-    
-    return null;
-  };
 
   const getSubCategoryLabel = (age: number) => {
     if (age <= 10) return "Mirim";
@@ -94,17 +85,8 @@ const MyTimes: React.FC<MyTimesProps> = ({ data, onUpdate, userRole = 'Athlete',
   };
 
   // Calcula idade competitiva (Base 2026 para temporada 2025/2026)
-  const competitiveAge = useMemo(() => {
-    if (athlete?.birthDate) {
-      const birthYear = new Date(athlete.birthDate).getFullYear();
-      return 2026 - birthYear;
-    }
-    if (athlete?.groupId) {
-      const groupAge = mapCategoryToAge(athlete.groupId);
-      if (groupAge !== null) return groupAge;
-    }
-    return 16; // Padrão
-  }, [athlete]);
+  // Mesma regra da Tática (utils/indexes.ts): ano de nascimento ou categoria
+  const competitiveAge = useMemo(() => ageFor(athlete?.birthDate, athlete?.category), [athlete?.birthDate, athlete?.category]);
 
   const currentCategoryLabel = useMemo(() => {
     return getSubCategoryLabel(competitiveAge);
