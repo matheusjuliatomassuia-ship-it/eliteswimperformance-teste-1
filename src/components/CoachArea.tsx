@@ -1,7 +1,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { DailyMetric, AthleteProfile } from '../../types';
-import { URINE_COLORS } from '../../constants';
+import { URINE_COLORS, categoryName } from '../../constants';
 import { Activity, HeartPulse, Flame, Thermometer, ClipboardX, User, Users, LayoutGrid, Layers, MessageSquare, Dumbbell } from 'lucide-react';
 import { loadCoachTeams, CoachTeam } from '../data/teams';
 import {
@@ -306,7 +306,7 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [], coachId }
                       <td className="px-6 py-4 border-r border-slate-200 text-left sticky left-0 bg-white group-hover:bg-slate-50 z-10">
                         <div className="flex flex-col">
                            <span className="text-[11px] font-black text-slate-800 uppercase italic leading-none">{athlete.name}</span>
-                           <span className="text-[8px] text-slate-400 uppercase font-mono mt-1">{athlete.groupId}</span>
+                           <span className="text-[8px] text-slate-400 uppercase font-mono mt-1">{categoryName(athlete.groupId)}</span>
                         </div>
                       </td>
                       <td className="px-4 py-4 font-mono font-black text-slate-700 text-[13px]">
@@ -495,7 +495,7 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [], coachId }
                 <div key={`${m.athleteId}_${idx}`} className="bg-slate-900/40 border border-white/5 p-5 rounded-2xl backdrop-blur-sm group hover:border-primary/30 transition-all shadow-xl">
                   <div className="flex items-center justify-between mb-3 pb-3 border-b border-white/5">
                     <span className="text-[11px] font-black text-white uppercase italic">{athlete?.name || 'Atleta'}</span>
-                    <span className="text-[9px] font-mono text-slate-500 font-bold tracking-tighter uppercase">{athlete?.groupId}</span>
+                    <span className="text-[9px] font-mono text-slate-500 font-bold tracking-tighter uppercase">{categoryName(athlete?.groupId)}</span>
                   </div>
                   <p className="text-[11px] text-slate-300 font-medium italic leading-relaxed">
                     "{m.notes}"

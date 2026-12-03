@@ -1,5 +1,5 @@
 
-import { DailyMetric, SwimTime, BodyComposition, Stroke, Course, Competition, Strategy, GymExercise, GymLog, Note, SwimStandard, Resource, PlannedSession, Group, AthleteProfile, PhysicalAssessment, BiomechanicsAnalysis } from './types';
+import { Group } from './types';
 
 /**
  * Converte string de tempo (MM:SS.CC ou SS.CC) para segundos (number)
@@ -21,25 +21,6 @@ export const timeToSeconds = (timeStr: string): number => {
   }
 
   return parseFloat(timeStr) || Infinity;
-};
-
-/**
- * Normaliza qualquer entrada de tempo para o formato MM:SS.CC
- */
-export const normalizeSwimTime = (raw: string): string => {
-  const clean = raw.trim().replace(/[^0-9.:]/g, '');
-  if (!clean) return '00:00.00';
-
-  if (clean.includes(':') && clean.includes('.')) return clean;
-
-  const dots = (clean.match(/\./g) || []).length;
-  if (dots >= 1 && !clean.includes(':')) {
-    const parts = clean.split('.');
-    if (parts.length === 3) return `${parts[0].padStart(2, '0')}:${parts[1].padStart(2, '0')}.${parts[2].padStart(2, '0')}`;
-    if (parts.length === 2) return `00:${parts[0].padStart(2, '0')}.${parts[1].padStart(2, '0')}`;
-  }
-
-  return clean;
 };
 
 export const URINE_COLORS = ['#fcfcb8', '#fcf46c', '#fae841', '#f5d625', '#dca909', '#b8860b', '#856108'];
@@ -66,39 +47,6 @@ export const normalizeCategory = (text: string | null | undefined): string => {
   return MOCK_GROUPS.some(g => g.id === key) ? key : '';
 };
 
-// Sem atletas de exemplo: os atletas vêm das contas e equipes (sem dados pessoais no código)
-export const MOCK_ATHLETE_PROFILES: AthleteProfile[] = [];
-
-export const MOCK_BIOMECHANICS: BiomechanicsAnalysis[] = [];
-export const MOCK_ASSESSMENTS: PhysicalAssessment[] = [];
-export const MOCK_METRICS: DailyMetric[] = [];
-export const MOCK_TIMES: SwimTime[] = [];
-export const MOCK_BODY: BodyComposition[] = [];
-export const MOCK_COMPETITIONS: Competition[] = [];
-export const MOCK_STRATEGIES: Strategy[] = [];
-export const MOCK_RESOURCES: Resource[] = [];
-
-export const MOCK_PLANS: PlannedSession[] = [
-  {
-    id: 'pool-14-01-2026-hist',
-    athleteId: 'athlete_matheus',
-    date: '2026-01-14',
-    type: 'Natação',
-    category: 'Ordinário',
-    volume: 0,
-    intensity: 0,
-    description: 'Treino de Água',
-    active: false,
-    structuredWorkout: {
-      warmUp: [{ id: 'w1', description: 'Aquecimento Progressivo', distance: 400, intensity: 'A1', interval: '00:00', equipment: 'Sem material' }],
-      preSet: [],
-      mainSet: [],
-      coolDown: []
-    }
-  }
-];
-
-export const GYM_EXERCISES: GymExercise[] = [];
-export const MOCK_GYM_LOGS: GymLog[] = [];
-export const MOCK_NOTES: Note[] = [];
-export const MOCK_STANDARDS: SwimStandard[] = [];
+// Nome da categoria para mostrar na tela ("juvenil2" vira "JUVENIL 2")
+export const categoryName = (id: string | null | undefined): string =>
+  MOCK_GROUPS.find(g => g.id === id)?.name || id || '';

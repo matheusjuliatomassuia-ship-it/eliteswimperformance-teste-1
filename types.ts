@@ -20,49 +20,15 @@ export interface Group {
   name: string;
 }
 
-export interface WorkoutDefinition {
-  id: string;
-  name: string;
-  active: boolean;
-}
-
 export interface AthleteProfile {
   id: string;
   name: string;
   email?: string;
-  coachEmail?: string; // Novo campo para vínculo
   groupId: string;
   birthDate: string;
   gender: 'M' | 'F';
   photoUrl?: string;
   active: boolean;
-}
-
-// --- Competition Records ---
-export interface Split {
-  id: string;
-  distance: number;
-  time: string;
-}
-
-export interface AthleteEntry {
-  id: string;
-  athleteId: string;
-  event: string;
-  time: string;
-  splits: Split[];
-}
-
-export interface MeetRecord {
-  id: string;
-  name: string;
-  startDate: string;
-  endDate: string;
-  poolSize?: '25m' | '50m';
-  location: string;
-  entries: AthleteEntry[];
-  type?: 'Pool' | 'OpenWater';
-  groupIds?: string[];
 }
 
 // --- Biomechanics ---
@@ -139,20 +105,6 @@ export interface PoolWorkoutStructure {
   preSet: PoolSet[];
   mainSet: PoolSet[];
   coolDown: PoolSet[];
-}
-
-export interface PlannedSession {
-  id: string;
-  athleteId: string;
-  date: string;
-  type: 'Natação' | 'Musculação' | 'Preparação Física' | 'Preventivo';
-  category: 'Ordinário' | 'Choque' | 'Recuperativo' | 'Manutenção';
-  volume: number;
-  intensity: number;
-  description?: string;
-  videoUrl?: string;
-  structuredWorkout?: PoolWorkoutStructure;
-  active?: boolean;
 }
 
 // --- Assessment Types ---
@@ -247,26 +199,6 @@ export interface SwimTime {
   psr?: number;
 }
 
-export interface BodyComposition {
-  date: string;
-  weight: number;
-  height: number;
-  bodyFatPct: number;
-  muscleMassPct: number;
-  hydrationPct?: number;
-  athleteId?: string;
-}
-
-export interface Strategy {
-  id: string;
-  eventName: string;
-  targetTime: string;
-  splits: { distance: number; time: string; instruction: string }[];
-  focusPoints: string[];
-  athleteId?: string;
-  notes?: string;
-}
-
 export interface Competition {
   id: string;
   name: string;
@@ -275,68 +207,6 @@ export interface Competition {
   location: string;
   priority: 'A' | 'B' | 'C';
   groupIds: string[];
-}
-
-export interface GymExercise {
-  id: string;
-  name: string;
-  description: string;
-  videoUrl: string;
-  targetMuscle: string;
-}
-
-export interface GymSetLog {
-  weight: number;
-  reps: number;
-}
-
-export interface GymLog {
-  id: string;
-  athleteId: string;
-  workoutId: string;
-  date: string;
-  exerciseName: string;
-  sets: GymSetLog[];
-}
-
-export interface WorkoutExercise {
-  id: string;
-  exerciseId: string; // Nome do exercício
-  sets: string; // Ex: "4"
-  reps: string; // Ex: "8"
-  rest: string;
-  notes: string;
-  videoUrl?: string;
-}
-
-export interface WorkoutPlan {
-  id: string;
-  athleteId: string;
-  title: string;
-  exercises: WorkoutExercise[];
-  dateAssigned: string;
-  active: boolean;
-}
-
-export type NoteCategory = 'Geral' | 'Técnica' | 'Mental' | 'Nutrição' | 'Logística';
-
-export interface Note {
-  id: string;
-  title: string;
-  content: string;
-  date: string;
-  category: NoteCategory;
-}
-
-export interface SwimStandard {
-  id: string;
-  name: string;
-  gender: 'M' | 'F';
-  course: Course;
-  category: string;
-  event: string;
-  time: string;
-  seconds: number;
 }
 
 export interface ChatMessage {
@@ -362,22 +232,3 @@ export interface ChatContact {
 
 export type ResourceType = 'Book' | 'Movie' | 'Mindfulness';
 
-export interface Resource {
-  id: string;
-  type: ResourceType;
-  title: string;
-  authorOrDirector?: string;
-  description: string;
-  imageUrl?: string;
-  link?: string;
-  steps?: string[];
-  duration?: string;
-}
-
-export interface Preventive {
-  id: string;
-  title: string;
-  duration: string;
-  focus: string;
-  videoUrl: string;
-}

@@ -1,12 +1,11 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { MOCK_METRICS, MOCK_TIMES, MOCK_ATHLETE_PROFILES, MOCK_GROUPS, MOCK_ASSESSMENTS, MOCK_BIOMECHANICS, timeToSeconds } from '../constants';
-import { DailyMetric, UserRole, SwimTime, WorkoutPlan, AthleteProfile, Competition, PhysicalAssessment, BiomechanicsAnalysis, Course, GymLog } from '../types';
+import { MOCK_GROUPS, timeToSeconds } from '../constants';
+import { DailyMetric, UserRole, SwimTime, AthleteProfile, Competition, PhysicalAssessment, BiomechanicsAnalysis, Course } from '../types';
 import Dashboard from './components/Dashboard';
 import DailyLog from './components/DailyLog';
 import Performance from './components/Performance';
 import Monitoring from './components/Health';
 import StrategyComponent from './components/Strategy';
-import TrainingHub from './components/TrainingHub';
 import Indices from './components/Indices';
 import Calculator from './components/Calculator';
 import MyTimes from './components/MyTimes';
@@ -24,28 +23,12 @@ import Competitions from './components/Competitions';
 import { loadCompetitions, TeamCompetition } from './data/competitions';
 import { loadRecords, addRecord, updateRecord, deleteRecord } from './data/athleteRecords';
 import { deleteVideo, VIDEO_PREFIX } from './data/videos';
-import {
-  saveToSupabase,
-  loadFromSupabase,
-  debouncedSave,
-  supabase,
-} from './supabaseSync';
+import { supabase } from './supabaseSync';
 import { fetchProfile, updateProfile, changePassword, signOut, roleFromDb } from './auth';
 import { loadDailyLogs, saveDailyLog, DailyLogPart } from './data/dailyLogs';
 import { loadCoachTeams, athletesFromTeams } from './data/teams';
 import { loadSwimTimes, insertSwimTimes, deleteSwimTimes, loadPbRecords, savePbRecords, PbRecords } from './data/swimTimes';
 import { LayoutDashboard, FilePenLine, Timer, Activity, Trophy, Dumbbell, ListChecks, Clock, Megaphone, LogOut, UserCog, ClipboardList, BookOpen, Menu, X, CalendarRange, Layers, ClipboardCheck, Video, Waves, Medal, Target, Anchor } from 'lucide-react';
-
-// ─── Coleções sincronizadas com Supabase ─────────────────────────────────────
-// Cada string é o nome da "collection" na tabela data_store
-const COLLECTIONS = {
-  METRICS: 'metrics',
-  TIMES: 'times',
-  PB_RECORDS: 'pbRecords',
-  GYM_PLANS: 'gymPlans',
-  GYM_LOGS: 'gymLogs',
-  MANAGED_ATHLETES: 'managedAthletes',
-};
 
 const App: React.FC = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -63,7 +46,6 @@ const App: React.FC = () => {
   const [userGender, setUserGender] = useState<'M' | 'F'>('M');
   const [userState, setUserState] = useState('');
   const [userCountry, setUserCountry] = useState('');
-  const [coachEmail, setCoachEmail] = useState<string | undefined>(undefined);
 
   const [currentTab, setCurrentTab] = useState('performance');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -73,8 +55,6 @@ const App: React.FC = () => {
   const [metrics, setMetrics] = useState<DailyMetric[]>([]);
   const [times, setTimes] = useState<SwimTime[]>([]);
   const [pbRecords, setPbRecords] = useState<Record<string, Record<string, Record<string, string>>>>({});
-  const [gymPlans, setGymPlans] = useState<WorkoutPlan[]>([]);
-  const [gymLogs, setGymLogs] = useState<GymLog[]>([]);
   // Competições da equipe (tabela team_items): calendário + resultados
   const [teamCompetitions, setTeamCompetitions] = useState<TeamCompetition[]>([]);
   // Formato antigo usado pelo Painel e pela Tática
@@ -83,12 +63,12 @@ const App: React.FC = () => {
   })), [teamCompetitions]);
   const [assessments, setAssessments] = useState<PhysicalAssessment[]>([]);
   const [biomechanics, setBiomechanics] = useState<BiomechanicsAnalysis[]>([]);
-  const [managedAthletes, setManagedAthletes] = useState<AthleteProfile[]>(MOCK_ATHLETE_PROFILES);
+  const [managedAthletes, setManagedAthletes] = useState<AthleteProfile[]>([]);
   // Categorias fixas (Mirim a Sênior), usadas nos filtros das telas
   const managedGroups = MOCK_GROUPS;
 
   // ─── CARREGAR DADOS DO SUPABASE após login ───────────────────────────────────
- const loadUserData = useCallback(async (uid: string, role: UserRole, coachMail?: string) => {
+ const loadUserData = useCallback(async (uid: string, role: UserRole) => {
   setIsLoadingData(true);
   console.log('[EliteSwim] Carregando dados do Supabase...');
 
@@ -104,25 +84,15 @@ const App: React.FC = () => {
 
     if (role === 'Athlete') {
       // ── Atleta: carrega seus próprios dados ──
-      const [
-        savedMetrics,
-        savedTimes,
-        savedPbRecords,
-        savedGymPlans,
-        savedGymLogs,
-      ] = await Promise.all([
+      const [savedMetrics, savedTimes, savedPbRecords] = await Promise.all([
         loadDailyLogs(), // diário: tabela daily_logs
         loadSwimTimes(),  // tempos: tabela swim_times
         loadPbRecords(),  // recordes: tabela athlete_records
-        loadFromSupabase(uid, COLLECTIONS.GYM_PLANS),
-        loadFromSupabase(uid, COLLECTIONS.GYM_LOGS),
       ]);
 
-      if (savedMetrics) setMetrics(savedMetrics); else setMetrics(MOCK_METRICS);
-      if (savedTimes) setTimes(savedTimes); else setTimes(MOCK_TIMES);
-      if (savedPbRecords) setPbRecords(savedPbRecords); else setPbRecords({});
-      if (savedGymPlans) setGymPlans(savedGymPlans); else setGymPlans([]);
-      if (savedGymLogs) setGymLogs(savedGymLogs); else setGymLogs([]);
+      setMetrics(savedMetrics ?? []);
+      setTimes(savedTimes ?? []);
+      setPbRecords(savedPbRecords ?? {});
 
     } else {
       // ── Treinador: carrega seus dados + dados dos atletas ──
@@ -144,19 +114,6 @@ const App: React.FC = () => {
   }
 }, []);
 
-  // ─── AUTO-SAVE: persiste mudanças no Supabase ────────────────────────────────
-  // Atleta salva com seu próprio userId
-  // Treinador salva dados compartilhados com seu userId
-  useEffect(() => {
-    if (!userId) return;
-    debouncedSave(userId, COLLECTIONS.GYM_PLANS, gymPlans);
-  }, [gymPlans, userId]);
-
-  useEffect(() => {
-    if (!userId) return;
-    debouncedSave(userId, COLLECTIONS.GYM_LOGS, gymLogs);
-  }, [gymLogs, userId]);
-
   // ─── SESSÃO (Supabase Auth) ───────────────────────────────────────────
   // Volta tudo ao estado inicial (usado ao sair, para o próximo usuário não ver dados de quem saiu)
   const resetUserState = useCallback(() => {
@@ -172,16 +129,13 @@ const App: React.FC = () => {
     setUserGender('M');
     setUserState('');
     setUserCountry('');
-    setCoachEmail(undefined);
     setMetrics([]);
     setTimes([]);
     setPbRecords({});
-    setGymPlans([]);
-    setGymLogs([]);
     setTeamCompetitions([]);
     setAssessments([]);
     setBiomechanics([]);
-    setManagedAthletes(MOCK_ATHLETE_PROFILES);
+    setManagedAthletes([]);
     setCurrentTab('log');
   }, []);
 
@@ -202,7 +156,7 @@ const App: React.FC = () => {
     setUserCountry(profile?.country || '');
     setIsAuthenticated(true);
     setCurrentTab(role === 'Coach' ? 'dashboard' : 'log');
-    loadUserData(authUserId, role, undefined);
+    loadUserData(authUserId, role);
   }, [loadUserData]);
 
   // Escuta o Supabase: avisa ao abrir o site (sessão salva), ao entrar e ao sair
@@ -226,7 +180,7 @@ const App: React.FC = () => {
     return () => subscription.unsubscribe();
   }, [applySession, resetUserState]);
 
-  const handleUpdateUser = (name: string, _email: string, photoUrl?: string, coachEmailInput?: string, club?: string, category?: string, birthDate?: string, gender?: 'M' | 'F', state?: string, country?: string) => {
+  const handleUpdateUser = (name: string, _email: string, photoUrl?: string, club?: string, category?: string, birthDate?: string, gender?: 'M' | 'F', state?: string, country?: string) => {
     setUserName(name);
     setUserPhoto(photoUrl);
     setUserClub(club || '');
@@ -235,7 +189,6 @@ const App: React.FC = () => {
     setUserGender(gender || 'M');
     setUserState(state || '');
     setUserCountry(country || '');
-    setCoachEmail(coachEmailInput);
 
     // Salva no Supabase (tabela profiles). O e-mail de acesso não muda por aqui.
     updateProfile(userId, {
@@ -248,26 +201,6 @@ const App: React.FC = () => {
       state: state || null,
       country: country || null,
     });
-
-    if (userRole === 'Athlete') {
-      const athleteIdx = managedAthletes.findIndex(a => a.id === userId);
-      const updatedAthlete: AthleteProfile = {
-        id: userId, name, email: userEmail,
-        coachEmail: coachEmailInput,
-        groupId: category || 'Geral',
-        birthDate: birthDate || '',
-        gender: gender || 'M',
-        photoUrl,
-        active: true,
-      };
-      if (athleteIdx >= 0) {
-        const newManaged = [...managedAthletes];
-        newManaged[athleteIdx] = updatedAthlete;
-        setManagedAthletes(newManaged);
-      } else {
-        setManagedAthletes([...managedAthletes, updatedAthlete]);
-      }
-    }
   };
 
   // Atualiza o quadro de recordes com tempos novos, sem alterar o objeto antigo
@@ -385,19 +318,6 @@ const App: React.FC = () => {
     await signOut(); // o onAuthStateChange limpa os dados da tela
   };
 
-  const handleSimulateAthleteView = (athleteId: string) => {
-    const athlete = managedAthletes.find(a => a.id === athleteId);
-    if (athlete) {
-      setUserRole('Athlete');
-      setUserId(athlete.id);
-      setUserName(athlete.name);
-      setUserEmail(athlete.email || '');
-      setUserCategory(athlete.groupId.toUpperCase());
-      setCoachEmail(athlete.coachEmail);
-      setCurrentTab('training');
-    }
-  };
-
   // Salva o diário do dia na tabela daily_logs e atualiza a tela
   const handleAddMetric = async (metric: DailyMetric, part: DailyLogPart): Promise<string | null> => {
     const { saved, error } = await saveDailyLog(metric, userId, part);
@@ -453,7 +373,7 @@ const App: React.FC = () => {
       case 'assessments': return <Assessments userRole={userRole} assessments={assessments} athletes={managedAthletes} onAddAssessment={addAssessment} onDeleteAssessment={removeAssessment} currentUserId={userId} />;
       case 'biomechanics': return <Biomechanics userRole={userRole} analyses={biomechanics} athletes={managedAthletes} onCreateAnalysis={createAnalysis} onSaveAnalysis={saveAnalysis} onDeleteAnalysis={removeAnalysis} currentUserId={userId} />;
       case 'announcements': return <Announcements userRole={userRole} userId={userId} userName={userName} />;
-      case 'profile': return <Profile user={{ id: userId, name: userName, email: userEmail, role: userRole, photoUrl: userPhoto, club: userClub, category: userCategory, birthDate: userBirthDate, gender: userGender, state: userState, country: userCountry, coachEmail: coachEmail }} onLogout={handleLogout} onUpdateUser={handleUpdateUser} onChangePassword={changePassword} />;
+      case 'profile': return <Profile user={{ id: userId, name: userName, email: userEmail, role: userRole, photoUrl: userPhoto, club: userClub, category: userCategory, birthDate: userBirthDate, gender: userGender, state: userState, country: userCountry }} onLogout={handleLogout} onUpdateUser={handleUpdateUser} onChangePassword={changePassword} />;
       case 'resources': return <Resources userRole={userRole} userId={userId} />;
       case 'dashboard': return <Dashboard metrics={metrics} userRole={userRole} userId={userId} athletes={managedAthletes} groups={managedGroups} competitions={competitions} />;
       default: return <DailyLog onAddLog={handleAddMetric} userId={userId} previousLogs={metrics.filter(m => m.athleteId === userId)} />;

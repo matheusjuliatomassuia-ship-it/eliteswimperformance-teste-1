@@ -72,7 +72,7 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
     const format = (s: number) => {
       const min = Math.floor(s / 60);
       const sec = (s % 60).toFixed(2);
-      return min > 0 ? `${min}:${sec.padStart(5, '0')}` : sec;
+      return `${String(min).padStart(2, '0')}:${sec.padStart(5, '0')}`; // mesmo formato dos tempos: 02:10.00
     };
 
     return {

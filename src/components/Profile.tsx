@@ -11,7 +11,6 @@ interface ProfileProps {
     email: string;
     role: UserRole;
     photoUrl?: string;
-    coachEmail?: string;
     club?: string;
     category?: string;
     birthDate?: string;
@@ -20,7 +19,7 @@ interface ProfileProps {
     country?: string;
   };
   onLogout: () => void;
-  onUpdateUser: (name: string, email: string, photoUrl?: string, coachEmail?: string, club?: string, category?: string, birthDate?: string, gender?: any, state?: string, country?: string, newPassword?: string) => void;
+  onUpdateUser: (name: string, email: string, photoUrl?: string, club?: string, category?: string, birthDate?: string, gender?: any, state?: string, country?: string, newPassword?: string) => void;
   onChangePassword: (currentPassword: string, newPassword: string) => Promise<string | null>;
   onSyncResults?: () => Promise<boolean>;
 }
@@ -31,7 +30,6 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
     email: user.email,
     club: user.club || '', 
     category: user.category || '', 
-    coachEmail: user.coachEmail || '', 
     birthDate: user.birthDate || '',
     gender: user.gender || 'M',
     state: user.state || '',
@@ -52,7 +50,6 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
       ...prev, 
       name: user.name, 
       email: user.email,
-      coachEmail: user.coachEmail || '',
       club: user.club || '',
       category: user.category || '',
       birthDate: user.birthDate || '',
@@ -83,7 +80,6 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
       formData.name, 
       formData.email, 
       photoPreview, 
-      formData.coachEmail, 
       formData.club, 
       formData.category, 
       formData.birthDate, 

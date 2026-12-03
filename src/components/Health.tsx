@@ -8,7 +8,7 @@ import { loadCoachTeams, CoachTeam } from '../data/teams';
 import { DailyMetric, AthleteProfile, Group } from '../../types';
 import { ResponsiveContainer, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ComposedChart, Bar, Line } from 'recharts';
 import { Activity, BarChart2, TrendingUp, Moon, Zap, Brain, Smile, Droplets, Flame, ShieldAlert, Filter, User, Calendar, Table as TableIcon, ClipboardCheck, HeartPulse, Users, LayoutGrid, Layers, ChevronDown, Battery, Maximize2, X, BarChart3, MessageSquare } from 'lucide-react';
-import { URINE_COLORS } from '../../constants';
+import { URINE_COLORS, categoryName } from '../../constants';
 
 interface MonitoringProps {
   metrics: DailyMetric[];
@@ -623,7 +623,7 @@ const Monitoring: React.FC<MonitoringProps> = ({ metrics, userId, userRole = 'At
                             <td className="px-6 py-4 border-r border-slate-200 text-left sticky left-0 bg-white group-hover:bg-slate-50 z-10">
                               <div className="flex flex-col">
                                 <span className="text-[11px] font-black text-slate-800 uppercase italic leading-none">{athlete.name}</span>
-                                <span className="text-[8px] text-slate-400 uppercase font-mono mt-1">{athlete.groupId}</span>
+                                <span className="text-[8px] text-slate-400 uppercase font-mono mt-1">{categoryName(athlete.groupId)}</span>
                               </div>
                             </td>
                             <td className="px-4 py-4 font-mono font-black text-slate-900 text-[15px]">
@@ -801,7 +801,7 @@ const Monitoring: React.FC<MonitoringProps> = ({ metrics, userId, userRole = 'At
                             <span className="text-[11px] font-black text-white uppercase italic">{athlete.name}</span>
                             <span className="text-[8px] font-mono text-slate-500">{m.date}</span>
                           </div>
-                          <span className="text-[9px] font-mono text-slate-500 font-bold tracking-tighter uppercase">{athlete.groupId}</span>
+                          <span className="text-[9px] font-mono text-slate-500 font-bold tracking-tighter uppercase">{categoryName(athlete.groupId)}</span>
                         </div>
                         <p className="text-[11px] text-slate-300 font-medium italic leading-relaxed">
                           "{m.notes}"
