@@ -29,7 +29,12 @@ export interface PlanContent {
   pool?: PoolWorkoutStructure;
   exercises?: GymExerciseItem[];
   description?: string;
+  plannedRpe?: number;   // PSE prevista pelo técnico (0 a 10); não aparece para o atleta
 }
+
+// Meta de carga do plano = minutos previstos × PSE prevista (vazio se faltar um dos dois)
+export const plannedLoad = (p: Pick<TrainingPlan, 'plannedMinutes' | 'content'>): number | null =>
+  p.plannedMinutes && p.content.plannedRpe != null ? p.plannedMinutes * p.content.plannedRpe : null;
 
 export interface TrainingPlan {
   id: string;

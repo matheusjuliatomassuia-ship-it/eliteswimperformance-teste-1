@@ -9,7 +9,7 @@ import {
   TrainingPlan, PlanInput, PlanKind, PlanCategory, GymExerciseItem, SessionFeedback, AthleteContext,
   PLAN_KINDS, PLAN_CATEGORIES, WEEKDAY_LABELS,
   loadPlans, loadFeedback, createPlan, updatePlan, deletePlan, endPlan, setAthleteDays,
-  todayStr, addDays, weekdayOf, formatDateBr, isSingleDay, poolVolume, planOccursOn, sessionLoad,
+  todayStr, addDays, weekdayOf, formatDateBr, isSingleDay, poolVolume, planOccursOn, sessionLoad, plannedLoad,
 } from '../data/trainingPlans';
 
 // O plano cai nesse dia? (pelo período e pelos dias do plano ou de algum ajuste individual)
@@ -71,6 +71,7 @@ interface PlanDraft {
   endDate: string;       // vazio = sem data final
   startTime: string;     // HH:MM ou vazio
   plannedMinutes: string;
+  plannedRpe: string;    // PSE prevista (0 a 10) ou vazio
   pool: PoolWorkoutStructure;
   exercises: GymExerciseItem[];
   description: string;
@@ -91,6 +92,7 @@ const draftFromPlan = (p: TrainingPlan): PlanDraft => ({
   endDate: p.endDate || '',
   startTime: p.startTime || '',
   plannedMinutes: p.plannedMinutes ? String(p.plannedMinutes) : '',
+  plannedRpe: p.content.plannedRpe != null ? String(p.content.plannedRpe) : '',
   pool: p.content.pool || emptyPool(),
   exercises: p.content.exercises || [],
   description: p.content.description || '',
@@ -111,6 +113,7 @@ const newDraft = (date: string): PlanDraft => ({
   endDate: '',
   startTime: '',
   plannedMinutes: '',
+  plannedRpe: '',
   pool: emptyPool(),
   exercises: [],
   description: '',
@@ -132,12 +135,17 @@ function draftToInput(d: PlanDraft, teamId: string): PlanInput | string {
   if (minutes !== null && (!Number.isInteger(minutes) || minutes < 1 || minutes > 600)) {
     return 'A duração prevista deve ser um número de minutos entre 1 e 600.';
   }
-  const content =
+  const plannedRpe = d.plannedRpe !== '' ? Number(d.plannedRpe) : undefined;
+  if (plannedRpe !== undefined && (!Number.isInteger(plannedRpe) || plannedRpe < 0 || plannedRpe > 10)) {
+    return 'A PSE prevista deve ser um número inteiro de 0 a 10.';
+  }
+  const base =
     d.kind === 'Natação'
       ? { pool: d.pool, description: d.description || undefined }
       : d.kind === 'Musculação'
         ? { exercises: d.exercises.filter((e) => e.name.trim()), description: d.description || undefined }
         : { description: d.description };
+  const content = plannedRpe !== undefined ? { ...base, plannedRpe } : base;
 
   return {
     teamId,
@@ -504,7 +512,18 @@ const TrainingPlanner: React.FC<TrainingPlannerProps> = ({ coachId }) => {
               <label htmlFor="plan-minutes" className={labelClass}>Duração prevista (min)</label>
               <input id="plan-minutes" type="number" min={1} max={600} inputMode="numeric" className={`${inputClass} w-32`} value={draft.plannedMinutes} onChange={(e) => updateDraft({ plannedMinutes: e.target.value })} placeholder="90" />
             </div>
+            <div className="space-y-1">
+              <label htmlFor="plan-rpe" className={labelClass}>PSE prevista (0 a 10, opcional)</label>
+              <input id="plan-rpe" type="number" min={0} max={10} step={1} inputMode="numeric" className={`${inputClass} w-32`} value={draft.plannedRpe} onChange={(e) => updateDraft({ plannedRpe: e.target.value })} placeholder="6" />
+            </div>
           </div>
+          <p className="text-[12px] text-slate-400">
+            A PSE prevista é o esforço que você planeja para este treino. Com a duração, ela forma a <strong className="text-slate-200">meta de carga</strong> (minutos × PSE)
+            {draft.plannedMinutes && draft.plannedRpe !== '' && Number(draft.plannedRpe) >= 0 && Number(draft.plannedRpe) <= 10
+              ? <>: <strong className="text-primary">{Number(draft.plannedMinutes) * Number(draft.plannedRpe)}</strong></>
+              : ''}
+            , que o Monitoramento compara com a carga que os atletas informam. O atleta não vê a PSE prevista.
+          </p>
         </section>
 
         {/* Conteúdo */}
@@ -716,6 +735,7 @@ const TrainingPlanner: React.FC<TrainingPlannerProps> = ({ coachId }) => {
               <p className="text-xs text-slate-400 truncate">
                 {targetLabel(p)} · {scheduleLabel(p)}
                 {p.plannedMinutes ? ` · ${p.plannedMinutes} min` : ''}
+                {plannedLoad(p) != null ? ` · meta ${plannedLoad(p)}` : ''}
                 {p.plannedVolumeM ? ` · ${p.plannedVolumeM.toLocaleString('pt-BR')} m` : ''}
               </p>
             </div>

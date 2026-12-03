@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { MOCK_METRICS, MOCK_TIMES, MOCK_BODY, MOCK_PLANS, MOCK_ATHLETE_PROFILES, MOCK_GROUPS, MOCK_ASSESSMENTS, MOCK_BIOMECHANICS, timeToSeconds } from '../constants';
-import { DailyMetric, UserRole, SwimTime, BodyComposition, WorkoutPlan, PlannedSession, AthleteProfile, Competition, PhysicalAssessment, BiomechanicsAnalysis, Course, GymLog } from '../types';
+import { MOCK_METRICS, MOCK_TIMES, MOCK_BODY, MOCK_ATHLETE_PROFILES, MOCK_GROUPS, MOCK_ASSESSMENTS, MOCK_BIOMECHANICS, timeToSeconds } from '../constants';
+import { DailyMetric, UserRole, SwimTime, BodyComposition, WorkoutPlan, AthleteProfile, Competition, PhysicalAssessment, BiomechanicsAnalysis, Course, GymLog } from '../types';
 import Dashboard from './components/Dashboard';
 import DailyLog from './components/DailyLog';
 import Performance from './components/Performance';
@@ -18,7 +18,6 @@ import AthleteTraining from './components/AthleteTraining';
 import Profile from './components/Profile';
 import CoachArea from './components/CoachArea';
 import Resources from './components/Resources';
-import Planning from './components/Planning';
 import Assessments from './components/Assessments';
 import Biomechanics from './components/Biomechanics';
 import Competitions from './components/Competitions';
@@ -46,7 +45,6 @@ const COLLECTIONS = {
   BODY: 'body',
   GYM_PLANS: 'gymPlans',
   GYM_LOGS: 'gymLogs',
-  PLANS: 'plans',
   ASSESSMENTS: 'assessments',
   BIOMECHANICS: 'biomechanics',
   MANAGED_ATHLETES: 'managedAthletes',
@@ -89,7 +87,6 @@ const App: React.FC = () => {
   })), [teamCompetitions]);
   const [assessments, setAssessments] = useState<PhysicalAssessment[]>([]);
   const [biomechanics, setBiomechanics] = useState<BiomechanicsAnalysis[]>([]);
-  const [plannedSessions, setPlannedSessions] = useState<PlannedSession[]>([]);
   const [managedAthletes, setManagedAthletes] = useState<AthleteProfile[]>(MOCK_ATHLETE_PROFILES);
   // Categorias fixas (Mirim a Sênior), usadas nos filtros das telas
   const managedGroups = MOCK_GROUPS;
@@ -112,7 +109,6 @@ const App: React.FC = () => {
         savedBody,
         savedGymPlans,
         savedGymLogs,
-        savedPlans,
       ] = await Promise.all([
         loadDailyLogs(), // diário: tabela daily_logs
         loadSwimTimes(),  // tempos: tabela swim_times
@@ -120,7 +116,6 @@ const App: React.FC = () => {
         loadFromSupabase(uid, COLLECTIONS.BODY),
         loadFromSupabase(uid, COLLECTIONS.GYM_PLANS),
         loadFromSupabase(uid, COLLECTIONS.GYM_LOGS),
-        loadFromSupabase(uid, COLLECTIONS.PLANS),
       ]);
 
       if (savedMetrics) setMetrics(savedMetrics); else setMetrics(MOCK_METRICS);
@@ -129,7 +124,6 @@ const App: React.FC = () => {
       if (savedBody) setBodyData(savedBody); else setBodyData(MOCK_BODY);
       if (savedGymPlans) setGymPlans(savedGymPlans); else setGymPlans([]);
       if (savedGymLogs) setGymLogs(savedGymLogs); else setGymLogs([]);
-      if (savedPlans) setPlannedSessions(savedPlans); else setPlannedSessions(MOCK_PLANS);
 
       // ── AGORA: Se tem coach, carrega dados DO COACH ──
       if (coachMail) {
@@ -152,8 +146,6 @@ const App: React.FC = () => {
 
     } else {
       // ── Treinador: carrega seus dados + dados dos atletas ──
-      const savedPlans = await loadFromSupabase(uid, COLLECTIONS.PLANS);
-      if (savedPlans) setPlannedSessions(savedPlans);
 
       // Atletas de todas as equipes do técnico (tabelas teams e team_members)
       setManagedAthletes(athletesFromTeams(await loadCoachTeams(uid)));
@@ -240,11 +232,6 @@ const App: React.FC = () => {
 
   useEffect(() => {
     if (!userId) return;
-    debouncedSave(userId, COLLECTIONS.PLANS, plannedSessions);
-  }, [plannedSessions, userId]);
-
-  useEffect(() => {
-    if (!userId) return;
     debouncedSave(userId, COLLECTIONS.ASSESSMENTS, assessments);
   }, [assessments, userId]);
 
@@ -278,7 +265,6 @@ const App: React.FC = () => {
     setTeamCompetitions([]);
     setAssessments([]);
     setBiomechanics([]);
-    setPlannedSessions([]);
     setManagedAthletes(MOCK_ATHLETE_PROFILES);
     setCurrentTab('log');
   }, []);
@@ -501,7 +487,7 @@ const App: React.FC = () => {
       case 'meet_records': return <Competitions competitions={teamCompetitions} userRole={userRole} userId={userId} onReload={reloadCompetitionData} onAddTimes={saveNewTimes} onRemoveTimes={removeTimes} />;
       case 'performance': return <Performance times={times} onUpdate={handleUpdateTimes} userRole={userRole} athletes={managedAthletes} groups={managedGroups} onSyncWithRecords={handleAddTime} currentUserId={userId} />;
       case 'training': return userRole === 'Coach' ? <TrainingPlanner coachId={userId} /> : <AthleteTraining athleteId={userId} mode="week" />;
-      case 'monitoring': return <Monitoring data={bodyData} metrics={metrics} plannedSessions={plannedSessions} athletes={managedAthletes} groups={managedGroups} onUpdate={setBodyData} userRole={userRole} />;
+      case 'monitoring': return <Monitoring data={bodyData} metrics={metrics} plannedSessions={[]} athletes={managedAthletes} groups={managedGroups} onUpdate={setBodyData} userRole={userRole} />;
       case 'indices': return <Indices />;
       case 'calculator': return <Calculator />;
       case 'records': return <MyTimes data={pbRecords} onUpdate={handleUpdatePbRecords} userRole={userRole} athletes={managedAthletes} currentUserId={userId} forcedCategory={userCategory} onGlobalSync={handleAddTime} />;
@@ -510,7 +496,6 @@ const App: React.FC = () => {
       case 'assessments': return <Assessments userRole={userRole} assessments={assessments} athletes={managedAthletes} onUpdateAssessments={setAssessments} currentUserId={userId} />;
       case 'biomechanics': return <Biomechanics userRole={userRole} analyses={biomechanics} athletes={managedAthletes} onUpdateAnalyses={setBiomechanics} onDeleteAnalysis={(id) => setBiomechanics(prev => prev.filter(b => b.id !== id))} currentUserId={userId} />;
       case 'announcements': return <Announcements userRole={userRole} userId={userId} userName={userName} />;
-      case 'planning': return <Planning plans={plannedSessions} metrics={metrics} onUpdatePlans={setPlannedSessions} userRole={userRole} onNavigate={setCurrentTab} />;
       case 'profile': return <Profile user={{ id: userId, name: userName, email: userEmail, role: userRole, photoUrl: userPhoto, club: userClub, category: userCategory, birthDate: userBirthDate, gender: userGender, state: userState, country: userCountry, coachEmail: coachEmail }} onLogout={handleLogout} onUpdateUser={handleUpdateUser} onChangePassword={changePassword} />;
       case 'resources': return <Resources userRole={userRole} userId={userId} />;
       case 'dashboard': return <Dashboard metrics={metrics} userRole={userRole} athletes={managedAthletes} groups={managedGroups} competitions={competitions} />;
@@ -522,7 +507,6 @@ const App: React.FC = () => {
     { id: 'dashboard', label: 'PAINEL', icon: LayoutDashboard },
     { id: 'coach', label: 'EQUIPE', icon: ClipboardList },
     { id: 'training', label: 'TREINO', icon: Layers },
-    { id: 'planning', label: 'PLANEJAMENTO', icon: CalendarRange },
     { id: 'monitoring', label: 'MONITORAMENTO', icon: Activity },
     { id: 'meet_records', label: 'COMPETIÇÕES', icon: Medal },
     { id: 'performance', label: 'TEMPOS', icon: Timer },
