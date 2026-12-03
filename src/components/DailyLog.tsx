@@ -387,16 +387,16 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
       )}
 
       {/* INNER TABS NAV */}
-      <div className="flex bg-slate-900/60 p-1.5 rounded-2xl border border-white/5 shadow-xl w-full md:w-fit mx-auto overflow-x-auto">
+      <div className="flex bg-slate-900/60 p-1.5 rounded-2xl border border-white/5 shadow-xl w-full md:w-fit mx-auto">
         <button
           onClick={() => setActiveTab("wellbeing")}
-          className={`flex items-center gap-3 px-8 py-3 rounded-xl font-black text-[12px] uppercase italic tracking-[0.15em] transition-all whitespace-nowrap ${activeTab === "wellbeing" ? "bg-primary text-white shadow-2xl scale-105 z-10" : "text-slate-500 hover:text-white"}`}
+          className={`flex-1 md:flex-none flex items-center justify-center gap-2 md:gap-3 px-3 md:px-8 py-3 rounded-xl font-black text-[12px] uppercase italic tracking-[0.1em] md:tracking-[0.15em] transition-all whitespace-nowrap ${activeTab === "wellbeing" ? "bg-primary text-white shadow-2xl scale-105 z-10" : "text-slate-500 hover:text-white"}`}
         >
           <Smile size={16} /> BEM-ESTAR
         </button>
         <button
           onClick={() => setActiveTab("training")}
-          className={`flex items-center gap-3 px-8 py-3 rounded-xl font-black text-[12px] uppercase italic tracking-[0.15em] transition-all whitespace-nowrap ${activeTab === "training" ? "bg-primary text-white shadow-2xl scale-105 z-10" : "text-slate-500 hover:text-white"}`}
+          className={`flex-1 md:flex-none flex items-center justify-center gap-2 md:gap-3 px-3 md:px-8 py-3 rounded-xl font-black text-[12px] uppercase italic tracking-[0.1em] md:tracking-[0.15em] transition-all whitespace-nowrap ${activeTab === "training" ? "bg-primary text-white shadow-2xl scale-105 z-10" : "text-slate-500 hover:text-white"}`}
         >
           <Waves size={16} /> TREINAMENTO
         </button>

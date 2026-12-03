@@ -143,16 +143,24 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, userId, athlet
   );
 
 
+  // Etiqueta de status da prontidão (tabela e lista do celular)
+  const statusBadge = (r: Readiness | null) => `px-2 py-1 rounded text-[12px] font-black uppercase border whitespace-nowrap ${
+    !r ? 'bg-slate-800 text-slate-500 border-white/5' :
+    r.status === 'abaixo' ? 'bg-danger/10 text-danger border-danger/20' :
+    r.status === 'calibrando' ? 'bg-slate-800 text-slate-300 border-white/10' :
+    'bg-success/10 text-success border-success/20'
+  }`;
+
   return (
     <div className="space-y-6 animate-in fade-in">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-6">
         {['A', 'B', 'C'].map(prio => {
           const item = (countdowns as any)[prio];
           const color = prio === 'A' ? 'border-l-danger' : prio === 'B' ? 'border-l-amber-500' : 'border-l-primary';
           return (
-            <div key={prio} className={`hud-card p-5 rounded-2xl border-l-4 ${item?.active ? 'border-l-success animate-pulse' : color} bg-slate-900/40 relative overflow-hidden group`}>
-               <div className="flex justify-between items-start mb-4"><div className={`p-2 rounded-lg border ${item?.active ? 'bg-success/10 text-success border-success/20' : 'bg-white/5 text-white border-white/10'}`}>{prio === 'A' ? <Medal size={20}/> : <Target size={20}/>}</div><span className="text-[12px] font-black uppercase tracking-widest px-2 py-1 rounded border border-white/5">{item?.active ? 'MISSÃO EM CURSO' : `ALVO (${prio})`}</span></div>
-               {item ? ( <> <p className="text-[12px] font-black text-slate-500 uppercase tracking-widest mb-1 italic truncate">{item.name}</p><div className="flex items-baseline gap-2"><span className={`text-4xl font-black italic neon-text ${item.active ? 'text-success' : 'text-white'}`}>{item.active ? 'PISCINA' : item.days}</span>{!item.active && <span className="text-xs font-black text-slate-400 uppercase italic">DIAS</span>}</div> </> ) : ( <p className="text-xs text-slate-600 font-bold uppercase italic py-4">Sem alvos ativos</p> )}
+            <div key={prio} className={`hud-card p-4 md:p-5 rounded-2xl border-l-4 ${item?.active ? 'border-l-success animate-pulse' : color} bg-slate-900/40 relative overflow-hidden group ${item ? '' : 'hidden md:block'}`}>
+               <div className="flex justify-between items-start mb-2 md:mb-4"><div className={`hidden md:block p-2 rounded-lg border ${item?.active ? 'bg-success/10 text-success border-success/20' : 'bg-white/5 text-white border-white/10'}`}>{prio === 'A' ? <Medal size={20}/> : <Target size={20}/>}</div><span className="text-[12px] font-black uppercase tracking-widest px-2 py-1 rounded border border-white/5">{item?.active ? 'MISSÃO EM CURSO' : `ALVO (${prio})`}</span></div>
+               {item ? ( <> <p className="text-[12px] font-black text-slate-500 uppercase tracking-widest mb-1 italic truncate">{item.name}</p><div className="flex items-baseline gap-2"><span className={`text-3xl md:text-4xl font-black italic neon-text ${item.active ? 'text-success' : 'text-white'}`}>{item.active ? 'PISCINA' : item.days}</span>{!item.active && <span className="text-xs font-black text-slate-400 uppercase italic">DIAS</span>}</div> </> ) : ( <p className="text-xs text-slate-600 font-bold uppercase italic py-4">Sem alvos ativos</p> )}
             </div>
           );
         })}
@@ -187,7 +195,29 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, userId, athlet
               <h3 className="text-xs font-black text-white uppercase tracking-widest flex items-center"><Zap size={14} className="mr-2 text-primary" /> Status da Equipe em Tempo Real</h3>
               <span className="text-[12px] font-mono text-slate-500 uppercase">Dados Recentes</span>
             </div>
-            <div className="overflow-x-auto">
+            {/* Celular: um cartão por atleta (a tabela fica para telas maiores) */}
+            <ul className="sm:hidden divide-y divide-white/5">
+              {athletes.map(a => {
+                const r: Readiness | null = readinessOf(metrics, a.id);
+                const last = lastTraining(a.id);
+                return (
+                  <li key={a.id} className="py-3 space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-black text-slate-200 italic uppercase truncate">{a.name}</span>
+                      <span title={r ? readinessText(r) : undefined} className={statusBadge(r)}>{!r ? 'Sem dados' : STATUS_LABEL[r.status]}</span>
+                    </div>
+                    <p className="text-[12px] text-slate-400">
+                      Prontidão <strong className={r ? STATUS_COLOR[r.status] : 'text-slate-500'}>{r ? r.score : '---'}</strong>
+                      {r && r.date !== todayStr() && ` (diário de ${formatDateBr(r.date)})`}
+                    </p>
+                    <p className="text-[12px] text-slate-400">
+                      {last ? `Último treino: carga ${Math.round(last.load)} · PSE ${last.pse.toFixed(1)} · ${formatDateBr(last.date)}` : 'Sem respostas de treino'}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="hidden sm:block overflow-x-auto">
               <table className="w-full text-sm text-left border-collapse">
                 <thead>
                   <tr className="border-b border-white/5">
@@ -229,12 +259,7 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, userId, athlet
                           )}
                         </td>
                         <td className="py-4 px-4 text-right">
-                          <span title={r ? readinessText(r) : undefined} className={`px-2 py-1 rounded text-[12px] font-black uppercase border ${
-                            !r ? 'bg-slate-800 text-slate-500 border-white/5' :
-                            r.status === 'abaixo' ? 'bg-danger/10 text-danger border-danger/20' :
-                            r.status === 'calibrando' ? 'bg-slate-800 text-slate-300 border-white/10' :
-                            'bg-success/10 text-success border-success/20'
-                          }`}>
+                          <span title={r ? readinessText(r) : undefined} className={statusBadge(r)}>
                             {!r ? 'Sem dados' : STATUS_LABEL[r.status]}
                           </span>
                         </td>

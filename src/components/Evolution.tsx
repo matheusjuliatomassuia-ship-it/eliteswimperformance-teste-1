@@ -110,14 +110,14 @@ const Evolution: React.FC<EvolutionProps> = ({ isCoach, userId, athletes, metric
               </select>
             </label>
           )}
-          <div className="flex flex-wrap gap-1 bg-slate-900 border border-white/10 rounded-xl p-1" role="group" aria-label="Período em semanas">
+          <div className="grid grid-cols-6 sm:flex gap-1 bg-slate-900 border border-white/10 rounded-xl p-1" role="group" aria-label="Período em semanas">
             {PERIOD_WEEKS.map((w) => (
               <button
                 key={w}
                 type="button"
                 aria-pressed={weeks === w}
                 onClick={() => setWeeks(w)}
-                className={`px-3 py-1.5 rounded-lg text-[12px] font-black transition-all ${weeks === w ? 'bg-primary text-white' : 'text-slate-400 hover:text-white'}`}
+                className={`px-1 sm:px-3 py-1.5 rounded-lg text-[12px] font-black whitespace-nowrap transition-all ${weeks === w ? 'bg-primary text-white' : 'text-slate-400 hover:text-white'}`}
               >
                 {w} sem
               </button>
@@ -292,19 +292,21 @@ const Evolution: React.FC<EvolutionProps> = ({ isCoach, userId, athletes, metric
               <thead className="text-slate-400 uppercase">
                 <tr>
                   <th className="py-2 pr-3">Prova</th>
-                  <th className="py-2 pr-3">Piscina</th>
                   <th className="py-2 pr-3">Melhor tempo</th>
-                  <th className="py-2 pr-3">Data</th>
-                  <th className="py-2 pr-3">Desde o 1º registro</th>
+                  <th className="py-2 pr-3">Desde o 1º</th>
                 </tr>
               </thead>
               <tbody className="text-slate-200">
                 {timeRows.map((t) => (
                   <tr key={t.key} className="border-t border-white/5">
-                    <td className="py-2 pr-3 font-bold whitespace-nowrap">{t.event}</td>
-                    <td className="py-2 pr-3">{t.course}</td>
-                    <td className="py-2 pr-3 font-mono text-white">{t.best.time}</td>
-                    <td className="py-2 pr-3 whitespace-nowrap">{formatDateBr(t.best.date)}</td>
+                    <td className="py-2 pr-3">
+                      <span className="font-bold whitespace-nowrap">{t.event}</span>
+                      <span className="block text-slate-400">piscina {t.course}</span>
+                    </td>
+                    <td className="py-2 pr-3">
+                      <span className="font-mono text-white">{t.best.time}</span>
+                      <span className="block text-slate-400 whitespace-nowrap">{formatDateBr(t.best.date)}</span>
+                    </td>
                     <td className={`py-2 pr-3 ${t.improvement > 0 ? 'text-emerald-400 font-bold' : 'text-slate-400'}`}>
                       {t.count < 2 ? '1 registro' : t.improvement > 0 ? `−${fmtSec(t.improvement)} s` : 'sem melhora ainda'}
                     </td>

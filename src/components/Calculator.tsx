@@ -57,7 +57,7 @@ const Calculator: React.FC = () => {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 animate-in fade-in pb-20">
-      <div className={`hud-card p-8 rounded-3xl border shadow-2xl relative overflow-hidden transition-colors ${gender === 'F' ? 'border-pink-500/30 bg-gradient-to-br from-pink-500/10 to-transparent' : 'border-primary/20 bg-gradient-to-br from-primary/10 to-transparent'}`}>
+      <div className={`hud-card p-5 sm:p-8 rounded-3xl border shadow-2xl relative overflow-hidden transition-colors ${gender === 'F' ? 'border-pink-500/30 bg-gradient-to-br from-pink-500/10 to-transparent' : 'border-primary/20 bg-gradient-to-br from-primary/10 to-transparent'}`}>
         <div className="flex items-center gap-4 mb-8">
           <div className={`p-3 text-white rounded-2xl shadow-lg ${gender === 'F' ? 'bg-pink-500' : 'bg-primary'}`}><Target size={28} /></div>
           <div>

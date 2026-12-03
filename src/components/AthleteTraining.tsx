@@ -39,6 +39,8 @@ const ghostBtn =
 const SessionContent: React.FC<{ plan: TrainingPlan }> = ({ plan }) => {
   const { pool, exercises, description } = plan.content;
   const video = safeUrl(plan.videoUrl);
+  const hasRest = !!exercises?.some((ex) => ex.rest?.trim());
+  const hasNotes = !!exercises?.some((ex) => ex.notes?.trim());
   return (
     <div className="space-y-4 text-sm">
       {pool &&
@@ -63,6 +65,7 @@ const SessionContent: React.FC<{ plan: TrainingPlan }> = ({ plan }) => {
       ) : null}
 
       {exercises && exercises.length > 0 && (
+        // Colunas vazias (sem descanso ou observação em nenhum exercício) não aparecem: sobra espaço no celular
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
@@ -70,8 +73,8 @@ const SessionContent: React.FC<{ plan: TrainingPlan }> = ({ plan }) => {
                 <th className="py-1 pr-3">Exercício</th>
                 <th className="py-1 pr-3">Séries</th>
                 <th className="py-1 pr-3">Reps</th>
-                <th className="py-1 pr-3">Descanso</th>
-                <th className="py-1">Observação</th>
+                {hasRest && <th className="py-1 pr-3">Descanso</th>}
+                {hasNotes && <th className="py-1">Observação</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">
@@ -87,8 +90,8 @@ const SessionContent: React.FC<{ plan: TrainingPlan }> = ({ plan }) => {
                     </td>
                     <td className="py-2 pr-3">{ex.sets}</td>
                     <td className="py-2 pr-3">{ex.reps}</td>
-                    <td className="py-2 pr-3">{ex.rest}</td>
-                    <td className="py-2 text-slate-400">{ex.notes}</td>
+                    {hasRest && <td className="py-2 pr-3">{ex.rest}</td>}
+                    {hasNotes && <td className="py-2 text-slate-400">{ex.notes}</td>}
                   </tr>
                 );
               })}
@@ -452,7 +455,7 @@ const SessionCard: React.FC<{
     <li className="rounded-2xl bg-surface border border-white/5 p-5 space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <div className="p-2 rounded-lg bg-primary/15 text-primary"><Icon size={18} /></div>
-        <div className="flex-1 min-w-0">
+        <div className="flex-1 min-w-[10rem]">
           <p className="font-black text-white">
             {plan.startTime && <span className="text-primary mr-2"><Clock size={13} className="inline -mt-0.5" /> {plan.startTime}</span>}
             {plan.title} <span className="text-slate-500 font-bold text-sm">· {plan.kind}</span>

@@ -502,12 +502,12 @@ const App: React.FC = () => {
           </aside>
 
           <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-            <header className="lg:hidden h-16 bg-surface border-b border-white/5 flex items-center justify-between px-6 z-50">
+            <header className="lg:hidden h-16 bg-surface border-b border-white/5 flex items-center justify-between px-6 relative z-[70]">
               <div className="flex items-center gap-3">
                 <Waves className="text-primary" size={24} />
                 <h1 className="text-lg font-black italic tracking-tighter uppercase">EliteSwim</h1>
               </div>
-              <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="p-2 text-slate-400">
+              <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} aria-label={isMobileMenuOpen ? "Fechar menu" : "Abrir menu"} className="p-2 text-slate-400">
                 {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
               </button>
             </header>
@@ -523,7 +523,7 @@ const App: React.FC = () => {
               </div>
             )}
 
-            <main ref={scrollContainerRef} className="flex-1 overflow-y-auto bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] p-6 lg:p-12 relative">
+            <main ref={scrollContainerRef} className="flex-1 overflow-y-auto bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] p-3 sm:p-6 lg:p-12 relative">
               <div className="max-w-7xl mx-auto pb-20 min-h-full">
                 {diaryPending && currentTab !== 'log' && (
                   <div role="status" className="mb-6 flex flex-col sm:flex-row sm:items-center gap-3 p-4 rounded-2xl border border-amber-400/30 bg-amber-400/10">

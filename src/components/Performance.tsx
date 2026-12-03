@@ -409,7 +409,42 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
         <div className="p-4 bg-slate-900/50 border-b border-white/5 flex items-center justify-between">
            <h3 className="text-[12px] font-black text-slate-400 uppercase italic tracking-[0.2em]">Últimos Tempos</h3>
         </div>
-        <div className="overflow-x-auto">
+        {/* Celular: lista em cartões (a tabela larga fica para telas maiores) */}
+        <ul className="sm:hidden divide-y divide-white/5 bg-slate-900/20">
+          {filteredTimes.slice().reverse().map((t, idx, arr) => {
+            const prev = arr[idx + 1];
+            const diff = prev ? t.seconds - prev.seconds : 0;
+            return (
+              <li key={t.id} className="flex items-center gap-3 p-4">
+                <div className="flex-1 min-w-0">
+                  <p className="flex items-center gap-2">
+                    <span className="font-mono font-black text-white italic text-base">{t.time}</span>
+                    {diff !== 0 && (
+                      <span className={`text-[12px] font-black italic px-2 py-0.5 rounded-lg ${diff < 0 ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'}`}>
+                        {diff < 0 ? '-' : '+'}{Math.abs(diff).toFixed(2)}s
+                      </span>
+                    )}
+                  </p>
+                  <p className="text-[12px] text-slate-400 truncate">
+                    {t.date.split('-').reverse().join('/')} · {t.course} · {t.meetName || '-'}
+                  </p>
+                </div>
+                <button
+                  onClick={() => requestDeleteTime(t.id)}
+                  className="p-3 text-slate-400 hover:text-danger bg-white/5 rounded-lg transition-all"
+                  title="Excluir Registro"
+                  aria-label="Excluir este tempo"
+                >
+                  <Trash2 size={16} />
+                </button>
+              </li>
+            );
+          })}
+          {filteredTimes.length === 0 && (
+            <li className="py-12 text-center text-slate-500 italic text-xs uppercase font-black tracking-widest">Nenhum registro encontrado para este filtro.</li>
+          )}
+        </ul>
+        <div className="hidden sm:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead className="bg-slate-900/80 text-slate-500">
               <tr>

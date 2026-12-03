@@ -212,9 +212,9 @@ const MyTimes: React.FC<MyTimesProps> = ({ data, onUpdate, userRole = 'Athlete',
                 <table className="w-full text-left border-collapse">
                    <thead>
                       <tr className="bg-black/20 text-[12px] font-black uppercase text-slate-500 tracking-widest">
-                         <th className="px-4 py-3">Evento</th>
-                         <th className="px-4 py-3 text-center">Tempo PB</th>
-                         <th className="px-4 py-3 text-right">Indices Alcançados ({activeSeason})</th>
+                         <th className="px-2 sm:px-4 py-3">Evento</th>
+                         <th className="px-2 sm:px-4 py-3 text-center">Tempo PB</th>
+                         <th className="px-2 sm:px-4 py-3 text-right">Índices ({activeSeason})</th>
                       </tr>
                    </thead>
                    <tbody className="divide-y divide-white/5">
@@ -228,10 +228,10 @@ const MyTimes: React.FC<MyTimesProps> = ({ data, onUpdate, userRole = 'Athlete',
 
                         return (
                           <tr key={event} className={`hover:bg-white/[0.03] transition-colors ${isJustUpdated ? 'bg-success/10 animate-pulse' : ''}`}>
-                             <td className="px-4 py-3 text-xs font-bold text-slate-300 uppercase italic">
+                             <td className="px-2 sm:px-4 py-3 text-xs font-bold text-slate-300 uppercase italic">
                                {event}
                              </td>
-                             <td className="px-4 py-3 text-center relative group/input">
+                             <td className="px-2 sm:px-4 py-3 text-center relative group/input">
                                 <input 
                                   key={`${activeCourse}-${selectedAthleteId}-${event}`}
                                   type="text"
@@ -241,13 +241,13 @@ const MyTimes: React.FC<MyTimesProps> = ({ data, onUpdate, userRole = 'Athlete',
                                   onChange={(e) => { e.target.value = maskSwimTime(e.target.value); }}
                                   onBlur={(e) => handleUpdateRecord(event, e.target.value)}
                                   onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
-                                  className={`w-28 bg-transparent text-center font-mono font-black text-base italic outline-none border-b border-transparent focus:border-primary/50 focus:text-white transition-all ${isNeutralPB ? 'text-white/30 placeholder:text-white/20' : 'text-white'}`}
+                                  className={`w-24 sm:w-28 bg-transparent text-center font-mono font-black text-base italic outline-none border-b border-transparent focus:border-primary/50 focus:text-white transition-all ${isNeutralPB ? 'text-white/30 placeholder:text-white/20' : 'text-white'}`}
                                 />
                                 <div className="absolute right-0 top-1/2 -translate-y-1/2 opacity-0 group-hover/input:opacity-30 transition-opacity">
                                    <Edit2 size={10} className="text-white" />
                                 </div>
                              </td>
-                             <td className="px-4 py-3 text-right">
+                             <td className="px-2 sm:px-4 py-3 text-right">
                                 {isNeutralPB ? (
                                    <span className="text-[12px] font-bold text-slate-500 uppercase italic">Vazio</span>
                                 ) : (
