@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { ArrowRight, Waves, Trophy, ClipboardList, AlertCircle, Eye, EyeOff, MailCheck } from 'lucide-react';
 import { UserRole } from '../../types';
 import { signIn, signUp, requestPasswordReset, resendConfirmation } from '../auth';
+import { PrivacyModal } from './PrivacyPolicy';
 
 // O App percebe sozinho quando o login acontece (supabase.auth.onAuthStateChange),
 // por isso esta tela não precisa avisar o App.
@@ -21,6 +22,8 @@ const AuthScreen: React.FC = () => {
   const [isForgot, setIsForgot] = useState(false);       // tela "Esqueci a senha"
   const [info, setInfo] = useState('');                  // mensagem de sucesso (e-mail enviado)
   const [resendEmail, setResendEmail] = useState('');    // e-mail para reenviar a confirmação
+  const [acceptedPrivacy, setAcceptedPrivacy] = useState(false); // caixa da política no cadastro
+  const [showPrivacy, setShowPrivacy] = useState(false);
 
   const goTo = (login: boolean, forgot = false) => {
     setIsLogin(login);
@@ -78,6 +81,11 @@ const AuthScreen: React.FC = () => {
 
     if (!isLogin && formData.password.length < 8) {
       showError('A senha precisa ter pelo menos 8 caracteres.');
+      return;
+    }
+
+    if (!isLogin && !acceptedPrivacy) {
+      showError('Para criar a conta, marque que leu a política de privacidade.');
       return;
     }
 
@@ -219,6 +227,25 @@ const AuthScreen: React.FC = () => {
           </div>
           )}
 
+          {!isLogin && !isForgot && (
+            <div className="w-full flex items-start gap-2 text-left text-[12px] text-slate-300">
+              <input
+                id="accept-privacy"
+                type="checkbox"
+                checked={acceptedPrivacy}
+                onChange={(e) => setAcceptedPrivacy(e.target.checked)}
+                className="mt-0.5 w-4 h-4 accent-sky-500 shrink-0"
+              />
+              <label htmlFor="accept-privacy">
+                Li a{' '}
+                <button type="button" onClick={() => setShowPrivacy(true)} className="text-sky-300 underline font-bold">
+                  política de privacidade
+                </button>
+                . Se tenho menos de 18 anos, meu responsável autorizou o uso.
+              </label>
+            </div>
+          )}
+
           {error && (
             <div className="flex items-center justify-center gap-1.5 text-danger text-[12px] font-black uppercase text-center px-2 animate-in fade-in slide-in-from-top-1 w-full bg-danger/5 py-2 rounded-lg border border-danger/20">
               <AlertCircle size={12} />
@@ -248,6 +275,8 @@ const AuthScreen: React.FC = () => {
             <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" size={14} />
           </button>
         </form>
+
+        {showPrivacy && <PrivacyModal onClose={() => setShowPrivacy(false)} />}
 
         {isLogin && (
           <button

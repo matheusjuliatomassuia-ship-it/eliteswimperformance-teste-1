@@ -4,6 +4,7 @@ import { User, Mail, Shield, Award, MapPin, Camera, KeyRound, Calendar, ChevronR
 import { UserRole } from '../../types';
 import { athleteCategory, seasonYear } from '../utils/category';
 import AthleteTeams from './AthleteTeams';
+import AccountPrivacy from './AccountPrivacy';
 interface ProfileProps {
   user: {
     id: string;
@@ -373,6 +374,8 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
           </button>
         </div>
       </div>
+
+      <AccountPrivacy userId={user.id} isCoach={user.role === 'Coach'} />
     </div>
   );
 };

@@ -2,6 +2,7 @@
 // As senhas ficam guardadas pelo próprio Supabase (com hash); o app nunca as armazena.
 import { supabase } from './supabaseSync';
 import { UserRole } from '../types';
+import { privacyAcceptance } from './privacy';
 
 export interface ProfileRow {
   id: string;
@@ -63,7 +64,8 @@ export async function signUp(name: string, email: string, password: string, role
     password,
     options: {
       // Lidos pelo banco para criar o perfil automaticamente (ver supabase/schema.sql)
-      data: { full_name: name.trim(), role: role === 'Coach' ? 'coach' : 'athlete' },
+      // privacy_*: registro do aceite da política de privacidade no cadastro
+      data: { full_name: name.trim(), role: role === 'Coach' ? 'coach' : 'athlete', ...privacyAcceptance() },
       emailRedirectTo: siteUrl(),
     },
   });
@@ -125,4 +127,36 @@ export async function changePassword(currentPassword: string, newPassword: strin
     current_password: currentPassword,
   });
   return error ? translateAuthError(error) : null;
+}
+
+// Aceite da política de privacidade por quem já tinha conta (fica nos dados da conta)
+export async function acceptPrivacy(): Promise<string | null> {
+  const { error } = await supabase.auth.updateUser({ data: privacyAcceptance() });
+  return error ? translateAuthError(error) : null;
+}
+
+// Apaga a conta e todos os dados (ver supabase/010_privacidade_apagar_conta.sql).
+// 1) vídeos do Vídeo Lab na pasta do atleta: o banco não apaga arquivos do Storage;
+// 2) a conta: o banco apaga em cascata perfil, diário, treinos, tempos, testes e táticas.
+// Técnico com equipe recebe aviso e nada é apagado.
+export async function deleteMyAccount(userId: string): Promise<string | null> {
+  const { data: blocked } = await supabase.rpc('my_account_has_teams');
+  if (blocked) return 'Você é técnico de uma equipe. Exclua as suas equipes (aba Equipe) antes de apagar a conta.';
+
+  const videos = supabase.storage.from('videos');
+  const { data: files, error: listError } = await videos.list(userId, { limit: 1000 });
+  if (listError) return 'Não foi possível apagar os vídeos. Tente de novo.';
+  if (files && files.length > 0) {
+    const { error } = await videos.remove(files.map((f: { name: string }) => `${userId}/${f.name}`));
+    if (error) return 'Não foi possível apagar os vídeos. Tente de novo.';
+  }
+
+  const { error } = await supabase.rpc('delete_my_account');
+  if (error) {
+    if ((error.message || '').includes('TEM_EQUIPES'))
+      return 'Você é técnico de uma equipe. Exclua as suas equipes (aba Equipe) antes de apagar a conta.';
+    return 'Não foi possível apagar a conta. Tente de novo.';
+  }
+  await supabase.auth.signOut({ scope: 'local' }); // a conta não existe mais: só limpa a sessão deste aparelho
+  return null;
 }

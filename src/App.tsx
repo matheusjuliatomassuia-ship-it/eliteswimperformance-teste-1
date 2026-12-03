@@ -12,6 +12,8 @@ import MyTimes from './components/MyTimes';
 import Announcements from './components/Announcements';
 import AuthScreen from './components/AuthScreen';
 import NewPasswordScreen from './components/NewPasswordScreen';
+import PrivacyConsentScreen from './components/PrivacyConsentScreen';
+import { hasAcceptedPrivacy } from './privacy';
 import TeamManager from './components/TeamManager';
 import TrainingPlanner from './components/TrainingPlanner';
 import AthleteTraining from './components/AthleteTraining';
@@ -36,6 +38,7 @@ const App: React.FC = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [authChecked, setAuthChecked] = useState(false); // já sabemos se há alguém logado?
   const [isRecovering, setIsRecovering] = useState(false); // entrou pelo link "Esqueci a senha"
+  const [needsPrivacy, setNeedsPrivacy] = useState(false); // ainda não aceitou a política de privacidade atual
   const [isLoadingData, setIsLoadingData] = useState(false);
 
   const [userEmail, setUserEmail] = useState('');
@@ -170,6 +173,7 @@ const App: React.FC = () => {
       if (_event === 'PASSWORD_RECOVERY') setIsRecovering(true);
       // A documentação recomenda não chamar o Supabase direto aqui dentro; por isso o setTimeout.
       setTimeout(async () => {
+        setNeedsPrivacy(!!session?.user && !hasAcceptedPrivacy(session.user.user_metadata));
         if (session?.user) {
           if (session.user.id !== currentUserId) {
             currentUserId = session.user.id;
@@ -447,6 +451,8 @@ const App: React.FC = () => {
         <AuthScreen />
       ) : isRecovering ? (
         <NewPasswordScreen onDone={() => setIsRecovering(false)} onCancel={() => { setIsRecovering(false); signOut(); }} />
+      ) : needsPrivacy ? (
+        <PrivacyConsentScreen onDecline={() => signOut()} />
       ) : (
         <div className="flex w-full h-screen">
           <aside className="hidden lg:flex flex-col w-64 bg-surface border-r border-white/5 h-full z-40">
