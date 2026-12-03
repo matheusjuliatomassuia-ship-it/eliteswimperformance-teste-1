@@ -148,6 +148,28 @@ export async function createTeam(name: string): Promise<string | null> {
   return null;
 }
 
+// Exclui uma equipe criada por engano. Só deixa se ela estiver vazia
+// (sem atletas, treinos, competições, avisos ou indicações), porque apagar a
+// equipe apaga junto tudo o que é dela.
+export async function deleteTeam(teamId: string): Promise<string | null> {
+  const count = async (table: string) => {
+    const { count: n, error } = await supabase.from(table).select('id', { count: 'exact', head: true }).eq('team_id', teamId);
+    return error ? -1 : n ?? 0;
+  };
+  const [members, plans, items] = await Promise.all([count('team_members'), count('training_plans'), count('team_items')]);
+  if (members < 0 || plans < 0 || items < 0) return 'Não foi possível conferir a equipe. Tente de novo.';
+  if (members > 0) return 'Só dá para excluir uma equipe sem atletas. Remova os atletas antes.';
+  if (plans > 0 || items > 0) {
+    return 'Esta equipe já tem treinos, competições, avisos ou indicações. Para não perder esses dados, ela não pode ser excluída.';
+  }
+  const { data, error } = await supabase.from('teams').delete().eq('id', teamId).select('id');
+  if (error || !data || data.length === 0) {
+    fail('Erro ao excluir equipe', error?.message || 'nenhuma linha apagada');
+    return 'Não foi possível excluir a equipe.';
+  }
+  return null;
+}
+
 export async function generateInvite(teamId: string): Promise<{ code: string; expiresAt: string } | string> {
   const { data, error } = await supabase.rpc('create_team_invite', { team: teamId });
   if (error || !data || data.length === 0) {

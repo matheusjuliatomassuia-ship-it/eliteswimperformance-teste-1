@@ -92,12 +92,12 @@ const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athlet
     <div className="space-y-6 animate-in fade-in">
       
       {/* HEADER SECTION */}
-      <div className="bg-white p-6 rounded-xl border border-slate-100 shadow-sm flex flex-col md:flex-row justify-between items-center gap-4">
+      <div className="bg-surface p-6 rounded-xl border border-white/5 shadow-sm flex flex-col md:flex-row justify-between items-center gap-4">
         <div>
-          <h2 className="text-2xl font-black text-slate-800 italic uppercase tracking-tight flex items-center">
+          <h2 className="text-2xl font-black text-white italic uppercase tracking-tight flex items-center">
             <ClipboardList className="mr-2 text-primary" /> Avaliações Físicas
           </h2>
-          <p className="text-slate-500 text-sm">{isCoach ? 'Gestão de performance física da equipe.' : 'Seus resultados de testes e medidas antropométricas.'}</p>
+          <p className="text-slate-400 text-sm">{isCoach ? 'Gestão de performance física da equipe.' : 'Seus resultados de testes e medidas antropométricas.'}</p>
         </div>
 
         {isCoach && viewState === 'list' && (
@@ -125,7 +125,7 @@ const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athlet
         {isCoach && viewState === 'form' && (
           <button 
             onClick={() => setViewState('list')}
-            className="text-slate-500 hover:text-slate-800 font-bold text-sm underline flex items-center"
+            className="text-slate-400 hover:text-white font-bold text-sm underline flex items-center"
           >
             <X size={16} className="mr-1" /> Cancelar Registro
           </button>
@@ -139,7 +139,7 @@ const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athlet
 
       {/* COACH FORM VIEW */}
       {isCoach && viewState === 'form' ? (
-        <form onSubmit={handleSave} className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-lg animate-in slide-in-from-bottom-4">
+        <form onSubmit={handleSave} className="bg-surface rounded-xl border border-white/10 overflow-hidden shadow-lg animate-in slide-in-from-bottom-4">
            <div className="p-6 bg-slate-900 text-white flex justify-between items-center">
               <div className="flex items-center">
                 <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center mr-4">
@@ -161,59 +161,59 @@ const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athlet
            <div className="p-8 grid grid-cols-1 lg:grid-cols-3 gap-12">
               {/* Coluna 1: Testes Físicos */}
               <div className="space-y-6">
-                 <h4 className="font-black text-slate-800 uppercase text-xs border-b pb-2 flex items-center">
+                 <h4 className="font-black text-white uppercase text-xs border-b border-white/10 pb-2 flex items-center">
                    <Zap size={16} className="mr-2 text-amber-500" /> Testes Funcionais
                  </h4>
                  <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Banco de Wells (cm)</label>
-                    <input type="number" step="0.1" value={form.wellsBench} onChange={e => setForm({...form, wellsBench: Number(e.target.value)})} className="w-full p-2 border rounded bg-white text-black font-mono font-bold" />
+                    <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Banco de Wells (cm)</label>
+                    <input type="number" step="0.1" value={form.wellsBench || ''} placeholder="0" onChange={e => setForm({...form, wellsBench: Number(e.target.value)})} className="w-full p-2 border rounded bg-white text-black font-mono font-bold" />
                  </div>
                  <div className="grid grid-cols-2 gap-4">
                     <div>
-                       <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Mob. Ombro E (1-5)</label>
-                       <select value={form.shoulderMobilityLeft} onChange={e => setForm({...form, shoulderMobilityLeft: Number(e.target.value)})} className="w-full p-2 border rounded bg-white text-black font-bold">
+                       <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Mob. Ombro E (1-5)</label>
+                       <select value={form.shoulderMobilityLeft || ''} onChange={e => setForm({...form, shoulderMobilityLeft: Number(e.target.value)})} className="w-full p-2 border rounded bg-white text-black font-bold">
                           {[1,2,3,4,5].map(n => <option key={n} value={n} className="text-black">{n}</option>)}
                        </select>
                     </div>
                     <div>
-                       <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Mob. Ombro D (1-5)</label>
-                       <select value={form.shoulderMobilityRight} onChange={e => setForm({...form, shoulderMobilityRight: Number(e.target.value)})} className="w-full p-2 border rounded bg-white text-black font-bold">
+                       <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Mob. Ombro D (1-5)</label>
+                       <select value={form.shoulderMobilityRight || ''} onChange={e => setForm({...form, shoulderMobilityRight: Number(e.target.value)})} className="w-full p-2 border rounded bg-white text-black font-bold">
                           {[1,2,3,4,5].map(n => <option key={n} value={n} className="text-black">{n}</option>)}
                        </select>
                     </div>
                  </div>
                  <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Teste T12 (metros)</label>
-                    <input type="number" value={form.t12Test} onChange={e => setForm({...form, t12Test: Number(e.target.value)})} className="w-full p-2 border rounded bg-white text-black font-mono font-bold" placeholder="Ex: 850" />
+                    <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Teste T12 (metros)</label>
+                    <input type="number" value={form.t12Test || ''} onChange={e => setForm({...form, t12Test: Number(e.target.value)})} className="w-full p-2 border rounded bg-white text-black font-mono font-bold" placeholder="Ex: 850" />
                  </div>
                  <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Med. Ball Throw (m)</label>
-                    <input type="number" step="0.01" value={form.medBallThrow} onChange={e => setForm({...form, medBallThrow: Number(e.target.value)})} className="w-full p-2 border rounded bg-white text-black font-mono font-bold" />
+                    <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Med. Ball Throw (m)</label>
+                    <input type="number" step="0.01" value={form.medBallThrow || ''} placeholder="0" onChange={e => setForm({...form, medBallThrow: Number(e.target.value)})} className="w-full p-2 border rounded bg-white text-black font-mono font-bold" />
                  </div>
               </div>
 
               {/* Coluna 2: Antropometria */}
               <div className="space-y-6">
-                 <h4 className="font-black text-slate-800 uppercase text-xs border-b pb-2 flex items-center">
+                 <h4 className="font-black text-white uppercase text-xs border-b border-white/10 pb-2 flex items-center">
                    <Ruler size={16} className="mr-2 text-primary" /> Antropometria
                  </h4>
                  <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Altura (cm)</label>
-                    <input type="number" step="0.1" value={form.height} onChange={e => setForm({...form, height: Number(e.target.value)})} className="w-full p-2 border rounded bg-white text-black font-mono font-bold" />
+                    <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Altura (cm)</label>
+                    <input type="number" step="0.1" value={form.height || ''} placeholder="0" onChange={e => setForm({...form, height: Number(e.target.value)})} className="w-full p-2 border rounded bg-white text-black font-mono font-bold" />
                  </div>
                  <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Peso (kg)</label>
-                    <input type="number" step="0.1" value={form.weight} onChange={e => setForm({...form, weight: Number(e.target.value)})} className="w-full p-2 border rounded bg-white text-black font-mono font-bold" />
+                    <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Peso (kg)</label>
+                    <input type="number" step="0.1" value={form.weight || ''} placeholder="0" onChange={e => setForm({...form, weight: Number(e.target.value)})} className="w-full p-2 border rounded bg-white text-black font-mono font-bold" />
                  </div>
                  <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Envergadura (cm)</label>
-                    <input type="number" step="0.1" value={form.wingspan} onChange={e => setForm({...form, wingspan: Number(e.target.value)})} className="w-full p-2 border rounded bg-white text-black font-mono font-bold" />
+                    <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Envergadura (cm)</label>
+                    <input type="number" step="0.1" value={form.wingspan || ''} placeholder="0" onChange={e => setForm({...form, wingspan: Number(e.target.value)})} className="w-full p-2 border rounded bg-white text-black font-mono font-bold" />
                  </div>
               </div>
 
               {/* Coluna 3: Dobras Cutâneas */}
               <div className="space-y-4">
-                 <h4 className="font-black text-slate-800 uppercase text-xs border-b pb-2 flex items-center">
+                 <h4 className="font-black text-white uppercase text-xs border-b border-white/10 pb-2 flex items-center">
                    <Activity size={16} className="mr-2 text-emerald-500" /> Dobras Cutâneas (mm)
                  </h4>
                  <div className="grid grid-cols-2 gap-3">
@@ -223,7 +223,8 @@ const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athlet
                         <input 
                           type="number" 
                           step="0.1"
-                          value={(form.skinfolds as any)[fold]} 
+                          value={(form.skinfolds as any)[fold] || ''}
+                          placeholder="0" 
                           onChange={e => setForm({
                             ...form, 
                             skinfolds: { ...form.skinfolds!, [fold]: Number(e.target.value) }
@@ -233,14 +234,14 @@ const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athlet
                       </div>
                     ))}
                  </div>
-                 <div className="mt-6 p-4 bg-emerald-50 rounded-lg border border-emerald-100">
+                 <div className="mt-6 p-4 bg-emerald-500/10 rounded-lg border border-emerald-500/30">
                     <span className="block text-[10px] font-bold text-emerald-600 uppercase">Somatório Σ 9 dobras</span>
-                    <span className="text-2xl font-black text-emerald-700 font-mono">{sumSkinfolds(form.skinfolds!)} mm</span>
+                    <span className="text-2xl font-black text-emerald-300 font-mono">{sumSkinfolds(form.skinfolds!)} mm</span>
                  </div>
               </div>
            </div>
 
-           <div className="p-6 bg-slate-50 border-t flex justify-end">
+           <div className="p-6 bg-slate-900/60 border-t border-white/10 flex justify-end">
               <button type="submit" disabled={saving} className="bg-slate-900 text-white font-black px-10 py-3 rounded-lg hover:bg-black shadow-lg flex items-center uppercase text-xs tracking-widest disabled:opacity-50">
                 <Save size={18} className="mr-2" /> {saving ? 'Salvando...' : 'Salvar Avaliação'}
               </button>
@@ -250,9 +251,9 @@ const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athlet
         /* LIST VIEW / ATHLETE VIEW */
         <div className="grid grid-cols-1 gap-6">
           {filteredAssessments.length > 0 && (
-            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm animate-in slide-in-from-top-4">
-               <div className="p-4 bg-slate-50 border-b flex justify-between items-center">
-                  <h3 className="font-bold text-slate-800 text-sm uppercase italic">Resumo Técnico ({formatDateBr(filteredAssessments[0].date)})</h3>
+            <div className="bg-surface rounded-xl border border-white/10 overflow-hidden shadow-sm animate-in slide-in-from-top-4">
+               <div className="p-4 bg-slate-900/60 border-b border-white/10 flex justify-between items-center">
+                  <h3 className="font-bold text-white text-sm uppercase italic">Resumo Técnico ({formatDateBr(filteredAssessments[0].date)})</h3>
                   <div className="flex items-center gap-2">
                      <span className="text-[10px] font-black text-slate-400 uppercase">Atleta: {athletes.find(a => a.id === athleteIdToFilter)?.name}</span>
                      <TrendingUp size={18} className="text-primary" />
@@ -260,42 +261,42 @@ const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athlet
                </div>
                
                <div className="p-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
-                  <div className="text-center p-4 rounded-lg bg-slate-50 border border-slate-100">
+                  <div className="text-center p-4 rounded-lg bg-slate-900/60 border border-white/5">
                     <span className="block text-[10px] text-slate-400 font-bold uppercase mb-1">Flex (Wells)</span>
-                    <span className="text-xl font-black text-slate-800 font-mono">{filteredAssessments[0].wellsBench}cm</span>
+                    <span className="text-xl font-black text-white font-mono">{filteredAssessments[0].wellsBench}cm</span>
                   </div>
-                  <div className="text-center p-4 rounded-lg bg-slate-50 border border-slate-100">
+                  <div className="text-center p-4 rounded-lg bg-slate-900/60 border border-white/5">
                     <span className="block text-[10px] text-slate-400 font-bold uppercase mb-1">Res. (T12)</span>
                     <span className="text-xl font-black text-primary font-mono">{filteredAssessments[0].t12Test}m</span>
                   </div>
-                  <div className="text-center p-4 rounded-lg bg-slate-50 border border-slate-100">
+                  <div className="text-center p-4 rounded-lg bg-slate-900/60 border border-white/5">
                     <span className="block text-[10px] text-slate-400 font-bold uppercase mb-1">Lanç. MedBall</span>
                     <span className="text-xl font-black text-amber-600 font-mono">{filteredAssessments[0].medBallThrow}m</span>
                   </div>
-                  <div className="text-center p-4 rounded-lg bg-slate-50 border border-slate-100">
+                  <div className="text-center p-4 rounded-lg bg-slate-900/60 border border-white/5">
                     <span className="block text-[10px] text-slate-400 font-bold uppercase mb-1">Peso / Estatura</span>
-                    <span className="text-sm font-black text-slate-800 font-mono">{filteredAssessments[0].weight}kg / {filteredAssessments[0].height}cm</span>
+                    <span className="text-sm font-black text-white font-mono">{filteredAssessments[0].weight}kg / {filteredAssessments[0].height}cm</span>
                   </div>
-                  <div className="text-center p-4 rounded-lg bg-slate-50 border border-slate-100">
+                  <div className="text-center p-4 rounded-lg bg-slate-900/60 border border-white/5">
                     <span className="block text-[10px] text-slate-400 font-bold uppercase mb-1">Envergadura</span>
-                    <span className="text-xl font-black text-slate-800 font-mono">{filteredAssessments[0].wingspan}cm</span>
+                    <span className="text-xl font-black text-white font-mono">{filteredAssessments[0].wingspan}cm</span>
                   </div>
-                  <div className="text-center p-4 rounded-lg bg-emerald-50 border border-emerald-100">
+                  <div className="text-center p-4 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
                     <span className="block text-[10px] text-emerald-600 font-bold uppercase mb-1">Σ Dobras</span>
-                    <span className="text-xl font-black text-emerald-700 font-mono">{sumSkinfolds(filteredAssessments[0].skinfolds)}mm</span>
+                    <span className="text-xl font-black text-emerald-300 font-mono">{sumSkinfolds(filteredAssessments[0].skinfolds)}mm</span>
                   </div>
                </div>
             </div>
           )}
 
-          <div className="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
-             <div className="p-4 bg-white border-b flex items-center justify-between">
-                <h3 className="font-bold text-slate-800 uppercase text-xs italic tracking-widest">Histórico de Performance</h3>
+          <div className="bg-surface rounded-xl border border-white/5 shadow-sm overflow-hidden">
+             <div className="p-4 bg-surface border-b border-white/10 flex items-center justify-between">
+                <h3 className="font-bold text-white uppercase text-xs italic tracking-widest">Histórico de Performance</h3>
                 <span className="text-[10px] text-slate-400 font-mono">{filteredAssessments.length} Registros Arquivados</span>
              </div>
              <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-slate-100">
-                   <thead className="bg-slate-50">
+                <table className="min-w-full divide-y divide-white/5">
+                   <thead className="bg-slate-900/60">
                       <tr>
                         <th className="px-6 py-3 text-left text-[10px] font-black text-slate-400 uppercase tracking-widest">Data</th>
                         <th className="px-6 py-3 text-center text-[10px] font-black text-slate-400 uppercase tracking-widest">Peso / Env.</th>
@@ -306,13 +307,13 @@ const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athlet
                         {isCoach && <th className="px-6 py-3 text-right text-[10px] font-black text-slate-400 uppercase tracking-widest">Ação</th>}
                       </tr>
                    </thead>
-                   <tbody className="divide-y divide-slate-100 bg-white">
+                   <tbody className="divide-y divide-white/5 bg-surface">
                       {filteredAssessments.map(a => (
-                        <tr key={a.id} className="hover:bg-slate-50 transition-colors">
-                           <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-slate-700 italic">{formatDateBr(a.date)}</td>
-                           <td className="px-6 py-4 text-center font-mono text-xs text-slate-600">{a.weight}kg | {a.wingspan}cm</td>
+                        <tr key={a.id} className="hover:bg-white/5 transition-colors">
+                           <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-slate-200 italic">{formatDateBr(a.date)}</td>
+                           <td className="px-6 py-4 text-center font-mono text-xs text-slate-300">{a.weight}kg | {a.wingspan}cm</td>
                            <td className="px-6 py-4 text-center font-mono font-bold text-emerald-600">{sumSkinfolds(a.skinfolds)}mm</td>
-                           <td className="px-6 py-4 text-center font-mono font-bold text-slate-600">{a.wellsBench}cm</td>
+                           <td className="px-6 py-4 text-center font-mono font-bold text-slate-300">{a.wellsBench}cm</td>
                            <td className="px-6 py-4 text-center font-mono font-bold text-primary">{a.t12Test}m</td>
                            <td className="px-6 py-4 text-center font-mono font-bold text-amber-600">{a.medBallThrow}m</td>
                            {isCoach && (

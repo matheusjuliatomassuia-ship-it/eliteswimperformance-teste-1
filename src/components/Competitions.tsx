@@ -404,7 +404,7 @@ const Competitions: React.FC<CompetitionsProps> = ({ competitions, userRole, use
                   </button>
                 )}
               </div>
-              <p className="text-[12px] text-slate-500">Digite só os números do tempo: 5645 vira 00:56.45. Para corrigir um resultado, apague e lance de novo.</p>
+              <p className="text-[12px] text-slate-500">Digite os 6 números do tempo na ordem: 005645 vira 00:56.45. Para corrigir um resultado, apague e lance de novo.</p>
             </div>
           ) : (
             <p className="text-sm text-slate-500">Os resultados podem ser lançados a partir do primeiro dia da competição.</p>

@@ -35,8 +35,29 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
       const isCorrectPool = t.course === selectedCourse;
       const isCorrectAthlete = isCoach ? (t.athleteId === selectedAthleteId) : (t.athleteId === currentUserId || !t.athleteId); 
       return isCorrectEvent && isCorrectAthlete && isCorrectPool;
-    }).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    }).sort((a, b) => a.date.localeCompare(b.date));
   }, [times, selectedEvent, selectedCourse, selectedAthleteId, isCoach, currentUserId]);
+
+  // Dados do gráfico: um ponto por tempo, na ordem (o eixo usa a posição, não a data,
+  // para dois tempos no mesmo dia não se confundirem)
+  const chartData = useMemo(
+    () => filteredTimes.map((t, i) => ({ ...t, idx: i, dayLabel: t.date.split('-').reverse().slice(0, 2).join('/') })),
+    [filteredTimes],
+  );
+
+  // Quadradinho que aparece ao passar o mouse/tocar num ponto do gráfico
+  const ChartTooltip = ({ active, payload }: any) => {
+    if (!active || !payload || payload.length === 0) return null;
+    const t = payload[0].payload;
+    return (
+      <div className="bg-slate-900 border border-primary/30 rounded-xl px-4 py-3 shadow-xl">
+        <p className="text-[11px] font-black text-primary uppercase italic">{t.date.split('-').reverse().join('/')}</p>
+        <p className="text-lg font-black text-white font-mono">{t.time}</p>
+        {t.meetName && <p className="text-[12px] text-slate-400">{t.meetName}</p>}
+        {t.type && <p className="text-[11px] text-slate-500 uppercase">{t.type}</p>}
+      </div>
+    );
+  };
 
   const stats = useMemo(() => {
     if (filteredTimes.length === 0) return { pb: '--:--', pbSeconds: 0, avg: '--:--', last: '--:--' };
@@ -79,7 +100,7 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
     e.preventDefault(); 
     if (!newTimeForm.time) return;
     if (!isValidSwimTime(newTimeForm.time)) {
-      alert('Tempo inválido. Digite só os números (ex.: 5645 para 00:56.45). Os segundos vão de 00 a 59.');
+      alert('Tempo inválido. Digite os 6 números na ordem (ex.: 005645 para 00:56.45). Os segundos vão de 00 a 59.');
       return;
     }
     
@@ -249,7 +270,7 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
           <div className="h-[340px] w-full">
             {filteredTimes.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={filteredTimes}>
+                <AreaChart data={chartData}>
                   <defs>
                     <linearGradient id="colorTime" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.3}/>
@@ -257,9 +278,9 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
-                  <XAxis dataKey="date" tickFormatter={(d) => d.split('-').reverse().slice(0, 2).join('/')} stroke="#475569" fontSize={10} fontStyle="italic" />
+                  <XAxis dataKey="idx" tickFormatter={(i) => chartData[i]?.dayLabel ?? ''} stroke="#475569" fontSize={11} fontStyle="italic" />
                   <YAxis domain={['dataMin - 1', 'dataMax + 1']} hide />
-                  <Tooltip contentStyle={{ backgroundColor: '#0f172a', border: '1px solid rgba(14,165,233,0.2)', borderRadius: '12px' }} />
+                  <Tooltip content={<ChartTooltip />} />
                   <Area type="monotone" dataKey="seconds" stroke="#0ea5e9" strokeWidth={3} fillOpacity={1} fill="url(#colorTime)" dot={{ r: 4, fill: '#0ea5e9' }} />
                   {stats.pbSeconds > 0 && <ReferenceLine y={stats.pbSeconds} stroke="#f2ff00" strokeDasharray="5 5" opacity={0.3} />}
                 </AreaChart>
@@ -314,7 +335,7 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
                  <div className="w-full h-full max-h-[80vh]">
                     {filteredTimes.length > 0 ? (
                       <ResponsiveContainer width="100%" height="100%">
-                        <AreaChart data={filteredTimes}>
+                        <AreaChart data={chartData}>
                           <defs>
                             <linearGradient id="colorMaxTime" x1="0" y1="0" x2="0" y2="1">
                               <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.4}/>
@@ -323,24 +344,15 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
                           </defs>
                           <CartesianGrid strokeDasharray="5 5" vertical={false} stroke="rgba(255,255,255,0.05)" />
                           <XAxis 
-                            dataKey="date" 
-                            tickFormatter={(d) => d.split('-').reverse().join('/')} 
+                            dataKey="idx" 
+                            tickFormatter={(i) => chartData[i]?.dayLabel ?? ''} 
                             stroke="#64748b" 
                             fontSize={11} 
                             fontStyle="italic"
                             dy={10}
                           />
                           <YAxis domain={['dataMin - 1', 'dataMax + 1']} hide />
-                          <Tooltip 
-                            contentStyle={{ 
-                              backgroundColor: '#0f172a', 
-                              border: '1px solid rgba(14,165,233,0.3)', 
-                              borderRadius: '20px',
-                              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
-                              padding: '16px'
-                            }} 
-                            labelStyle={{ color: '#0ea5e9', fontWeight: '900', marginBottom: '8px', textTransform: 'uppercase', fontStyle: 'italic' }}
-                          />
+                          <Tooltip content={<ChartTooltip />} />
                           <Area 
                             type="monotone" 
                             dataKey="seconds" 

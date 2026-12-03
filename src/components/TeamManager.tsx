@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Users, Plus, KeyRound, Copy, Check, RefreshCw, Layers, X, UserMinus, Loader2 } from 'lucide-react';
+import { Users, Plus, KeyRound, Copy, Check, RefreshCw, Layers, X, UserMinus, Loader2, Trash2 } from 'lucide-react';
 import { AthleteProfile } from '../../types';
 import {
   CoachTeam,
   loadCoachTeams,
   athletesFromTeams,
   createTeam,
+  deleteTeam,
   generateInvite,
   removeAthleteFromTeam,
   createGroup,
@@ -33,6 +34,7 @@ const TeamManager: React.FC<TeamManagerProps> = ({ coachId, onAthletesChange }) 
   const [newGroupName, setNewGroupName] = useState('');
   const [copied, setCopied] = useState(false);
   const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
+  const [confirmDeleteTeam, setConfirmDeleteTeam] = useState(false);
   const [message, setMessage] = useState<{ type: 'error' | 'ok'; text: string } | null>(null);
 
   const reload = useCallback(async () => {
@@ -145,6 +147,7 @@ const TeamManager: React.FC<TeamManagerProps> = ({ coachId, onAthletesChange }) 
             onClick={() => {
               setSelectedTeamId(t.id);
               setConfirmRemoveId(null);
+              setConfirmDeleteTeam(false);
             }}
             className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest border transition-all ${
               t.id === selectedTeamId
@@ -318,6 +321,32 @@ const TeamManager: React.FC<TeamManagerProps> = ({ coachId, onAthletesChange }) 
                   </li>
                 ))}
               </ul>
+            )}
+          </section>
+
+          {/* Excluir equipe criada por engano (só se estiver vazia) */}
+          <section className="border-t border-white/5 pt-4">
+            {team.athletes.length > 0 ? (
+              <p className="text-[12px] text-slate-500">Para excluir esta equipe, remova os atletas antes.</p>
+            ) : confirmDeleteTeam ? (
+              <div className="flex flex-wrap items-center gap-3 bg-red-500/10 border border-red-500/30 rounded-xl p-3">
+                <span className="text-sm text-red-200">Excluir a equipe <strong>{team.name}</strong>? Não dá para desfazer.</span>
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={() => run(async () => { const error = await deleteTeam(team.id); if (!error) setConfirmDeleteTeam(false); return error; }, 'Equipe excluída.')}
+                  className="px-3 py-2 rounded-lg bg-red-600 text-white text-xs font-black uppercase hover:bg-red-500 disabled:opacity-50"
+                >
+                  Excluir
+                </button>
+                <button type="button" onClick={() => setConfirmDeleteTeam(false)} className="px-3 py-2 rounded-lg border border-white/10 text-xs font-bold text-slate-200 hover:bg-white/5">
+                  Cancelar
+                </button>
+              </div>
+            ) : (
+              <button type="button" onClick={() => setConfirmDeleteTeam(true)} className="flex items-center gap-1 text-xs font-bold text-red-300 hover:text-red-200">
+                <Trash2 size={14} /> Excluir equipe (criada por engano)
+              </button>
             )}
           </section>
         </div>
