@@ -1,20 +1,43 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { PhysicalAssessment, AthleteProfile } from '../../types';
 import { Ruler, Weight, User, Calendar, Save, Trash2, Plus, ArrowRight, ClipboardList, Activity, Zap, TrendingUp, Info, X } from 'lucide-react';
+import { todayStr, formatDateBr } from '../data/trainingPlans';
 
 interface AssessmentsProps {
   userRole: string;
   assessments: PhysicalAssessment[];
   athletes: AthleteProfile[];
-  onUpdateAssessments: (data: PhysicalAssessment[]) => void;
+  onAddAssessment: (a: PhysicalAssessment) => Promise<string | null>;   // devolve mensagem de erro ou null
+  onDeleteAssessment: (id: string) => Promise<string | null>;
   currentUserId?: string;
 }
 
-const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athletes, onUpdateAssessments, currentUserId }) => {
+const emptyAssessment = (): Partial<PhysicalAssessment> => ({
+  date: todayStr(),
+  wellsBench: 0,
+  shoulderMobilityLeft: 3,
+  shoulderMobilityRight: 3,
+  t12Test: 0,
+  medBallThrow: 0,
+  height: 0,
+  weight: 0,
+  wingspan: 0,
+  skinfolds: { tricepital: 0, subescapular: 0, bicepital: 0, peitoral: 0, axilar: 0, suprailiaca: 0, abdominal: 0, coxa: 0, panturrilha: 0 }
+});
+
+const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athletes, onAddAssessment, onDeleteAssessment, currentUserId }) => {
   const [viewState, setViewState] = useState<'list' | 'form'>('list');
   const [selectedAthleteId, setSelectedAthleteId] = useState<string>(athletes[0]?.id || '');
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState<{ type: 'ok' | 'error'; text: string } | null>(null);
+
+  // Os atletas chegam depois de a tela abrir: escolhe o primeiro quando a lista carrega
+  useEffect(() => {
+    if (!athletes.some(a => a.id === selectedAthleteId)) setSelectedAthleteId(athletes[0]?.id || '');
+  }, [athletes, selectedAthleteId]);
+
   const [form, setForm] = useState<Partial<PhysicalAssessment>>({
-    date: new Date().toISOString().split('T')[0],
+    date: todayStr(),
     wellsBench: 0,
     shoulderMobilityLeft: 3,
     shoulderMobilityRight: 3,
@@ -33,27 +56,32 @@ const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athlet
   
   const filteredAssessments = assessments
     .filter(a => a.athleteId === athleteIdToFilter)
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    .sort((a, b) => b.date.localeCompare(a.date));
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!athleteIdToFilter) return;
+    if (!athleteIdToFilter) return setMessage({ type: 'error', text: 'Escolha o atleta.' });
+    if (!form.date || form.date > todayStr()) return setMessage({ type: 'error', text: 'Informe a data da avaliação (não pode ser no futuro).' });
 
     const newAssessment: PhysicalAssessment = {
       ...form,
-      id: Date.now().toString(),
+      id: '',
       athleteId: athleteIdToFilter,
     } as PhysicalAssessment;
 
-    onUpdateAssessments([...assessments, newAssessment]);
+    setSaving(true);
+    const problem = await onAddAssessment(newAssessment);
+    setSaving(false);
+    if (problem) return setMessage({ type: 'error', text: problem });
+    setForm(emptyAssessment());
     setViewState('list');
-    alert('Avaliação salva e sincronizada com o perfil do atleta!');
+    setMessage({ type: 'ok', text: 'Avaliação salva. O atleta já pode ver na aba Testes.' });
   };
 
-  const handleDelete = (id: string) => {
-    if (confirm('Excluir esta avaliação permanentemente?')) {
-      onUpdateAssessments(assessments.filter(a => a.id !== id));
-    }
+  const handleDelete = async (id: string) => {
+    if (!confirm('Apagar esta avaliação? Não dá para desfazer.')) return;
+    const problem = await onDeleteAssessment(id);
+    setMessage(problem ? { type: 'error', text: problem } : { type: 'ok', text: 'Avaliação apagada.' });
   };
 
   const sumSkinfolds = (folds: PhysicalAssessment['skinfolds']) => {
@@ -85,7 +113,8 @@ const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athlet
                 </select>
              </div>
              <button 
-              onClick={() => setViewState('form')}
+              onClick={() => { setViewState('form'); setMessage(null); }}
+              disabled={athletes.length === 0}
               className="bg-primary text-white font-black px-6 py-2 rounded-lg hover:bg-sky-600 transition-colors flex items-center shadow-sm self-end"
              >
                <Plus size={18} className="mr-2" /> Nova Avaliação
@@ -102,6 +131,11 @@ const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athlet
           </button>
         )}
       </div>
+
+      {message && (
+        <p role={message.type === 'error' ? 'alert' : 'status'} className={`text-sm font-bold ${message.type === 'error' ? 'text-red-500' : 'text-emerald-500'}`}>{message.text}</p>
+      )}
+      {isCoach && athletes.length === 0 && <p className="text-sm text-amber-500">Nenhum atleta na equipe ainda. Os atletas entram com o código de convite.</p>}
 
       {/* COACH FORM VIEW */}
       {isCoach && viewState === 'form' ? (
@@ -207,8 +241,8 @@ const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athlet
            </div>
 
            <div className="p-6 bg-slate-50 border-t flex justify-end">
-              <button type="submit" className="bg-slate-900 text-white font-black px-10 py-3 rounded-lg hover:bg-black shadow-lg flex items-center uppercase text-xs tracking-widest">
-                <Save size={18} className="mr-2" /> Salvar Avaliação
+              <button type="submit" disabled={saving} className="bg-slate-900 text-white font-black px-10 py-3 rounded-lg hover:bg-black shadow-lg flex items-center uppercase text-xs tracking-widest disabled:opacity-50">
+                <Save size={18} className="mr-2" /> {saving ? 'Salvando...' : 'Salvar Avaliação'}
               </button>
            </div>
         </form>
@@ -218,7 +252,7 @@ const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athlet
           {filteredAssessments.length > 0 && (
             <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm animate-in slide-in-from-top-4">
                <div className="p-4 bg-slate-50 border-b flex justify-between items-center">
-                  <h3 className="font-bold text-slate-800 text-sm uppercase italic">Resumo Técnico ({new Date(filteredAssessments[0].date).toLocaleDateString()})</h3>
+                  <h3 className="font-bold text-slate-800 text-sm uppercase italic">Resumo Técnico ({formatDateBr(filteredAssessments[0].date)})</h3>
                   <div className="flex items-center gap-2">
                      <span className="text-[10px] font-black text-slate-400 uppercase">Atleta: {athletes.find(a => a.id === athleteIdToFilter)?.name}</span>
                      <TrendingUp size={18} className="text-primary" />
@@ -275,7 +309,7 @@ const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athlet
                    <tbody className="divide-y divide-slate-100 bg-white">
                       {filteredAssessments.map(a => (
                         <tr key={a.id} className="hover:bg-slate-50 transition-colors">
-                           <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-slate-700 italic">{new Date(a.date).toLocaleDateString()}</td>
+                           <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-slate-700 italic">{formatDateBr(a.date)}</td>
                            <td className="px-6 py-4 text-center font-mono text-xs text-slate-600">{a.weight}kg | {a.wingspan}cm</td>
                            <td className="px-6 py-4 text-center font-mono font-bold text-emerald-600">{sumSkinfolds(a.skinfolds)}mm</td>
                            <td className="px-6 py-4 text-center font-mono font-bold text-slate-600">{a.wellsBench}cm</td>

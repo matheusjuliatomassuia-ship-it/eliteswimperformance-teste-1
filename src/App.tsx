@@ -22,6 +22,7 @@ import Assessments from './components/Assessments';
 import Biomechanics from './components/Biomechanics';
 import Competitions from './components/Competitions';
 import { loadCompetitions, TeamCompetition } from './data/competitions';
+import { loadRecords, addRecord, deleteRecord } from './data/athleteRecords';
 import {
   saveToSupabase,
   loadFromSupabase,
@@ -45,7 +46,6 @@ const COLLECTIONS = {
   BODY: 'body',
   GYM_PLANS: 'gymPlans',
   GYM_LOGS: 'gymLogs',
-  ASSESSMENTS: 'assessments',
   BIOMECHANICS: 'biomechanics',
   MANAGED_ATHLETES: 'managedAthletes',
 };
@@ -99,6 +99,9 @@ const App: React.FC = () => {
   try {
     // Competições da equipe (o banco só devolve as das equipes do usuário)
     setTeamCompetitions((await loadCompetitions()) ?? []);
+    // Avaliações físicas (tabela athlete_records): o atleta recebe as dele, o técnico as da equipe
+    const assessmentRows = await loadRecords<Omit<PhysicalAssessment, 'id' | 'athleteId' | 'date'>>('assessment');
+    setAssessments((assessmentRows ?? []).map(r => ({ ...r.data, id: r.id, athleteId: r.athleteId, date: r.date } as PhysicalAssessment)));
 
     if (role === 'Athlete') {
       // ── Atleta: carrega seus próprios dados ──
@@ -132,15 +135,7 @@ const App: React.FC = () => {
 
         console.log(`[EliteSwim] Carregando dados do coach: ${coachId}`);
 
-        const [
-          coachAssessments,
-          coachBiomechanics,
-        ] = await Promise.all([
-          loadFromSupabase(coachId, COLLECTIONS.ASSESSMENTS),
-          loadFromSupabase(coachId, COLLECTIONS.BIOMECHANICS),
-        ]);
-
-        if (coachAssessments) setAssessments(coachAssessments);
+        const coachBiomechanics = await loadFromSupabase(coachId, COLLECTIONS.BIOMECHANICS);
         if (coachBiomechanics) setBiomechanics(coachBiomechanics);
       }
 
@@ -181,18 +176,16 @@ const App: React.FC = () => {
 
         // Carrega métricas e tempos de todos os atletas
         const athleteIds = athleteProfiles.map((p: any) => p.id);
-        const [allMetrics, allTimes, allPbRows, allAssessments, allBiomechanics, allBody] = await Promise.all([
+        const [allMetrics, allTimes, allPbRows, allBiomechanics, allBody] = await Promise.all([
           loadAllAthletesData(athleteIds, COLLECTIONS.METRICS),
           loadAllAthletesData(athleteIds, COLLECTIONS.TIMES),
           Promise.all(athleteIds.map((id: string) => loadFromSupabase(id, COLLECTIONS.PB_RECORDS).then((d: any) => ({ id, data: d })))),
-          loadAllAthletesData(athleteIds, COLLECTIONS.ASSESSMENTS),
           loadAllAthletesData(athleteIds, COLLECTIONS.BIOMECHANICS),
           loadAllAthletesData(athleteIds, COLLECTIONS.BODY),
         ]);
 
         if (allMetrics.length > 0) setMetrics(allMetrics);
         if (allTimes.length > 0) setTimes(allTimes);
-        if (allAssessments.length > 0) setAssessments(allAssessments);
         if (allBiomechanics.length > 0) setBiomechanics(allBiomechanics);
         if (allBody.length > 0) setBodyData(allBody);
 
@@ -229,11 +222,6 @@ const App: React.FC = () => {
     if (!userId) return;
     debouncedSave(userId, COLLECTIONS.GYM_LOGS, gymLogs);
   }, [gymLogs, userId]);
-
-  useEffect(() => {
-    if (!userId) return;
-    debouncedSave(userId, COLLECTIONS.ASSESSMENTS, assessments);
-  }, [assessments, userId]);
 
   useEffect(() => {
     if (!userId) return;
@@ -390,6 +378,21 @@ const App: React.FC = () => {
   };
 
   // Apaga tempos (usado ao tirar resultados de competição); os recordes já batidos continuam
+  // Avaliação física: grava no banco e atualiza a tela
+  const addAssessment = async (a: PhysicalAssessment): Promise<string | null> => {
+    const { id, athleteId, date, ...data } = a;
+    const newId = await addRecord('assessment', athleteId, date, data);
+    if (!newId) return 'Não foi possível salvar a avaliação.';
+    setAssessments(prev => [...prev, { ...a, id: newId }]);
+    return null;
+  };
+
+  const removeAssessment = async (id: string): Promise<string | null> => {
+    const problem = await deleteRecord(id);
+    if (!problem) setAssessments(prev => prev.filter(x => x.id !== id));
+    return problem;
+  };
+
   const removeTimes = async (ids: string[]): Promise<string | null> => {
     const error = await deleteSwimTimes(ids);
     if (!error) setTimes(prev => prev.filter(t => !ids.includes(t.id)));
@@ -493,7 +496,7 @@ const App: React.FC = () => {
       case 'records': return <MyTimes data={pbRecords} onUpdate={handleUpdatePbRecords} userRole={userRole} athletes={managedAthletes} currentUserId={userId} forcedCategory={userCategory} onGlobalSync={handleAddTime} />;
       case 'strategy': return <StrategyComponent userRole={userRole} userId={userId} competitions={teamCompetitions} />;
       case 'log': return <DailyLog onAddLog={handleAddMetric} userId={userId} previousLogs={metrics.filter(m => m.athleteId === userId)} />;
-      case 'assessments': return <Assessments userRole={userRole} assessments={assessments} athletes={managedAthletes} onUpdateAssessments={setAssessments} currentUserId={userId} />;
+      case 'assessments': return <Assessments userRole={userRole} assessments={assessments} athletes={managedAthletes} onAddAssessment={addAssessment} onDeleteAssessment={removeAssessment} currentUserId={userId} />;
       case 'biomechanics': return <Biomechanics userRole={userRole} analyses={biomechanics} athletes={managedAthletes} onUpdateAnalyses={setBiomechanics} onDeleteAnalysis={(id) => setBiomechanics(prev => prev.filter(b => b.id !== id))} currentUserId={userId} />;
       case 'announcements': return <Announcements userRole={userRole} userId={userId} userName={userName} />;
       case 'profile': return <Profile user={{ id: userId, name: userName, email: userEmail, role: userRole, photoUrl: userPhoto, club: userClub, category: userCategory, birthDate: userBirthDate, gender: userGender, state: userState, country: userCountry, coachEmail: coachEmail }} onLogout={handleLogout} onUpdateUser={handleUpdateUser} onChangePassword={changePassword} />;
