@@ -3,7 +3,16 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { DailyMetric, AthleteProfile, Group, Competition } from '../../types';
 import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Legend } from 'recharts';
 import { Activity, Battery, Moon, TrendingUp, Shield, Medal, Target, Zap, Clock } from 'lucide-react';
-import { loadFeedback, sessionLoad, formatDateBr, todayStr, addDays, SessionFeedback } from '../data/trainingPlans';
+import {
+  loadFeedback, loadPlans, sessionLoad, formatDateBr, todayStr, addDays, planOccursOn,
+  SessionFeedback, TrainingPlan, AthleteContext,
+} from '../data/trainingPlans';
+import { loadCoachTeams } from '../data/teams';
+import { readinessOf, readinessText, hasWellbeing, Readiness, STATUS_LABEL, STATUS_COLOR, HIGH_PAIN } from '../utils/readiness';
+
+// Diário pendente vira alerta a partir de 1 hora antes do treino da água
+const DIARY_ALERT_MINUTES = 60;
+const minutesOf = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
 
 interface DashboardProps {
   metrics: DailyMetric[];
@@ -20,6 +29,51 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, userId, athlet
   // Respostas por sessão (para a coluna "Último treino")
   const [feedback, setFeedback] = useState<SessionFeedback[]>([]);
   useEffect(() => { loadFeedback().then(setFeedback); }, []);
+
+  // Técnico: treinos e grupos (para saber quem tem treino da água hoje e a que horas)
+  const [plans, setPlans] = useState<TrainingPlan[]>([]);
+  const [contexts, setContexts] = useState<AthleteContext[]>([]);
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    if (!isCoach || !userId) return;
+    loadPlans().then(setPlans);
+    loadCoachTeams(userId).then((teams) => {
+      const byId = new Map<string, AthleteContext>();
+      teams.forEach((t) => t.athletes.forEach((a) => {
+        const ctx = byId.get(a.id) ?? { athleteId: a.id, teamIds: new Set<string>(), groupIds: new Set<string>() };
+        ctx.teamIds.add(t.id);
+        t.groups.filter((g) => g.athleteIds.includes(a.id)).forEach((g) => ctx.groupIds.add(g.id));
+        byId.set(a.id, ctx);
+      }));
+      setContexts(Array.from(byId.values()));
+    });
+    const timer = setInterval(() => setNow(new Date()), 5 * 60 * 1000); // revê os alertas a cada 5 min
+    return () => clearInterval(timer);
+  }, [isCoach, userId]);
+
+  // Alertas do dia para o técnico: prontidão abaixo do normal, dor alta e diário pendente perto do treino da água
+  const alerts = useMemo(() => {
+    if (!isCoach) return [];
+    const day = todayStr();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    return athletes.flatMap((a) => {
+      const reasons: string[] = [];
+      const r = readinessOf(metrics, a.id, day);
+      if (r?.status === 'abaixo') reasons.push(`prontidão abaixo do normal (${r.score}; média ${r.average})`);
+      if (r && r.pain >= HIGH_PAIN) reasons.push(`dor alta (${r.pain})`);
+      const filled = metrics.some((m) => m.athleteId === a.id && m.date === day && hasWellbeing(m));
+      const ctx = contexts.find((c) => c.athleteId === a.id);
+      if (!filled && ctx) {
+        const waterTimes = plans
+          .filter((p) => p.kind === 'Natação' && p.startTime && planOccursOn(p, ctx, day))
+          .map((p) => p.startTime!)
+          .sort();
+        const first = waterTimes[0];
+        if (first && nowMin >= minutesOf(first) - DIARY_ALERT_MINUTES) reasons.push(`diário não preenchido (treino da água às ${first})`);
+      }
+      return reasons.length ? [{ id: a.id, name: a.name, reasons }] : [];
+    });
+  }, [isCoach, athletes, metrics, plans, contexts, now]);
 
   // Último dia com treino feito: carga somada e PSE médio (carga ÷ minutos)
   const lastTraining = (athleteId: string) => {
@@ -67,8 +121,9 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, userId, athlet
     const weekStart = addDays(today, -6);
     const week = feedback.filter(f => f.athleteId === userId && f.completed && f.sessionDate >= weekStart && f.sessionDate <= today);
     return {
-      diaryToday: mine.some(m => m.date === today),
+      diaryToday: mine.some(m => m.date === today && hasWellbeing(m)),
       lastLog,
+      readiness: readinessOf(metrics, userId),
       last: lastTraining(userId),
       weekLoad: week.reduce((acc, f) => acc + sessionLoad(f), 0),
       weekSessions: week.length,
@@ -103,7 +158,25 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, userId, athlet
         <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <KPICard label="Atletas Monitorados" val={athletes.length} icon={TrendingUp} colorClass="text-primary" sub="Elite sob Gestão" borderClass="border-primary/20" />
-            <KPICard label="Alertas de Risco" val="0" icon={Shield} colorClass="text-success" sub="Estável" borderClass="border-success/20" />
+            <div className={`hud-card p-6 rounded-xl border ${alerts.length ? 'border-danger/40' : 'border-success/20'} shadow-2xl`}>
+              <div className="flex items-center gap-2 mb-3">
+                <div className={`p-1.5 rounded bg-white/5 ${alerts.length ? 'text-danger' : 'text-success'}`}><Shield size={16} /></div>
+                <p className="text-[12px] font-black text-slate-400 uppercase tracking-widest">Alertas de hoje</p>
+                <span className={`ml-auto text-3xl font-black ${alerts.length ? 'text-danger' : 'text-success'}`}>{alerts.length}</span>
+              </div>
+              {alerts.length === 0 ? (
+                <p className="text-[12px] text-slate-400">Nenhum atleta com prontidão abaixo do normal, dor alta ou diário atrasado.</p>
+              ) : (
+                <ul className="space-y-2">
+                  {alerts.map((al) => (
+                    <li key={al.id} className="text-[13px] text-slate-200">
+                      <strong className="text-white">{al.name}</strong>: {al.reasons.join(' · ')}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className="text-[12px] text-slate-500 mt-3">Diário atrasado conta a partir de 1 hora antes do treino da água (treinos com horário).</p>
+            </div>
           </div>
           <div className="hud-card p-6 rounded-2xl border border-white/5 overflow-hidden">
             <div className="flex justify-between items-center mb-6">
@@ -122,12 +195,10 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, userId, athlet
                 </thead>
                 <tbody className="divide-y divide-white/5">
                   {athletes.map(a => {
-                    const latestMetric = [...metrics]
-                      .filter(m => m.athleteId === a.id)
-                      .sort((m1, m2) => new Date(m2.date).getTime() - new Date(m1.date).getTime())[0];
-                    
-                    const score = latestMetric?.readinessScore || 0;
+                    const r: Readiness | null = readinessOf(metrics, a.id);
+                    const score = r?.score ?? 0;
                     const last = lastTraining(a.id);
+                    const barColor = !r ? 'bg-slate-700' : r.status === 'abaixo' ? 'bg-danger' : r.status === 'calibrando' ? 'bg-slate-400' : 'bg-success';
 
                     return (
                       <tr key={a.id} className="hover:bg-white/[0.02] transition-colors group">
@@ -135,15 +206,13 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, userId, athlet
                         <td className="py-4 px-4">
                           <div className="flex items-center justify-center gap-2">
                             <div className="w-16 h-1 bg-white/5 rounded-full overflow-hidden">
-                              <div 
-                                className={`h-full ${score >= 80 ? 'bg-success' : score >= 60 ? 'bg-yellow-400' : 'bg-danger'}`} 
-                                style={{width: `${latestMetric ? score : 0}%`}}
-                              ></div>
+                              <div className={`h-full ${barColor}`} style={{ width: `${r ? score : 0}%` }}></div>
                             </div>
-                            <span className={`font-mono font-bold text-xs ${score >= 80 ? 'text-success' : score >= 60 ? 'text-yellow-400' : 'text-danger'}`}>
-                              {latestMetric ? `${score}%` : '---'}
+                            <span className={`font-mono font-bold text-xs ${r ? STATUS_COLOR[r.status] : 'text-slate-500'}`}>
+                              {r ? score : '---'}
                             </span>
                           </div>
+                          {r && r.date !== todayStr() && <p className="text-center text-[11px] text-slate-500">diário de {formatDateBr(r.date)}</p>}
                         </td>
                         <td className="py-4 px-4 text-center">
                           {last ? (
@@ -156,11 +225,13 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, userId, athlet
                           )}
                         </td>
                         <td className="py-4 px-4 text-right">
-                          <span className={`px-2 py-1 rounded text-[9px] font-black uppercase border ${
-                            !latestMetric ? 'bg-slate-800 text-slate-500 border-white/5' :
-                            score >= 60 ? 'bg-success/10 text-success border-success/20' : 'bg-danger/10 text-danger border-danger/20'
+                          <span title={r ? readinessText(r) : undefined} className={`px-2 py-1 rounded text-[11px] font-black uppercase border ${
+                            !r ? 'bg-slate-800 text-slate-500 border-white/5' :
+                            r.status === 'abaixo' ? 'bg-danger/10 text-danger border-danger/20' :
+                            r.status === 'calibrando' ? 'bg-slate-800 text-slate-300 border-white/10' :
+                            'bg-success/10 text-success border-success/20'
                           }`}>
-                            {!latestMetric ? 'Sem Dados' : score >= 60 ? 'Apto' : 'Cuidado'}
+                            {!r ? 'Sem dados' : STATUS_LABEL[r.status]}
                           </span>
                         </td>
                       </tr>
@@ -183,9 +254,9 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, userId, athlet
                   tone={summary.diaryToday ? 'text-success' : 'text-amber-400'}
                   detail={summary.diaryToday ? 'Obrigado por registrar.' : 'Preencha na aba Diário.'} />
                 <SummaryItem icon={Battery} label="Prontidão"
-                  value={summary.lastLog?.readinessScore != null ? `${summary.lastLog.readinessScore}%` : '---'}
-                  tone={summary.lastLog?.readinessScore == null ? 'text-slate-500' : summary.lastLog.readinessScore >= 80 ? 'text-success' : summary.lastLog.readinessScore >= 60 ? 'text-yellow-400' : 'text-danger'}
-                  detail={summary.lastLog ? `Último diário: ${formatDateBr(summary.lastLog.date)}` : 'Nenhum diário ainda.'} />
+                  value={summary.readiness ? `${summary.readiness.score} · ${STATUS_LABEL[summary.readiness.status]}` : '---'}
+                  tone={summary.readiness ? STATUS_COLOR[summary.readiness.status] : 'text-slate-500'}
+                  detail={summary.readiness ? `${readinessText(summary.readiness)} Diário de ${formatDateBr(summary.readiness.date)}.` : 'Nenhum diário ainda.'} />
                 <SummaryItem icon={Zap} label="Último treino"
                   value={summary.last ? `Carga ${Math.round(summary.last.load)}` : '---'}
                   detail={summary.last ? `PSE ${summary.last.pse.toFixed(1)} · ${formatDateBr(summary.last.date)}` : 'Nenhum treino respondido.'} />

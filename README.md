@@ -32,7 +32,7 @@ A primeira versão foi gerada no Google AI Studio. Depois de uma análise comple
 - **Equipes:** cria equipes com código de convite, organiza os atletas em turmas e corrige a categoria de um atleta quando preciso.
 - **Planejamento de treinos:** natação, musculação, preparação física e preventivo, com duração e PSE prevista, para a equipe, uma turma ou um atleta, em um dia ou repetindo na semana.
 - **Pesos da academia:** vê o peso de cada atleta por exercício, se subiu ou baixou e a evolução ao longo do tempo.
-- **Painel e monitoramento:** prontidão e último treino de cada atleta, e gráfico de carga prevista × realizada (carga = PSE × minutos), separando água e seco.
+- **Painel e monitoramento:** prontidão de cada atleta comparada ao normal dele, alertas do dia (prontidão abaixo do normal, dor alta, diário não preenchido até 1 hora antes do treino da água), último treino e gráfico de carga prevista × realizada (carga = PSE × minutos), separando água e seco.
 - **Competições e resultados:** cadastro de competições com prioridade (A, B e C) e lançamento dos tempos.
 - **Vídeo Lab:** envia vídeos (até 50 MB) para a pasta privada do atleta e faz marcações sobre a imagem.
 - **Avaliações físicas, mural de avisos e biblioteca de materiais.**
@@ -142,7 +142,6 @@ swim-performance/
 ## Limitações
 
 - Os índices exibidos são da temporada 2025 e precisam ser atualizados a cada regulamento.
-- A nota de prontidão ainda usa uma fórmula fixa; o plano é comparar com a média do próprio atleta.
 - Os e-mails de confirmação e de troca de senha usam o envio padrão do Supabase, que tem limite de mensagens por hora.
 - O chat da equipe foi retirado nesta versão e deve voltar no futuro.
 
@@ -153,7 +152,7 @@ swim-performance/
 - [x] Login com Supabase Auth e regras de acesso por usuário (RLS)
 - [x] Banco de dados com tabelas separadas e equipe por código de convite
 - [x] Carga de treino calculada com a duração real (PSE × minutos)
-- [ ] Nota de prontidão comparada à média do próprio atleta
+- [x] Nota de prontidão comparada à média do próprio atleta
 - [x] Categoria calculada pela data de nascimento (o técnico pode corrigir)
 - [ ] Índices atualizados a cada temporada
 - [x] Registro de carga na musculação (peso por exercício)

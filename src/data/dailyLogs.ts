@@ -3,6 +3,7 @@
 // o atleta recebe só os próprios registros; o técnico, os dos atletas da equipe.
 import { supabase } from '../supabaseSync';
 import { DailyMetric } from '../../types';
+import { dailyScore } from '../utils/readiness';
 
 interface DailyLogRow {
   id: string;
@@ -43,7 +44,7 @@ const orNull = <T,>(v: T | undefined) => (v === undefined ? null : v);
 function rowToMetric(r: DailyLogRow): DailyMetric {
   const rpe = r.pool_rpe ?? 0;
   const gymRpe = r.gym_rpe ?? 0;
-  return {
+  const metric: DailyMetric = {
     id: r.id,
     athleteId: r.athlete_id,
     date: r.log_date,
@@ -82,6 +83,9 @@ function rowToMetric(r: DailyLogRow): DailyMetric {
     wellbeingSubmittedAt: r.wellbeing_submitted_at ?? undefined,
     trainingSubmittedAt: r.training_submitted_at ?? undefined,
   };
+  // Prontidão sempre recalculada pela regra atual (também nos diários antigos)
+  metric.readinessScore = dailyScore(metric) ?? undefined;
+  return metric;
 }
 
 export type DailyLogPart = 'wellbeing' | 'training';

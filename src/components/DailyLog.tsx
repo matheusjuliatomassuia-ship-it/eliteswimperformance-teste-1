@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from "react";
 import { DailyMetric } from "../../types";
 import type { DailyLogPart } from "../data/dailyLogs";
 import AthleteTraining from "./AthleteTraining";
+import { dailyScore, readinessOf, readinessText, STATUS_LABEL, STATUS_COLOR, HIGH_PAIN } from "../utils/readiness";
 import { URINE_COLORS } from "../../constants";
 import {
   Smile,
@@ -293,35 +294,28 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
     return Number((total / last7Days.length).toFixed(1));
   }, [previousLogs]);
 
-  // Cálculo de Prontidão (Readiness Score)
-  const readinessScore = useMemo(() => {
-    const sleep = (formData.sleepQuality || 0) * 1.5;
-    const hrs = (formData.sleepHours || 0) * 2;
-    const mood = (formData.mood || 0) * 1.2;
-    const stress = (10 - (formData.stress || 0)) * 1.5;
-    const recovery = (((formData.psr || 0) + (formData.gymPsr || 0)) / 2) * 1.8;
-    const fatigue = (10 - (formData.fatigue || 0)) * 1.5;
-
-    const total = sleep + hrs + mood + stress + recovery + fatigue;
-    const max = 15 + 24 + 12 + 15 + 18 + 15;
-    return Math.min(100, Math.round((total / max) * 100));
-  }, [formData]);
+  // Prontidão do dia (mesma regra das outras telas: src/utils/readiness.ts)
+  const readinessScore = useMemo(
+    () => dailyScore({ ...formData, wellbeingSubmittedAt: "preview" } as DailyMetric) ?? 0,
+    [formData],
+  );
+  // Resultado do diário já enviado hoje, comparado com o normal do atleta
+  const todayReadiness = useMemo(
+    () => (userId && wellbeingLocked ? readinessOf(previousLogs ?? [], userId, today) : null),
+    [previousLogs, userId, wellbeingLocked, today],
+  );
 
   const handleSubmit = async (part: DailyLogPart) => {
     if (isSending) return;
     setConfirmPart(null);
     setIsSending(true);
 
-    // Carga Simbolizada baseada em PSE
-    const poolLoad = (formData.rpe || 0) * 90;
-    const gymLoad = (formData.gymRpe || 0) * 60;
-
     const errorMessage = await onAddLog(
       {
         ...formData,
         date: todayLocal(),
         readinessScore,
-        sRPE: poolLoad + gymLoad,
+        sRPE: 0, // a carga agora vem das respostas da aba Treino (PSE × minutos)
         athleteId: userId,
       } as DailyMetric,
       part,
@@ -335,12 +329,6 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
 
     setShowSuccess(true);
     setTimeout(() => setShowSuccess(false), 3000);
-  };
-
-  const getScoreColor = (score: number) => {
-    if (score >= 80) return "text-emerald-400";
-    if (score >= 60) return "text-yellow-400";
-    return "text-danger";
   };
 
   return (
@@ -395,59 +383,6 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
         </div>
       )}
 
-      {/* TOP HUD: READINESS SCORE - Visible only in Training or globally if preferred */}
-      {activeTab === "training" && (
-        <div className="bg-surface border border-white/5 rounded-3xl p-8 shadow-2xl relative overflow-hidden flex flex-col md:flex-row items-center gap-8 group animate-in slide-in-from-top-4">
-          <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none group-hover:scale-110 transition-transform duration-1000">
-            <Zap size={180} className="text-primary" />
-          </div>
-          <div className="relative">
-            <div
-              className={`w-32 h-32 rounded-full border-4 border-slate-800 flex flex-col items-center justify-center relative shadow-[0_0_40px_rgba(0,0,0,0.5)]`}
-            >
-              <div
-                className={`absolute inset-0 rounded-full border-t-4 border-primary animate-spin opacity-30`}
-                style={{ animationDuration: "3s" }}
-              ></div>
-              <span className="text-[10px] font-black text-slate-500 uppercase italic">
-                Status Atual
-              </span>
-              <span
-                className={`text-4xl font-black italic font-mono ${getScoreColor(readinessScore)}`}
-              >
-                {readinessScore}
-              </span>
-              <span className="text-[8px] font-black text-slate-400 uppercase">
-                Prontidão
-              </span>
-            </div>
-          </div>
-          <div className="flex-1 text-center md:text-left">
-            <h2 className="text-2xl font-black text-white italic uppercase tracking-tighter mb-2">
-              Telemetria de Performance
-            </h2>
-            <p className="text-slate-400 text-sm italic font-medium leading-relaxed max-w-xl">
-              {readinessScore >= 80
-                ? "Sinal verde para carga máxima. Seu corpo está em estado de supercompensação ideal."
-                : readinessScore >= 60
-                  ? "Carga moderada. Mantenha o foco na técnica e monitore sinais de fadiga central."
-                  : "Alerta de recuperação. Priorize sono e hidratação. Treino regenerativo sugerido."}
-            </p>
-          </div>
-          <div className="bg-slate-950/50 p-4 rounded-2xl border border-white/5 flex flex-col items-center min-w-[140px]">
-            <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">
-              Data
-            </span>
-            <input
-              type="date"
-              value={formData.date}
-              onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-              className="bg-transparent text-primary font-black uppercase text-sm outline-none cursor-pointer"
-            />
-          </div>
-        </div>
-      )}
-
       {/* INNER TABS NAV */}
       <div className="flex bg-slate-900/60 p-1.5 rounded-2xl border border-white/5 shadow-xl w-full md:w-fit mx-auto overflow-x-auto">
         <button
@@ -467,6 +402,23 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
       <div className="min-h-[500px]">
         {activeTab === "wellbeing" && (
           <div className="grid grid-cols-1 gap-6 animate-in fade-in slide-in-from-bottom-4">
+            {todayReadiness && (
+              <div className="bg-surface border border-white/5 p-5 rounded-3xl flex flex-wrap items-center gap-4">
+                <div className="text-center min-w-[90px]">
+                  <p className="text-[12px] font-bold text-slate-400 uppercase">Prontidão</p>
+                  <p className={`text-4xl font-black font-mono ${STATUS_COLOR[todayReadiness.status]}`}>{todayReadiness.score}</p>
+                </div>
+                <div className="flex-1 min-w-[200px] space-y-1">
+                  <p className={`font-black ${STATUS_COLOR[todayReadiness.status]}`}>{STATUS_LABEL[todayReadiness.status]}</p>
+                  <p className="text-sm text-slate-300">{readinessText(todayReadiness)}</p>
+                  <p className="text-[12px] text-slate-500">
+                    A nota (0 a 100) junta sono, humor, estresse, fadiga e dor. O que importa é comparar com o seu normal: cada pessoa responde à escala de um jeito.
+                  </p>
+                  {todayReadiness.pain >= HIGH_PAIN && <p className="text-[12px] text-amber-300">Dor alta hoje: avise o técnico antes do treino.</p>}
+                  {todayReadiness.darkUrine && <p className="text-[12px] text-amber-300">Urina escura: beba mais água ao longo do dia.</p>}
+                </div>
+              </div>
+            )}
             <fieldset disabled={wellbeingLocked} className="min-w-0 m-0 p-0 border-0">
             <div className="bg-surface border border-white/5 p-4 md:p-6 rounded-3xl space-y-8">
               <h3 className="text-sm font-black text-white uppercase italic tracking-widest border-b border-white/5 pb-4 flex items-center">
