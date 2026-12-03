@@ -531,14 +531,23 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
                     <button
                       key={idx}
                       type="button"
+                      aria-label={`Cor ${idx + 1} de ${URINE_COLORS.length}`}
+                      aria-pressed={formData.urineColor === idx + 1}
                       onClick={() =>
                         setFormData({ ...formData, urineColor: idx + 1 })
                       }
-                      className={`flex-1 aspect-square border-r border-white/10 last:border-0 transition-all ${formData.urineColor === idx + 1 ? "ring-4 ring-inset ring-white z-10 shadow-2xl opacity-100" : "opacity-85 hover:opacity-100"}`}
+                      className={`flex-1 aspect-square border-r border-white/10 last:border-0 transition-all flex items-end justify-center pb-1 text-[12px] font-black text-slate-700 ${formData.urineColor === idx + 1 ? "ring-4 ring-inset ring-sky-500 z-10 shadow-2xl opacity-100" : "opacity-85 hover:opacity-100"}`}
                       style={{ backgroundColor: color }}
-                    />
+                    >
+                      <span className={idx >= 6 ? "text-white/80" : ""}>{idx + 1}</span>
+                    </button>
                   ))}
                 </div>
+                <p className="text-[12px] text-slate-400">
+                  Compare com a cor da sua urina hoje. <strong className="text-emerald-400">1 a 3: hidratado.</strong>{" "}
+                  <strong className="text-amber-300">4 a 6: beba mais água.</strong>{" "}
+                  <strong className="text-red-400">7 e 8: desidratado, beba água já.</strong>
+                </p>
               </div>
 
               <div className="space-y-4 pt-4 border-t border-white/5">

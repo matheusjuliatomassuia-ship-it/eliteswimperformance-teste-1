@@ -23,7 +23,8 @@ export const timeToSeconds = (timeStr: string): number => {
   return parseFloat(timeStr) || Infinity;
 };
 
-export const URINE_COLORS = ['#fcfcb8', '#fcf46c', '#fae841', '#f5d625', '#dca909', '#b8860b', '#856108'];
+// Escala de cor da urina com 8 tons (tabela de Armstrong): 1 a 3 = hidratado; 4 ou mais = beber mais água
+export const URINE_COLORS = ['#fdfde0', '#fbf7a8', '#f8ec6c', '#f2db3c', '#e5c21f', '#cc9d12', '#a87a0c', '#7a5a14'];
 
 // Categorias da natação (CBDA/FAP). A do atleta é calculada pela data de
 // nascimento (src/utils/category.ts); o técnico pode corrigir.

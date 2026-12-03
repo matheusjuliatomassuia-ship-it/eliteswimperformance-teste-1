@@ -12,7 +12,7 @@ import { addDays } from '../data/trainingPlans';
 export const BASELINE_DAYS = 14;
 export const MIN_LOGS = 7;
 export const HIGH_PAIN = 7;
-export const DARK_URINE = 5; // cor 5 ou mais escura: sinal de pouca água
+export const DARK_URINE = 4; // escala de 8 cores: 1 a 3 = hidratado; 4 ou mais = beber mais água
 
 const positive = (v: number) => Math.min(10, Math.max(0, ((v - 1) / 9) * 10)); // escala 1–10 → 0–10
 const inverted = (v: number) => 10 - positive(v);
