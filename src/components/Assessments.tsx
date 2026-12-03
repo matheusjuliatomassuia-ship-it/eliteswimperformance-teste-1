@@ -291,10 +291,34 @@ const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athlet
 
           <div className="bg-surface rounded-xl border border-white/5 shadow-sm overflow-hidden">
              <div className="p-4 bg-surface border-b border-white/10 flex items-center justify-between">
-                <h3 className="font-bold text-white uppercase text-xs italic tracking-widest">Histórico de Performance</h3>
-                <span className="text-[12px] text-slate-400 font-mono">{filteredAssessments.length} Registros Arquivados</span>
+                <h3 className="font-bold text-white uppercase text-xs italic tracking-widest">Histórico de avaliações</h3>
+                <span className="text-[12px] text-slate-400 font-mono">{filteredAssessments.length} {filteredAssessments.length === 1 ? 'registro' : 'registros'}</span>
              </div>
-             <div className="overflow-x-auto">
+             {filteredAssessments.length === 0 ? (
+                <p className="px-6 py-12 text-center text-slate-400 italic text-sm">Nenhuma avaliação física registrada para este perfil.</p>
+             ) : (
+             <>
+             {/* Celular: um cartão por avaliação */}
+             <ul className="sm:hidden divide-y divide-white/5">
+                {filteredAssessments.map(a => (
+                  <li key={a.id} className="p-4 space-y-2">
+                     <div className="flex items-center justify-between">
+                        <span className="text-sm font-bold text-slate-200 italic">{formatDateBr(a.date)}</span>
+                        {isCoach && (
+                          <button onClick={() => handleDelete(a.id)} aria-label="Excluir avaliação" className="p-2 text-slate-300 hover:text-red-500 transition-colors"><Trash2 size={16}/></button>
+                        )}
+                     </div>
+                     <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-[12px]">
+                        <dt className="text-slate-400">Peso / envergadura</dt><dd className="font-mono text-slate-200">{a.weight}kg | {a.wingspan}cm</dd>
+                        <dt className="text-slate-400">Σ dobras</dt><dd className="font-mono font-bold text-emerald-400">{sumSkinfolds(a.skinfolds)}mm</dd>
+                        <dt className="text-slate-400">Wells</dt><dd className="font-mono text-slate-200">{a.wellsBench}cm</dd>
+                        <dt className="text-slate-400">T12</dt><dd className="font-mono text-primary">{a.t12Test}m</dd>
+                        <dt className="text-slate-400">Medicine ball</dt><dd className="font-mono text-amber-400">{a.medBallThrow}m</dd>
+                     </dl>
+                  </li>
+                ))}
+             </ul>
+             <div className="hidden sm:block overflow-x-auto">
                 <table className="min-w-full divide-y divide-white/5">
                    <thead className="bg-slate-900/60">
                       <tr>
@@ -312,10 +336,10 @@ const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athlet
                         <tr key={a.id} className="hover:bg-white/5 transition-colors">
                            <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-slate-200 italic">{formatDateBr(a.date)}</td>
                            <td className="px-6 py-4 text-center font-mono text-xs text-slate-300">{a.weight}kg | {a.wingspan}cm</td>
-                           <td className="px-6 py-4 text-center font-mono font-bold text-emerald-600">{sumSkinfolds(a.skinfolds)}mm</td>
+                           <td className="px-6 py-4 text-center font-mono font-bold text-emerald-400">{sumSkinfolds(a.skinfolds)}mm</td>
                            <td className="px-6 py-4 text-center font-mono font-bold text-slate-300">{a.wellsBench}cm</td>
                            <td className="px-6 py-4 text-center font-mono font-bold text-primary">{a.t12Test}m</td>
-                           <td className="px-6 py-4 text-center font-mono font-bold text-amber-600">{a.medBallThrow}m</td>
+                           <td className="px-6 py-4 text-center font-mono font-bold text-amber-400">{a.medBallThrow}m</td>
                            {isCoach && (
                              <td className="px-6 py-4 text-right">
                                <button onClick={() => handleDelete(a.id)} className="p-2 text-slate-300 hover:text-red-500 transition-colors"><Trash2 size={16}/></button>
@@ -323,16 +347,11 @@ const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athlet
                            )}
                         </tr>
                       ))}
-                      {filteredAssessments.length === 0 && (
-                        <tr>
-                           <td colSpan={isCoach ? 7 : 6} className="px-6 py-20 text-center text-slate-400 italic text-sm">
-                              Nenhuma avaliação física registrada para este perfil.
-                           </td>
-                        </tr>
-                      )}
                    </tbody>
                 </table>
              </div>
+             </>
+             )}
           </div>
         </div>
       )}

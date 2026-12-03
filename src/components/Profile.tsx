@@ -20,7 +20,7 @@ interface ProfileProps {
     country?: string;
   };
   onLogout: () => void;
-  onUpdateUser: (name: string, email: string, photoUrl?: string, club?: string, category?: string, birthDate?: string, gender?: any, state?: string, country?: string, newPassword?: string) => void;
+  onUpdateUser: (name: string, email: string, photoUrl?: string, club?: string, category?: string, birthDate?: string, gender?: any, state?: string, country?: string, newPassword?: string) => Promise<string | null> | void;
   onChangePassword: (currentPassword: string, newPassword: string) => Promise<string | null>;
   onSyncResults?: () => Promise<boolean>;
 }
@@ -68,20 +68,33 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
 
   const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => setPhotoPreview(reader.result as string);
-      reader.readAsDataURL(file);
-    }
+    if (!file) return;
+    // Foto do celular tem vários MB: reduz para 256 px (JPEG) antes de guardar no perfil,
+    // senão cada lista de atletas carregaria megabytes
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 256;
+        const scale = Math.min(1, max / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext('2d')?.drawImage(img, 0, 0, canvas.width, canvas.height);
+        setPhotoPreview(canvas.toDataURL('image/jpeg', 0.8));
+      };
+      img.src = reader.result as string;
+    };
+    reader.readAsDataURL(file);
   };
 
-  const handleSaveProfile = (e: React.FormEvent) => {
+  const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (user.role === 'Athlete' && !formData.birthDate) {
       alert("Informe sua data de nascimento: é por ela que o site calcula a sua categoria.");
       return;
     }
-    onUpdateUser(
+    const error = await onUpdateUser(
       formData.name, 
       formData.email, 
       photoPreview, 
@@ -92,7 +105,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
       formData.state,
       formData.country
     );
-    alert("Dados consolidados e salvos com sucesso!");
+    alert(error || "Dados salvos.");
   };
 
   const handleUpdatePassword = async () => {
@@ -155,7 +168,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
           <div className="flex flex-col md:flex-row md:items-center gap-3 mb-2">
             <h2 className="text-3xl font-black text-white italic uppercase tracking-tighter neon-text break-words">{user.name}</h2>
             <span className="px-4 py-1 rounded-lg text-[12px] font-black uppercase tracking-widest bg-primary text-white border border-primary/30 w-fit mx-auto md:mx-0 italic shadow-lg flex-shrink-0">
-              {user.role === 'Coach' ? 'COACH' : 'ATLETA'}
+              {user.role === 'Coach' ? 'TÉCNICO' : 'ATLETA'}
             </span>
           </div>
           <p className="text-slate-500 font-mono text-xs mb-6 uppercase tracking-widest break-all">{user.email}</p>
@@ -177,7 +190,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
             )}
           </div>
         </div>
-        <button onClick={onLogout} className="bg-danger/10 text-danger border border-danger/20 hover:bg-danger hover:text-white px-8 py-3 rounded-xl font-black text-[12px] uppercase tracking-widest transition-all shadow-lg italic flex items-center gap-2 flex-shrink-0"><LogOut size={16} /> Logout</button>
+        <button onClick={onLogout} className="bg-danger/10 text-danger border border-danger/20 hover:bg-danger hover:text-white px-8 py-3 rounded-xl font-black text-[12px] uppercase tracking-widest transition-all shadow-lg italic flex items-center gap-2 flex-shrink-0"><LogOut size={16} /> Sair</button>
       </div>
 
       {/* Equipes: o atleta entra com o código de convite do técnico (o vínculo por e-mail saiu) */}
@@ -189,7 +202,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
           <div className="p-2 bg-primary/20 rounded-lg text-primary shadow-inner">
             <Settings size={20} />
           </div>
-          <h3 className="text-lg font-black text-white italic uppercase tracking-widest">Parâmetros de Perfil</h3>
+          <h3 className="text-lg font-black text-white italic uppercase tracking-widest">Meus dados</h3>
         </div>
         
         <form onSubmit={handleSaveProfile} className="space-y-8">
@@ -287,7 +300,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
               type="submit" 
               className="bg-primary text-white font-black py-4 px-10 rounded-xl hover:brightness-110 transition-all uppercase tracking-widest text-[12px] italic shadow-2xl flex items-center justify-center gap-3 active:scale-95"
             >
-              <FileText size={18} /> Consolidar Registros
+              <FileText size={18} /> Salvar meus dados
             </button>
           </div>
         </form>
@@ -299,7 +312,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
           <div className="p-2 bg-danger/20 rounded-lg text-danger shadow-inner">
             <ShieldCheck size={20} />
           </div>
-          <h3 className="text-lg font-black text-white italic uppercase tracking-widest">Segurança & Credenciais</h3>
+          <h3 className="text-lg font-black text-white italic uppercase tracking-widest">Trocar senha</h3>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
@@ -370,7 +383,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
             onClick={handleUpdatePassword}
             className="bg-primary text-white font-black py-4 px-10 rounded-xl hover:brightness-110 transition-all uppercase tracking-widest text-[12px] italic shadow-2xl flex items-center justify-center gap-3 active:scale-95"
           >
-            <FileText size={18} /> Consolidar Registros
+            <KeyRound size={18} /> Trocar senha
           </button>
         </div>
       </div>

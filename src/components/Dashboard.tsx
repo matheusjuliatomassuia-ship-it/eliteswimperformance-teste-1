@@ -63,7 +63,7 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, userId, athlet
       if (r?.status === 'abaixo') reasons.push(`prontidão abaixo do normal (${r.score}; média ${r.average})`);
       if (r && r.pain >= HIGH_PAIN) reasons.push(`dor alta (${r.pain})`);
       const w = weeklyLoad(feedback, plans, a.id, day);
-      if (w.acwr != null && w.acwr > ACWR_HIGH) reasons.push(`carga da semana subiu rápido (ACWR ${w.acwr.toFixed(2)})`);
+      if (w.acwr != null && w.acwr > ACWR_HIGH) reasons.push(`carga da semana subiu rápido (ACWR ${w.acwr.toFixed(2).replace('.', ',')})`);
       const filled = metrics.some((m) => m.athleteId === a.id && m.date === day && hasWellbeing(m));
       const ctx = contexts.find((c) => c.athleteId === a.id);
       if (!filled && ctx) {
@@ -159,7 +159,7 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, userId, athlet
           const color = prio === 'A' ? 'border-l-danger' : prio === 'B' ? 'border-l-amber-500' : 'border-l-primary';
           return (
             <div key={prio} className={`hud-card p-4 md:p-5 rounded-2xl border-l-4 ${item?.active ? 'border-l-success animate-pulse' : color} bg-slate-900/40 relative overflow-hidden group ${item ? '' : 'hidden md:block'}`}>
-               <div className="flex justify-between items-start mb-2 md:mb-4"><div className={`hidden md:block p-2 rounded-lg border ${item?.active ? 'bg-success/10 text-success border-success/20' : 'bg-white/5 text-white border-white/10'}`}>{prio === 'A' ? <Medal size={20}/> : <Target size={20}/>}</div><span className="text-[12px] font-black uppercase tracking-widest px-2 py-1 rounded border border-white/5">{item?.active ? 'MISSÃO EM CURSO' : `ALVO (${prio})`}</span></div>
+               <div className="flex justify-between items-start mb-2 md:mb-4"><div className={`hidden md:block p-2 rounded-lg border ${item?.active ? 'bg-success/10 text-success border-success/20' : 'bg-white/5 text-white border-white/10'}`}>{prio === 'A' ? <Medal size={20}/> : <Target size={20}/>}</div><span className="text-[12px] font-black uppercase tracking-widest px-2 py-1 rounded border border-white/5">{item?.active ? 'ACONTECENDO AGORA' : `PRIORIDADE ${prio}`}</span></div>
                {item ? ( <> <p className="text-[12px] font-black text-slate-500 uppercase tracking-widest mb-1 italic truncate">{item.name}</p><div className="flex items-baseline gap-2"><span className={`text-3xl md:text-4xl font-black italic neon-text ${item.active ? 'text-success' : 'text-white'}`}>{item.active ? 'PISCINA' : item.days}</span>{!item.active && <span className="text-xs font-black text-slate-400 uppercase italic">DIAS</span>}</div> </> ) : ( <p className="text-xs text-slate-600 font-bold uppercase italic py-4">Sem alvos ativos</p> )}
             </div>
           );
@@ -169,7 +169,7 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, userId, athlet
       {isCoach ? (
         <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <KPICard label="Atletas Monitorados" val={athletes.length} icon={TrendingUp} colorClass="text-primary" sub="Elite sob Gestão" borderClass="border-primary/20" />
+            <KPICard label="Atletas Monitorados" val={athletes.length} icon={TrendingUp} colorClass="text-primary" sub="Nas suas equipes" borderClass="border-primary/20" />
             <div className={`hud-card p-6 rounded-xl border ${alerts.length ? 'border-danger/40' : 'border-success/20'} shadow-2xl`}>
               <div className="flex items-center gap-2 mb-3">
                 <div className={`p-1.5 rounded bg-white/5 ${alerts.length ? 'text-danger' : 'text-success'}`}><Shield size={16} /></div>
@@ -193,7 +193,7 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, userId, athlet
           <div className="hud-card p-6 rounded-2xl border border-white/5 overflow-hidden">
             <div className="flex justify-between items-center mb-6">
               <h3 className="text-xs font-black text-white uppercase tracking-widest flex items-center"><Zap size={14} className="mr-2 text-primary" /> Status da Equipe em Tempo Real</h3>
-              <span className="text-[12px] font-mono text-slate-500 uppercase">Dados Recentes</span>
+              <span className="text-[12px] font-mono text-slate-500 uppercase">Último diário</span>
             </div>
             {/* Celular: um cartão por atleta (a tabela fica para telas maiores) */}
             <ul className="sm:hidden divide-y divide-white/5">
@@ -211,7 +211,7 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, userId, athlet
                       {r && r.date !== todayStr() && ` (diário de ${formatDateBr(r.date)})`}
                     </p>
                     <p className="text-[12px] text-slate-400">
-                      {last ? `Último treino: carga ${Math.round(last.load)} · PSE ${last.pse.toFixed(1)} · ${formatDateBr(last.date)}` : 'Sem respostas de treino'}
+                      {last ? `Último treino: carga ${Math.round(last.load)} · PSE ${last.pse.toFixed(1).replace('.', ',')} · ${formatDateBr(last.date)}` : 'Sem respostas de treino'}
                     </p>
                   </li>
                 );
@@ -251,7 +251,7 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, userId, athlet
                         <td className="py-4 px-4 text-center">
                           {last ? (
                             <div className="flex flex-col items-center">
-                              <span className="font-mono text-[12px] font-black text-slate-200">carga {Math.round(last.load)} · PSE {last.pse.toFixed(1)}</span>
+                              <span className="font-mono text-[12px] font-black text-slate-200">carga {Math.round(last.load)} · PSE {last.pse.toFixed(1).replace('.', ',')}</span>
                               <span className="text-[12px] text-slate-500">{formatDateBr(last.date)}</span>
                             </div>
                           ) : (
@@ -287,10 +287,10 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, userId, athlet
                   tone={summary.readiness ? STATUS_COLOR[summary.readiness.status] : 'text-slate-500'}
                   detail={summary.readiness ? `${readinessText(summary.readiness)} Diário de ${formatDateBr(summary.readiness.date)}.` : 'Nenhum diário ainda.'} />
                 <SummaryItem icon={Zap} label="Último treino"
-                  value={summary.last ? `Carga ${Math.round(summary.last.load)}` : '---'}
-                  detail={summary.last ? `PSE ${summary.last.pse.toFixed(1)} · ${formatDateBr(summary.last.date)}` : 'Nenhum treino respondido.'} />
+                  value={summary.last ? `Carga ${Math.round(summary.last.load).toLocaleString('pt-BR')}` : '---'}
+                  detail={summary.last ? `PSE ${summary.last.pse.toFixed(1).replace('.', ',')} · ${formatDateBr(summary.last.date)}` : 'Nenhum treino respondido.'} />
                 <SummaryItem icon={Clock} label="Últimos 7 dias"
-                  value={`Carga ${Math.round(summary.weekLoad)}`}
+                  value={`Carga ${Math.round(summary.weekLoad).toLocaleString('pt-BR')}`}
                   detail={`${summary.weekSessions} ${summary.weekSessions === 1 ? 'treino feito' : 'treinos feitos'}${summary.weekMeters ? ` · ${summary.weekMeters.toLocaleString('pt-BR')} m na água` : ''}`} />
               </div>
             )}

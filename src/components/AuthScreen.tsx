@@ -132,7 +132,7 @@ const AuthScreen: React.FC = () => {
             <Waves className="text-white" size={24} strokeWidth={2.5} />
           </div>
           <h1 className="text-2xl font-black text-white tracking-tighter uppercase italic leading-none text-center text-wrap">EliteSwim</h1>
-          <p className="text-blue-400/60 text-[12px] font-bold uppercase tracking-[0.2em] mt-2 text-center">High Performance Management</p>
+          <p className="text-blue-400/60 text-[12px] font-bold uppercase tracking-[0.2em] mt-2 text-center">Gestão de treino e desempenho</p>
         </div>
 
         {/* Role Selection (só no cadastro; no login o papel vem do perfil salvo) */}
@@ -152,7 +152,7 @@ const AuthScreen: React.FC = () => {
             className={`p-4 rounded-2xl border-2 flex flex-col items-center justify-center transition-all ${role === 'Coach' ? 'border-[#0ea5e9] bg-[#0ea5e9]/10 text-[#0ea5e9]' : 'border-slate-800 bg-slate-800/50 text-slate-500 hover:border-slate-700'}`}
           >
             <ClipboardList size={20} className="mb-1.5" />
-            <span className="text-[12px] font-black uppercase tracking-widest">Coach</span>
+            <span className="text-[12px] font-black uppercase tracking-widest">Técnico</span>
           </button>
         </div>
         )}

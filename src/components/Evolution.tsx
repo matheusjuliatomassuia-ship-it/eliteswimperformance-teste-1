@@ -255,7 +255,7 @@ const Evolution: React.FC<EvolutionProps> = ({ isCoach, userId, athletes, metric
                   <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
                   <XAxis dataKey="label" {...axis} minTickGap={16} />
                   <YAxis domain={['dataMin - 5', 'dataMax + 5']} unit=" kg" {...axis} />
-                  <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => formatKg(v)} />
+                  <Tooltip contentStyle={tooltipStyle} formatter={(v: number | null | undefined) => (v == null ? '—' : formatKg(v))} />
                   <Line
                     type="stepAfter"
                     dataKey="kg"

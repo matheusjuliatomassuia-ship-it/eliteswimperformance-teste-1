@@ -14,6 +14,7 @@ import AuthScreen from './components/AuthScreen';
 import NewPasswordScreen from './components/NewPasswordScreen';
 import PrivacyConsentScreen from './components/PrivacyConsentScreen';
 import { hasAcceptedPrivacy } from './privacy';
+import { competitiveAge } from './utils/indexes';
 import TeamManager from './components/TeamManager';
 import TrainingPlanner from './components/TrainingPlanner';
 import AthleteTraining from './components/AthleteTraining';
@@ -199,7 +200,7 @@ const App: React.FC = () => {
     setUserCountry(country || '');
 
     // Salva no Supabase (tabela profiles). O e-mail de acesso não muda por aqui.
-    updateProfile(userId, {
+    return updateProfile(userId, {
       full_name: name,
       avatar_url: photoUrl || null,
       club: club || null,
@@ -361,7 +362,7 @@ const App: React.FC = () => {
         <div className="flex flex-col items-center justify-center h-96 gap-4">
           <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin" />
           <p className="text-slate-400 text-sm font-mono uppercase tracking-widest animate-pulse">
-            Sincronizando dados...
+            Carregando seus dados...
           </p>
         </div>
       );
@@ -380,7 +381,9 @@ const App: React.FC = () => {
       case 'evolution': return <Evolution isCoach={userRole === 'Coach'} userId={userId} athletes={managedAthletes} metrics={metrics} times={times} onOpenTimes={() => setCurrentTab('performance')} />;
       case 'monitoring': return <Monitoring metrics={metrics} userId={userId} athletes={managedAthletes} groups={managedGroups} userRole={userRole} />;
       case 'indices': return <Indices />;
-      case 'calculator': return <Calculator />;
+      case 'calculator': return userRole === 'Athlete'
+        ? <Calculator athleteAge={competitiveAge(userBirthDate, userCategory)} athleteGender={userGender} />
+        : <Calculator />;
       case 'records': return <MyTimes data={pbRecords} onUpdate={handleUpdatePbRecords} userRole={userRole} athletes={managedAthletes} currentUserId={userId} forcedCategory={userCategory} onGlobalSync={handleAddTime} />;
       case 'strategy': return <StrategyComponent userRole={userRole} userId={userId} competitions={teamCompetitions} />;
       case 'log': return <DailyLog onAddLog={handleAddMetric} userId={userId} previousLogs={metrics.filter(m => m.athleteId === userId)} />;
@@ -463,7 +466,7 @@ const App: React.FC = () => {
                 </div>
                 <div>
                   <h1 className="text-xl font-black italic tracking-tighter uppercase leading-none">EliteSwim</h1>
-                  <p className="text-[12px] font-mono text-slate-500 uppercase tracking-widest mt-1">High Performance</p>
+                  <p className="text-[12px] font-mono text-slate-500 uppercase tracking-widest mt-1">Alto rendimento</p>
                 </div>
               </div>
             </div>
@@ -494,7 +497,7 @@ const App: React.FC = () => {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-[12px] font-black text-white italic uppercase truncate">{userName}</p>
-                  <p className="text-[12px] font-mono text-primary uppercase">{userRole}</p>
+                  <p className="text-[12px] font-mono text-primary uppercase">{userRole === 'Coach' ? 'Técnico' : 'Atleta'}</p>
                 </div>
                 <button onClick={handleLogout} className="p-2 text-slate-600 hover:text-danger"><LogOut size={16} /></button>
               </div>
@@ -517,7 +520,7 @@ const App: React.FC = () => {
                 <div className="grid grid-cols-1 gap-1 overflow-y-auto max-h-[80vh]">
                   {[...navItems, ...moreItems].map((item) => <SidebarItem key={item.id} item={item} />)}
                   <button onClick={handleLogout} className="flex items-center p-4 rounded-2xl text-xs font-black uppercase italic text-danger bg-danger/10 mt-4">
-                    <LogOut size={20} className="mr-4" /> Encerrar Sessão
+                    <LogOut size={20} className="mr-4" /> Sair da conta
                   </button>
                 </div>
               </div>

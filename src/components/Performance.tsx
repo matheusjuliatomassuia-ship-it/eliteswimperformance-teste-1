@@ -234,7 +234,7 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
 
       <div className="hud-card p-6 rounded-2xl border border-white/5 flex flex-col lg:flex-row items-center justify-between gap-6 shadow-2xl">
         <div className="flex flex-col flex-1 w-full">
-          <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-1 italic">Analítica de Performance</label>
+          <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-1 italic">Evolução por prova</label>
           <div className="flex gap-2">
             <select value={selectedEvent} onChange={(e) => setSelectedEvent(e.target.value)} className="flex-1 p-2.5 bg-white border border-white/10 rounded-xl text-xs font-bold text-black uppercase italic outline-none">
               {eventOptions.map(opt => <option key={opt} value={opt}>{opt}</option>)}
@@ -304,7 +304,7 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
 
         <div className="space-y-4">
           <div className="hud-card p-6 rounded-2xl border border-white/5 shadow-xl flex flex-col justify-center bg-gradient-to-br from-slate-900 to-black relative overflow-hidden">
-             <p className="text-[12px] font-black text-slate-500 uppercase tracking-widest mb-1 italic">Personal Best (PB)</p>
+             <p className="text-[12px] font-black text-slate-500 uppercase tracking-widest mb-1 italic">Melhor tempo (PB)</p>
              <h4 className="text-3xl font-black text-accent italic neon-text">{stats.pb}</h4>
           </div>
           <div className="hud-card p-6 rounded-2xl border border-white/5 shadow-xl flex flex-col justify-center">
@@ -393,7 +393,7 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
 
               <div className="grid grid-cols-2 gap-6 pb-4">
                  <div className="bg-slate-900 border border-white/5 p-6 rounded-3xl text-center">
-                    <p className="text-[12px] font-black text-slate-500 uppercase tracking-widest mb-1 italic">Personal Best</p>
+                    <p className="text-[12px] font-black text-slate-500 uppercase tracking-widest mb-1 italic">Melhor tempo</p>
                     <h4 className="text-4xl font-black text-accent italic neon-text">{stats.pb}</h4>
                  </div>
                  <div className="bg-slate-900 border border-white/5 p-6 rounded-3xl text-center">

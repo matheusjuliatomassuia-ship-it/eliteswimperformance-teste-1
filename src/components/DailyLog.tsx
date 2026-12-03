@@ -469,7 +469,7 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
                     Total Dormido
                   </span>
                   <p className="text-3xl font-black italic font-mono text-white">
-                    {formData.sleepHours}
+                    {String(formData.sleepHours).replace('.', ',')}
                     <span className="text-sm text-primary ml-1">h</span>
                   </p>
                 </div>
@@ -482,7 +482,7 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
                     Média Semanal
                   </span>
                   <p className="text-3xl font-black italic font-mono text-emerald-400">
-                    {weeklyAverage ?? "--"}
+                    {weeklyAverage != null ? String(weeklyAverage).replace('.', ',') : "--"}
                     <span className="text-sm text-emerald-500 ml-1">h</span>
                   </p>
                 </div>
@@ -510,7 +510,7 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
 
             <div className="bg-surface border border-white/5 p-4 md:p-6 rounded-3xl space-y-8">
               <h3 className="text-sm font-black text-white uppercase italic tracking-widest border-b border-white/5 pb-4 flex items-center">
-                <Brain size={18} className="mr-2 text-rose-400" /> Biofísico
+                <Brain size={18} className="mr-2 text-rose-400" /> Corpo e mente
               </h3>
               <DynamicScale
                 label="Estresse"
@@ -598,7 +598,7 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
                   {wellbeingLocked
                     ? `Enviado hoje às ${sentAt(todayLog?.wellbeingSubmittedAt)}`
                     : isSending
-                      ? "Sincronizando..."
+                      ? "Enviando..."
                       : "Enviar Telemetria"}
                 </button>
               </div>

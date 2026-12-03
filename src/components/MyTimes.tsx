@@ -170,7 +170,7 @@ const MyTimes: React.FC<MyTimesProps> = ({ data, onUpdate, userRole = 'Athlete',
           <div>
             <h2 className="text-lg font-black text-white uppercase italic tracking-tighter leading-none">Quadro de Recordes</h2>
             <div className="flex items-center gap-2 mt-1">
-               <p className="text-[12px] text-slate-500 uppercase font-mono tracking-widest italic">Personal Best Database</p>
+               <p className="text-[12px] text-slate-500 uppercase font-mono tracking-widest italic">Melhores tempos por prova</p>
                {athlete && (
                  <span className="text-[12px] bg-primary/10 text-primary px-2 py-1 rounded border border-primary/20 font-black uppercase flex items-center gap-1.5 shadow-lg">
                    <User size={8}/> CAT: {currentCategoryLabel.toUpperCase()}
@@ -249,7 +249,7 @@ const MyTimes: React.FC<MyTimesProps> = ({ data, onUpdate, userRole = 'Athlete',
                              </td>
                              <td className="px-2 sm:px-4 py-3 text-right">
                                 {isNeutralPB ? (
-                                   <span className="text-[12px] font-bold text-slate-500 uppercase italic">Vazio</span>
+                                   <span className="text-[12px] font-bold text-slate-400 uppercase italic">Vazio</span>
                                 ) : (
                                    <div className="flex flex-col items-end gap-1.5">
                                       <div className="flex gap-2">
@@ -264,7 +264,7 @@ const MyTimes: React.FC<MyTimesProps> = ({ data, onUpdate, userRole = 'Athlete',
                                       ) : !isNational && !isRegional && elite.length === 0 ? (
                                          <div className="flex flex-col items-end">
                                             <span className="text-[12px] font-bold text-slate-400 uppercase italic">Sem índice ainda</span>
-                                            <span className="text-[12px] text-slate-500 font-mono">Meta: {targetFAP || targetCBDA || '---'}</span>
+                                            <span className="text-[12px] text-slate-400 font-mono">Meta: {targetFAP || targetCBDA || '---'}</span>
                                          </div>
                                       ) : (
                                          <span className="text-[12px] text-primary font-black uppercase">Índice alcançado</span>

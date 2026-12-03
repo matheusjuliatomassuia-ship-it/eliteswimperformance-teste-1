@@ -278,7 +278,7 @@ const Monitoring: React.FC<MonitoringProps> = ({ metrics, userId, userRole = 'At
         <div className={`p-2.5 rounded-xl bg-white/5 ${color} shadow-inner`}><Icon size={20} /></div>
         <div className="text-right">
           <span className="text-[12px] font-black text-slate-500 uppercase italic block tracking-tighter">Média do Período</span>
-          <span className="text-xl font-black text-white italic font-mono leading-none">{value.toFixed(1)}{unit}</span>
+          <span className="text-xl font-black text-white italic font-mono leading-none">{value.toFixed(1).replace('.', ',')}{unit}</span>
         </div>
       </div>
       <p className="text-[12px] font-black text-slate-400 uppercase tracking-widest mb-3">{label}</p>
@@ -298,8 +298,8 @@ const Monitoring: React.FC<MonitoringProps> = ({ metrics, userId, userRole = 'At
         <div className="flex items-center gap-4">
            <div className="p-3 bg-primary/20 rounded-xl text-primary border border-primary/20 shadow-inner"><BarChart2 size={24}/></div>
            <div>
-              <h2 className="text-xl font-black text-white italic uppercase tracking-tighter leading-none">Cockpit de Monitoramento</h2>
-              <p className="text-[12px] text-slate-500 font-mono uppercase tracking-[0.2em] mt-1">Meta vs Realidade Biológica</p>
+              <h2 className="text-xl font-black text-white italic uppercase tracking-tighter leading-none">Monitoramento</h2>
+              <p className="text-[12px] text-slate-500 font-mono uppercase tracking-[0.2em] mt-1">Planejado x realizado</p>
            </div>
         </div>
         
@@ -445,7 +445,7 @@ const Monitoring: React.FC<MonitoringProps> = ({ metrics, userId, userRole = 'At
                     </div>
                     <div>
                         <h3 className="text-xl font-black text-white italic uppercase tracking-tighter leading-none">Análise de Carga</h3>
-                        <p className="text-[12px] font-black text-primary uppercase tracking-[0.2em] mt-1">Telemetria de Supercompensação</p>
+                        <p className="text-[12px] font-black text-primary uppercase tracking-[0.2em] mt-1">Carga planejada e realizada</p>
                     </div>
                  </div>
                  <button 
@@ -514,11 +514,11 @@ const Monitoring: React.FC<MonitoringProps> = ({ metrics, userId, userRole = 'At
                     </div>
                     <div className="text-center">
                        <span className="text-[12px] font-black text-slate-500 uppercase block">Sono</span>
-                       <span className="text-2xl font-black text-white italic font-mono">{biomedicalAverages?.sleep.toFixed(1)}h</span>
+                       <span className="text-2xl font-black text-white italic font-mono">{biomedicalAverages?.sleep.toFixed(1).replace('.', ',')}h</span>
                     </div>
                     <div className="text-center">
                        <span className="text-[12px] font-black text-slate-500 uppercase block">Estresse</span>
-                       <span className="text-2xl font-black text-amber-500 italic font-mono">{biomedicalAverages?.stress.toFixed(1)}</span>
+                       <span className="text-2xl font-black text-amber-500 italic font-mono">{biomedicalAverages?.stress.toFixed(1).replace('.', ',')}</span>
                     </div>
                  </div>
               </div>
@@ -555,9 +555,9 @@ const Monitoring: React.FC<MonitoringProps> = ({ metrics, userId, userRole = 'At
                       <td className="py-3 pr-4 text-right font-mono">{w.acute} <span className="text-slate-500 text-[12px]">({w.sessions} {w.sessions === 1 ? 'treino' : 'treinos'})</span></td>
                       <td className="py-3 pr-4 text-right font-mono">{w.chronic ?? '—'}</td>
                       <td className={`py-3 pr-4 font-bold ${ACWR_COLOR[w.acwrStatus]}`}>
-                        {w.acwr != null ? `${w.acwr.toFixed(2)} · ` : ''}{ACWR_LABEL[w.acwrStatus]}
+                        {w.acwr != null ? `${w.acwr.toFixed(2).replace('.', ',')} · ` : ''}{ACWR_LABEL[w.acwrStatus]}
                       </td>
-                      <td className={`py-3 pr-4 text-right font-mono ${w.monotony != null && w.monotony > MONOTONY_HIGH ? 'text-amber-300 font-bold' : ''}`}>{w.monotony == null ? '—' : w.monotony >= MONOTONY_MAX ? '10+' : w.monotony.toFixed(2)}</td>
+                      <td className={`py-3 pr-4 text-right font-mono ${w.monotony != null && w.monotony > MONOTONY_HIGH ? 'text-amber-300 font-bold' : ''}`}>{w.monotony == null ? '—' : w.monotony >= MONOTONY_MAX ? '10+' : w.monotony.toFixed(2).replace('.', ',')}</td>
                       <td className="py-3 pr-4 text-right font-mono">{w.strain ?? '—'}</td>
                       <td className="py-3 text-right font-mono">{w.meters ? `${w.meters.toLocaleString('pt-BR')} m` : '—'}</td>
                     </tr>
@@ -578,7 +578,7 @@ const Monitoring: React.FC<MonitoringProps> = ({ metrics, userId, userRole = 'At
       <div className="space-y-6">
          <div className="flex items-center gap-4 px-1">
             <div className="p-2 bg-primary/10 rounded-lg text-primary"><ShieldAlert size={18} /></div>
-            <h3 className="text-sm font-black text-white uppercase italic tracking-widest">Status Biomédico Consolidado</h3>
+            <h3 className="text-sm font-black text-white uppercase italic tracking-widest">Bem-estar no período</h3>
             <div className="h-px bg-white/5 flex-1"></div>
             {biomedicalAverages && (
                <div className="bg-slate-900 px-4 py-1.5 rounded-full border border-primary/20">
@@ -623,7 +623,7 @@ const Monitoring: React.FC<MonitoringProps> = ({ metrics, userId, userRole = 'At
               <div className="p-5 bg-slate-950 border-b border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <HeartPulse className="text-primary" size={24} />
-                  <h3 className="text-lg font-black text-white uppercase italic tracking-tighter">TELEMETRIA CONSOLIDADA</h3>
+                  <h3 className="text-lg font-black text-white uppercase italic tracking-tighter">Resumo por atleta</h3>
                 </div>
                 
                 <div className="flex bg-slate-900 p-1 rounded-xl border border-white/10 shadow-inner">
@@ -682,10 +682,10 @@ const Monitoring: React.FC<MonitoringProps> = ({ metrics, userId, userRole = 'At
                               {(athlete as any).hasTraining ? (
                                 <div className={`px-2 h-8 mx-auto flex items-center justify-center rounded-lg font-black text-[12px] shadow-sm ${getNegativeColor(modality === 'gym' ? (athlete as any).gymRpe : (athlete as any).rpe)}`}>
                                   {modality === 'both' 
-                                    ? `${(athlete as any).rpe.toFixed(1)} / ${(athlete as any).gymRpe.toFixed(1)}`
+                                    ? `${(athlete as any).rpe.toFixed(1).replace('.', ',')} / ${(athlete as any).gymRpe.toFixed(1).replace('.', ',')}`
                                     : modality === 'pool' 
-                                      ? (athlete as any).rpe.toFixed(1)
-                                      : (athlete as any).gymRpe.toFixed(1)
+                                      ? (athlete as any).rpe.toFixed(1).replace('.', ',')
+                                      : (athlete as any).gymRpe.toFixed(1).replace('.', ',')
                                   }
                                 </div>
                               ) : '-'}
@@ -694,10 +694,10 @@ const Monitoring: React.FC<MonitoringProps> = ({ metrics, userId, userRole = 'At
                               {(athlete as any).hasTraining ? (
                                 <div className={`px-2 h-8 mx-auto flex items-center justify-center rounded-lg font-black text-[12px] shadow-sm ${getPositiveColor(modality === 'gym' ? (athlete as any).gymPsr : (athlete as any).psr)}`}>
                                   {modality === 'both' 
-                                    ? `${(athlete as any).psr.toFixed(1)} / ${(athlete as any).gymPsr.toFixed(1)}`
+                                    ? `${(athlete as any).psr.toFixed(1).replace('.', ',')} / ${(athlete as any).gymPsr.toFixed(1).replace('.', ',')}`
                                     : modality === 'pool' 
-                                      ? (athlete as any).psr.toFixed(1)
-                                      : (athlete as any).gymPsr.toFixed(1)
+                                      ? (athlete as any).psr.toFixed(1).replace('.', ',')
+                                      : (athlete as any).gymPsr.toFixed(1).replace('.', ',')
                                   }
                                 </div>
                               ) : '-'}
@@ -705,35 +705,35 @@ const Monitoring: React.FC<MonitoringProps> = ({ metrics, userId, userRole = 'At
                             <td className="px-2 py-4">
                               {(athlete as any).hasData ? (
                                 <div className={`w-10 h-8 mx-auto flex items-center justify-center rounded-lg font-black text-xs shadow-sm ${getNegativeColor((athlete as any).fatigue)}`}>
-                                  {(athlete as any).fatigue.toFixed(1)}
+                                  {(athlete as any).fatigue.toFixed(1).replace('.', ',')}
                                 </div>
                               ) : '-'}
                             </td>
                             <td className="px-2 py-4">
                               {(athlete as any).hasData ? (
                                 <div className={`w-10 h-8 mx-auto flex items-center justify-center rounded-lg font-black text-xs shadow-sm ${getNegativeColor((athlete as any).stress)}`}>
-                                  {(athlete as any).stress.toFixed(1)}
+                                  {(athlete as any).stress.toFixed(1).replace('.', ',')}
                                 </div>
                               ) : '-'}
                             </td>
                             <td className="px-2 py-4">
                               {(athlete as any).hasData ? (
                                 <div className={`w-10 h-8 mx-auto flex items-center justify-center rounded-lg font-black text-xs shadow-sm ${getPositiveColor((athlete as any).mood)}`}>
-                                  {(athlete as any).mood.toFixed(1)}
+                                  {(athlete as any).mood.toFixed(1).replace('.', ',')}
                                 </div>
                               ) : '-'}
                             </td>
                             <td className="px-2 py-4">
                               {(athlete as any).hasData ? (
                                 <div className={`w-10 h-8 mx-auto flex items-center justify-center rounded-lg font-black text-xs shadow-sm ${getNegativeColor((athlete as any).soreness)}`}>
-                                  {(athlete as any).soreness.toFixed(1)}
+                                  {(athlete as any).soreness.toFixed(1).replace('.', ',')}
                                 </div>
                               ) : '-'}
                             </td>
                             <td className="px-4 py-4 font-mono font-black text-slate-700">
                                {(athlete as any).hasData ? (
                                 <div className="flex flex-col items-center">
-                                  <span className="text-[15px]">{(athlete as any).sleep.toFixed(1)}h</span>
+                                  <span className="text-[15px]">{(athlete as any).sleep.toFixed(1).replace('.', ',')}h</span>
                                   <span className="text-[12px] text-slate-400 font-bold opacity-80">
                                     {(athlete as any).bedtime || '--:--'} às {(athlete as any).wakeTime || '--:--'}
                                   </span>
@@ -768,50 +768,50 @@ const Monitoring: React.FC<MonitoringProps> = ({ metrics, userId, userRole = 'At
                           <td className="px-2 py-10">
                             <div className={`w-32 h-12 mx-auto flex items-center justify-center rounded-xl font-black text-sm shadow-lg ${getNegativeColor(modality === 'gym' ? teamAverage.gymRpe : teamAverage.rpe)}`}>
                               {modality === 'both' 
-                                ? `${teamAverage.rpe.toFixed(1)} / ${teamAverage.gymRpe.toFixed(1)}`
+                                ? `${teamAverage.rpe.toFixed(1).replace('.', ',')} / ${teamAverage.gymRpe.toFixed(1).replace('.', ',')}`
                                 : modality === 'pool' 
-                                  ? teamAverage.rpe.toFixed(1)
-                                  : teamAverage.gymRpe.toFixed(1)
+                                  ? teamAverage.rpe.toFixed(1).replace('.', ',')
+                                  : teamAverage.gymRpe.toFixed(1).replace('.', ',')
                               }
                             </div>
                           </td>
                           <td className="px-2 py-10">
                             <div className={`w-32 h-12 mx-auto flex items-center justify-center rounded-xl font-black text-sm shadow-lg ${getPositiveColor(modality === 'gym' ? teamAverage.gymPsr : teamAverage.psr)}`}>
                               {modality === 'both' 
-                                ? `${teamAverage.psr.toFixed(1)} / ${teamAverage.gymPsr.toFixed(1)}`
+                                ? `${teamAverage.psr.toFixed(1).replace('.', ',')} / ${teamAverage.gymPsr.toFixed(1).replace('.', ',')}`
                                 : modality === 'pool' 
-                                  ? teamAverage.psr.toFixed(1)
-                                  : teamAverage.gymPsr.toFixed(1)
+                                  ? teamAverage.psr.toFixed(1).replace('.', ',')
+                                  : teamAverage.gymPsr.toFixed(1).replace('.', ',')
                               }
                             </div>
                           </td>
                           <td className="px-2 py-10">
                             <div className={`w-14 h-12 mx-auto flex items-center justify-center rounded-xl font-black text-lg shadow-lg ${getNegativeColor(teamAverage.fatigue)}`}>
-                              {teamAverage.fatigue.toFixed(1)}
+                              {teamAverage.fatigue.toFixed(1).replace('.', ',')}
                             </div>
                           </td>
                           <td className="px-2 py-10">
                             <div className={`w-14 h-12 mx-auto flex items-center justify-center rounded-xl font-black text-lg shadow-lg ${getNegativeColor(teamAverage.stress)}`}>
-                              {teamAverage.stress.toFixed(1)}
+                              {teamAverage.stress.toFixed(1).replace('.', ',')}
                             </div>
                           </td>
                           <td className="px-2 py-10">
                             <div className={`w-14 h-12 mx-auto flex items-center justify-center rounded-xl font-black text-lg shadow-lg ${getPositiveColor(teamAverage.mood)}`}>
-                              {teamAverage.mood.toFixed(1)}
+                              {teamAverage.mood.toFixed(1).replace('.', ',')}
                             </div>
                           </td>
                           <td className="px-2 py-10">
                             <div className={`w-14 h-12 mx-auto flex items-center justify-center rounded-xl font-black text-lg shadow-lg ${getNegativeColor(teamAverage.soreness)}`}>
-                              {teamAverage.soreness.toFixed(1)}
+                              {teamAverage.soreness.toFixed(1).replace('.', ',')}
                             </div>
                           </td>
                           <td className="px-4 py-10">
-                            <span className="text-2xl font-black text-slate-700 italic font-mono">{teamAverage.sleep.toFixed(1)}h</span>
+                            <span className="text-2xl font-black text-slate-700 italic font-mono">{teamAverage.sleep.toFixed(1).replace('.', ',')}h</span>
                           </td>
                           <td className="px-6 py-10">
                             <div className="flex flex-col items-center justify-center gap-2">
                               <div className="w-10 h-10 rounded-full border-2 border-slate-200 shadow-xl" style={{ backgroundColor: URINE_COLORS[Math.round(teamAverage.urine) - 1] || '#fff' }}></div>
-                              <span className="text-[12px] font-black text-slate-500 uppercase">Nível {teamAverage.urine.toFixed(1)}</span>
+                              <span className="text-[12px] font-black text-slate-500 uppercase">Nível {teamAverage.urine.toFixed(1).replace('.', ',')}</span>
                             </div>
                           </td>
                         </tr>

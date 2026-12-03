@@ -176,7 +176,7 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [], coachId }
             <div className="p-3 bg-primary/20 rounded-2xl text-primary border border-primary/30 shadow-inner"><Activity size={24} /></div>
             <div>
                <h2 className="text-xl font-black text-white uppercase italic tracking-widest leading-none">Gestão da Equipe</h2>
-               <p className="text-[12px] text-slate-500 font-mono uppercase mt-1 tracking-widest">Status de Telemetria e Alertas de Saúde</p>
+               <p className="text-[12px] text-slate-500 font-mono uppercase mt-1 tracking-widest">Diários, treinos e alertas do dia</p>
             </div>
          </div>
          <div className="flex flex-wrap items-center justify-center gap-4">
@@ -233,7 +233,7 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [], coachId }
             <div className="space-y-1 max-h-[80px] overflow-y-auto">
                {stats.pendingAthletes.length > 0 ? stats.pendingAthletes.map((name, i) => (
                  <p key={i} className="text-[12px] text-slate-300 font-bold uppercase truncate">• {name}</p>
-               )) : <p className="text-[12px] text-emerald-500 font-black italic uppercase">Equipe 100% Sincronizada!</p>}
+               )) : <p className="text-[12px] text-emerald-500 font-black italic uppercase">Todos preencheram!</p>}
             </div>
          </div>
 
@@ -257,7 +257,7 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [], coachId }
         <div className="p-5 bg-slate-950 border-b border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <HeartPulse className="text-primary" size={24} />
-            <h3 className="text-lg font-black text-white uppercase italic tracking-tighter">TELEMETRIA CONSOLIDADA</h3>
+            <h3 className="text-lg font-black text-white uppercase italic tracking-tighter">Resumo por atleta</h3>
           </div>
           
           <div className="flex bg-slate-900 p-1 rounded-xl border border-white/10 shadow-inner">
@@ -321,14 +321,14 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [], coachId }
                       <td className="px-2 py-4">
                         {t && t.pse != null ? (
                           <div className={`w-10 h-8 mx-auto flex items-center justify-center rounded-lg font-black text-xs shadow-sm ${getNegativeColor(t.pse)}`}>
-                            {t.pse.toFixed(1)}
+                            {t.pse.toFixed(1).replace('.', ',')}
                           </div>
                         ) : '-'}
                       </td>
                       <td className="px-2 py-4">
                         {t && t.psr != null ? (
                           <div className={`w-10 h-8 mx-auto flex items-center justify-center rounded-lg font-black text-xs shadow-sm ${getPositiveColor(t.psr)}`}>
-                            {t.psr.toFixed(1)}
+                            {t.psr.toFixed(1).replace('.', ',')}
                           </div>
                         ) : '-'}
                       </td>
@@ -336,35 +336,35 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [], coachId }
                       <td className="px-2 py-4">
                         {m ? (
                           <div className={`w-10 h-8 mx-auto flex items-center justify-center rounded-lg font-black text-xs shadow-sm ${getNegativeColor(m.fatigue)}`}>
-                            {m.fatigue.toFixed(1)}
+                            {m.fatigue.toFixed(1).replace('.', ',')}
                           </div>
                         ) : '-'}
                       </td>
                       <td className="px-2 py-4">
                         {m ? (
                           <div className={`w-10 h-8 mx-auto flex items-center justify-center rounded-lg font-black text-xs shadow-sm ${getNegativeColor(m.stress)}`}>
-                            {m.stress.toFixed(1)}
+                            {m.stress.toFixed(1).replace('.', ',')}
                           </div>
                         ) : '-'}
                       </td>
                       <td className="px-2 py-4">
                         {m ? (
                           <div className={`w-10 h-8 mx-auto flex items-center justify-center rounded-lg font-black text-xs shadow-sm ${getPositiveColor(m.mood)}`}>
-                            {m.mood.toFixed(1)}
+                            {m.mood.toFixed(1).replace('.', ',')}
                           </div>
                         ) : '-'}
                       </td>
                       <td className="px-2 py-4">
                         {m ? (
                           <div className={`w-10 h-8 mx-auto flex items-center justify-center rounded-lg font-black text-xs shadow-sm ${getNegativeColor(m.soreness)}`}>
-                            {m.soreness.toFixed(1)}
+                            {m.soreness.toFixed(1).replace('.', ',')}
                           </div>
                         ) : '-'}
                       </td>
                       <td className="px-4 py-4 font-mono font-black text-slate-700">
                         {m ? (
                           <div className="flex flex-col items-center">
-                            <span className="text-[15px]">{m.sleepHours.toFixed(1)}h</span>
+                            <span className="text-[15px]">{m.sleepHours.toFixed(1).replace('.', ',')}h</span>
                             <span className="text-[12px] text-slate-400 font-bold opacity-80">
                               {m.bedtime || '--:--'} às {m.wakeTime || '--:--'}
                             </span>
@@ -400,14 +400,14 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [], coachId }
                     <td className="px-2 py-10">
                       {training.team.pse != null ? (
                         <div className={`w-14 h-12 mx-auto flex items-center justify-center rounded-xl font-black text-lg shadow-lg ${getNegativeColor(training.team.pse)}`}>
-                          {training.team.pse.toFixed(1)}
+                          {training.team.pse.toFixed(1).replace('.', ',')}
                         </div>
                       ) : '-'}
                     </td>
                     <td className="px-2 py-10">
                       {training.team.psr != null ? (
                         <div className={`w-14 h-12 mx-auto flex items-center justify-center rounded-xl font-black text-lg shadow-lg ${getPositiveColor(training.team.psr)}`}>
-                          {training.team.psr.toFixed(1)}
+                          {training.team.psr.toFixed(1).replace('.', ',')}
                         </div>
                       ) : '-'}
                     </td>
@@ -418,31 +418,31 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [], coachId }
                       <>
                         <td className="px-2 py-10">
                           <div className={`w-14 h-12 mx-auto flex items-center justify-center rounded-xl font-black text-lg shadow-lg ${getNegativeColor(stats.teamAverages.fatigue)}`}>
-                            {stats.teamAverages.fatigue.toFixed(1)}
+                            {stats.teamAverages.fatigue.toFixed(1).replace('.', ',')}
                           </div>
                         </td>
                         <td className="px-2 py-10">
                           <div className={`w-14 h-12 mx-auto flex items-center justify-center rounded-xl font-black text-lg shadow-lg ${getNegativeColor(stats.teamAverages.stress)}`}>
-                            {stats.teamAverages.stress.toFixed(1)}
+                            {stats.teamAverages.stress.toFixed(1).replace('.', ',')}
                           </div>
                         </td>
                         <td className="px-2 py-10">
                           <div className={`w-14 h-12 mx-auto flex items-center justify-center rounded-xl font-black text-lg shadow-lg ${getPositiveColor(stats.teamAverages.mood)}`}>
-                            {stats.teamAverages.mood.toFixed(1)}
+                            {stats.teamAverages.mood.toFixed(1).replace('.', ',')}
                           </div>
                         </td>
                         <td className="px-2 py-10">
                           <div className={`w-14 h-12 mx-auto flex items-center justify-center rounded-xl font-black text-lg shadow-lg ${getNegativeColor(stats.teamAverages.soreness)}`}>
-                            {stats.teamAverages.soreness.toFixed(1)}
+                            {stats.teamAverages.soreness.toFixed(1).replace('.', ',')}
                           </div>
                         </td>
                         <td className="px-4 py-10">
-                           <span className="text-2xl font-black text-slate-700 italic font-mono">{stats.teamAverages.sleep.toFixed(1)}h</span>
+                           <span className="text-2xl font-black text-slate-700 italic font-mono">{stats.teamAverages.sleep.toFixed(1).replace('.', ',')}h</span>
                         </td>
                         <td className="px-6 py-10">
                           <div className="flex flex-col items-center justify-center gap-2">
                             <div className="w-10 h-10 rounded-full border-2 border-slate-200 shadow-xl" style={{ backgroundColor: URINE_COLORS[Math.round(stats.teamAverages.urine) - 1] || '#fff' }}></div>
-                            <span className="text-[12px] font-black text-slate-500 uppercase">Nível {stats.teamAverages.urine.toFixed(1)}</span>
+                            <span className="text-[12px] font-black text-slate-500 uppercase">Nível {stats.teamAverages.urine.toFixed(1).replace('.', ',')}</span>
                           </div>
                         </td>
                       </>

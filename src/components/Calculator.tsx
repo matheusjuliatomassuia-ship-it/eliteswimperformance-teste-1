@@ -6,13 +6,30 @@ import { OFFICIAL_INDICES_DATA } from '../../constants/indicesData';
 import { INDEX_SEASON, ELITE_MEETS } from '../utils/indexes';
 import { Timer, Target, CheckCircle2, AlertCircle } from 'lucide-react';
 
-const Calculator: React.FC = () => {
+// Categoria do simulador pela idade na temporada (atleta abre já na sua categoria)
+const categoryForAge = (age?: number | null) => {
+  if (age == null || age <= 11) return 'PETIZ 1';
+  if (age === 12) return 'PETIZ 2';
+  if (age === 13) return 'INFANTIL 1';
+  if (age === 14) return 'INFANTIL 2';
+  if (age === 15) return 'JUVENIL 1';
+  if (age === 16) return 'JUVENIL 2';
+  if (age === 17) return 'JÚNIOR 1';
+  return 'JÚNIOR 2 / SÊNIOR';
+};
+
+interface CalculatorProps {
+  athleteAge?: number | null;      // atleta: idade na temporada (abre na categoria dele)
+  athleteGender?: 'M' | 'F';
+}
+
+const Calculator: React.FC<CalculatorProps> = ({ athleteAge, athleteGender }) => {
   const [event, setEvent] = useState('100m Livre');
-  const [gender, setGender] = useState<'M' | 'F'>('M');
+  const [gender, setGender] = useState<'M' | 'F'>(athleteGender ?? 'M');
   const [course, setCourse] = useState<'25m' | '50m'>('50m');
   const [season, setSeason] = useState<'INVERNO' | 'VERAO'>('INVERNO');
   const [userTime, setUserTime] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('JUVENIL 2');
+  const [selectedCategory, setSelectedCategory] = useState(athleteAge != null ? categoryForAge(athleteAge) : 'JUVENIL 2');
 
   const categories: { label: string; cbdaIdx: { INVERNO: number; VERAO: number } | null; fapIdx: { INVERNO: number; VERAO: number } }[] = [
     // Petiz não tem índice Brasileiro (CBDA), só o Paulista
@@ -23,7 +40,7 @@ const Calculator: React.FC = () => {
     { label: "JUVENIL 1", cbdaIdx: { INVERNO: 4, VERAO: 5 }, fapIdx: { INVERNO: 8, VERAO: 9 } },
     { label: "JUVENIL 2", cbdaIdx: { INVERNO: 6, VERAO: 7 }, fapIdx: { INVERNO: 10, VERAO: 11 } },
     { label: "JÚNIOR 1", cbdaIdx: { INVERNO: 8, VERAO: 8 }, fapIdx: { INVERNO: 12, VERAO: 12 } },
-    { label: "JÚNIOR 2+", cbdaIdx: { INVERNO: 9, VERAO: 9 }, fapIdx: { INVERNO: 13, VERAO: 13 } }
+    { label: "JÚNIOR 2 / SÊNIOR", cbdaIdx: { INVERNO: 9, VERAO: 9 }, fapIdx: { INVERNO: 13, VERAO: 13 } }
   ];
 
   const results = useMemo(() => {
@@ -63,7 +80,7 @@ const Calculator: React.FC = () => {
           <div>
             <h2 className="text-2xl font-black text-white italic uppercase tracking-widest leading-none">Simulador de Metas</h2>
             <p className="text-[12px] text-slate-400 mt-1">{INDEX_SEASON}</p>
-            <p className="text-[12px] text-slate-400 font-mono uppercase mt-2 italic tracking-[0.2em]">Cálculo em Tempo Real vs Índices Oficiais</p>
+            <p className="text-[12px] text-slate-400 font-mono uppercase mt-2 italic tracking-[0.2em]">Compare o seu tempo com os índices</p>
           </div>
         </div>
 
@@ -81,7 +98,7 @@ const Calculator: React.FC = () => {
             </select>
           </div>
           <div className="space-y-2">
-            <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Ciclo Competitivo</label>
+            <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Temporada</label>
             <select 
               value={season} 
               onChange={e => setSeason(e.target.value as any)} 
@@ -95,7 +112,7 @@ const Calculator: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-end">
            <div className="space-y-2">
-            <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Tempo Atual / Balizamento (00:00.00)</label>
+            <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Seu tempo (00:00.00)</label>
             <div className="relative">
               <Timer className={`absolute left-3 top-3 ${gender === 'F' ? 'text-pink-500' : 'text-primary'}`} size={18} />
               <input type="text" value={userTime} onChange={e => setUserTime(maskSwimTime(e.target.value))} placeholder="00:00.00" inputMode="numeric" className={`w-full pl-10 pr-4 py-2.5 bg-white border-2 rounded-xl text-black font-mono font-black italic text-lg outline-none ${gender === 'F' ? 'border-pink-500/20' : 'border-primary/20'}`} />

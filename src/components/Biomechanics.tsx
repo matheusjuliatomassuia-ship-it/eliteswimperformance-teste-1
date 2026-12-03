@@ -383,7 +383,7 @@ const Biomechanics: React.FC<BiomechanicsProps> = ({ userRole, analyses, athlete
             <h2 className="text-xl font-black text-white italic uppercase tracking-tighter flex items-center">
               <Video className="mr-2 text-primary" size={22} /> {viewState === 'viewer' ? activeAnalysis?.title : 'Laboratório Biomecânico'}
             </h2>
-            <p className="text-slate-500 text-[12px] font-mono uppercase tracking-widest">Análise de Performance de Elite</p>
+            <p className="text-slate-500 text-[12px] font-mono uppercase tracking-widest">Análise de técnica em vídeo</p>
           </div>
         </div>
         <div className="flex gap-2">
