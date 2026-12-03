@@ -72,7 +72,9 @@ const MyTimes: React.FC<MyTimesProps> = ({ data, onUpdate, userRole = 'Athlete',
   ];
 
   const getSubCategoryLabel = (age: number) => {
-    if (age <= 10) return "Mirim";
+    if (age <= 8) return "Pré-Mirim";
+    if (age === 9) return "Mirim 1";
+    if (age === 10) return "Mirim 2";
     if (age === 11) return "Petiz 1";
     if (age === 12) return "Petiz 2";
     if (age === 13) return "Infantil 1";
@@ -84,7 +86,6 @@ const MyTimes: React.FC<MyTimesProps> = ({ data, onUpdate, userRole = 'Athlete',
     return "Sênior";
   };
 
-  // Calcula idade competitiva (Base 2026 para temporada 2025/2026)
   // Mesma regra da Tática (utils/indexes.ts): ano de nascimento ou categoria
   const competitiveAge = useMemo(() => ageFor(athlete?.birthDate, athlete?.category), [athlete?.birthDate, athlete?.category]);
 

@@ -149,7 +149,7 @@ const App: React.FC = () => {
     setUserRole(role);
     setUserPhoto(profile?.avatar_url || undefined);
     setUserClub(profile?.club || '');
-    setUserCategory(profile?.category || (role === 'Coach' ? 'TREINADOR' : ''));
+    setUserCategory(role === 'Coach' ? 'TREINADOR' : (profile?.category || '')); // correção do técnico (vazio = automática)
     setUserBirthDate(profile?.birth_date || '');
     setUserGender(profile?.gender || 'M');
     setUserState(profile?.state || '');
@@ -180,11 +180,10 @@ const App: React.FC = () => {
     return () => subscription.unsubscribe();
   }, [applySession, resetUserState]);
 
-  const handleUpdateUser = (name: string, _email: string, photoUrl?: string, club?: string, category?: string, birthDate?: string, gender?: 'M' | 'F', state?: string, country?: string) => {
+  const handleUpdateUser = (name: string, _email: string, photoUrl?: string, club?: string, _category?: string, birthDate?: string, gender?: 'M' | 'F', state?: string, country?: string) => {
     setUserName(name);
     setUserPhoto(photoUrl);
     setUserClub(club || '');
-    setUserCategory(category || '');
     setUserBirthDate(birthDate || '');
     setUserGender(gender || 'M');
     setUserState(state || '');
@@ -195,8 +194,7 @@ const App: React.FC = () => {
       full_name: name,
       avatar_url: photoUrl || null,
       club: club || null,
-      category: category || null,
-      birth_date: birthDate || null,
+      birth_date: birthDate || null, // a categoria é calculada pela data (o atleta não muda)
       gender: gender || null,
       state: state || null,
       country: country || null,

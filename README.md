@@ -25,11 +25,11 @@ A primeira versão foi gerada no Google AI Studio. Depois de uma análise comple
 - **Simulador de metas e radar de índices:** digita um tempo e vê quanto falta para cada índice da sua categoria.
 - **Competições e tática:** vê as competições da equipe e monta estratégias de prova com parciais, que pode compartilhar com o técnico.
 - **Vídeo Lab, mural e biblioteca:** assiste às análises de vídeo feitas pelo técnico, lê os avisos e acessa os materiais da equipe.
-- **Perfil:** dados pessoais, categoria e entrada em equipes por código de convite.
+- **Perfil:** dados pessoais, categoria calculada pela data de nascimento (muda sozinha na virada do ano) e entrada em equipes por código de convite.
 
 **Para o técnico**
 
-- **Equipes:** cria equipes com código de convite e organiza os atletas em turmas.
+- **Equipes:** cria equipes com código de convite, organiza os atletas em turmas e corrige a categoria de um atleta quando preciso.
 - **Planejamento de treinos:** natação, musculação, preparação física e preventivo, com duração e PSE prevista, para a equipe, uma turma ou um atleta, em um dia ou repetindo na semana.
 - **Pesos da academia:** vê o peso de cada atleta por exercício, se subiu ou baixou e a evolução ao longo do tempo.
 - **Painel e monitoramento:** prontidão e último treino de cada atleta, e gráfico de carga prevista × realizada (carga = PSE × minutos), separando água e seco.
@@ -70,7 +70,7 @@ npm run dev
 
 O site já vem ligado ao banco de dados da equipe. A chave que aparece no código é a chave pública do Supabase: ela só permite o que as regras de acesso (RLS) liberam para cada usuário logado.
 
-Para usar um banco próprio, crie um projeto no Supabase, rode no **SQL Editor** os arquivos da pasta `supabase/` nesta ordem (`schema.sql`, `002`, `003`, `004`, `005`, `006`, `007`, `008`) e troque o endereço e a chave pública em `src/supabaseSync.ts`.
+Para usar um banco próprio, crie um projeto no Supabase, rode no **SQL Editor** os arquivos da pasta `supabase/` nesta ordem (`schema.sql`, `002`, `003`, `004`, `005`, `006`, `007`, `008`, `009`) e troque o endereço e a chave pública em `src/supabaseSync.ts`.
 
 Para gerar a versão de publicação (a mesma que vai para o Netlify):
 
@@ -143,7 +143,6 @@ swim-performance/
 
 - Os índices exibidos são da temporada 2025 e precisam ser atualizados a cada regulamento.
 - A nota de prontidão ainda usa uma fórmula fixa; o plano é comparar com a média do próprio atleta.
-- A categoria ainda é escolhida no perfil, em vez de ser calculada pela data de nascimento.
 - Os e-mails de confirmação e de troca de senha usam o envio padrão do Supabase, que tem limite de mensagens por hora.
 - O chat da equipe foi retirado nesta versão e deve voltar no futuro.
 
@@ -155,7 +154,8 @@ swim-performance/
 - [x] Banco de dados com tabelas separadas e equipe por código de convite
 - [x] Carga de treino calculada com a duração real (PSE × minutos)
 - [ ] Nota de prontidão comparada à média do próprio atleta
-- [ ] Categoria calculada pela data de nascimento e índices atualizados
+- [x] Categoria calculada pela data de nascimento (o técnico pode corrigir)
+- [ ] Índices atualizados a cada temporada
 - [x] Registro de carga na musculação (peso por exercício)
 - [ ] Gráficos de evolução para o atleta e explicação de cada escala
 - [ ] Testes automatizados dos cálculos

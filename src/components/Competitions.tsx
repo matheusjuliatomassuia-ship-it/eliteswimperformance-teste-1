@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Trophy, Plus, Pencil, Trash2, ChevronDown, ChevronUp, MapPin, CalendarDays, Waves, Loader2, Save, X } from 'lucide-react';
 import { SwimTime, Stroke } from '../../types';
-import { MOCK_GROUPS, normalizeCategory, timeToSeconds } from '../../constants';
+import { MOCK_GROUPS, timeToSeconds } from '../../constants';
+import { athleteCategory } from '../utils/category';
 import { loadCoachTeams, CoachTeam } from '../data/teams';
 import { todayStr, formatDateBr } from '../data/trainingPlans';
 import { maskSwimTime, isValidSwimTime } from '../utils/swimTime';
@@ -151,9 +152,9 @@ const Competitions: React.FC<CompetitionsProps> = ({ competitions, userRole, use
   const athletesFor = (c: TeamCompetition) => {
     const all = teams.find((t) => t.id === c.teamId)?.athletes ?? [];
     if (c.categoryIds.length === 0) return all;
-    // Com categorias marcadas, mostra as delas (e quem ainda não escolheu categoria)
+    // Com categorias marcadas, mostra as delas (e quem ainda não tem data de nascimento)
     return all.filter((a) => {
-      const cat = normalizeCategory(a.category);
+      const cat = athleteCategory(a.birthDate, a.category)?.id;
       return !cat || c.categoryIds.includes(cat);
     });
   };

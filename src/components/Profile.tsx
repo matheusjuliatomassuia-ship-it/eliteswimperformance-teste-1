@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { User, Mail, Shield, Award, MapPin, Camera, KeyRound, Calendar, ChevronRight, Trash2, Plus, Save, LogOut, Settings, ShieldCheck, RefreshCw, CloudUpload, Sparkles, Database, CheckCircle2, Lock, FileText, Link as LinkIcon, UserPlus, Eye, EyeOff } from 'lucide-react';
 import { UserRole } from '../../types';
-import { MOCK_GROUPS, normalizeCategory } from '../../constants';
+import { athleteCategory, seasonYear } from '../utils/category';
 import AthleteTeams from './AthleteTeams';
 interface ProfileProps {
   user: {
@@ -76,6 +76,10 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
+    if (user.role === 'Athlete' && !formData.birthDate) {
+      alert("Informe sua data de nascimento: é por ela que o site calcula a sua categoria.");
+      return;
+    }
     onUpdateUser(
       formData.name, 
       formData.email, 
@@ -210,31 +214,23 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
               />
             </div>
 
-            <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Categoria</label>
-              {user.role === 'Athlete' ? (
-                // Lista fixa: assim os filtros por categoria das telas funcionam.
-                // Categorias já digitadas antes ("Juvenil 2") são reconhecidas.
-                <select
-                  name="category"
-                  value={MOCK_GROUPS.find(g => g.id === normalizeCategory(formData.category))?.name || ''}
-                  onChange={handleChange}
-                  className="w-full p-4 bg-white border border-slate-200 rounded-xl font-bold text-black outline-none focus:ring-2 focus:ring-primary shadow-sm transition-all"
-                >
-                  <option value="">Escolha sua categoria</option>
-                  {MOCK_GROUPS.map(g => <option key={g.id} value={g.name}>{g.name}</option>)}
-                </select>
-              ) : (
-              <input 
-                type="text" 
-                name="category" 
-                value={formData.category} 
-                onChange={handleChange}
-                placeholder="Ex: Juvenil 2" 
-                className="w-full p-4 bg-white border border-slate-200 rounded-xl font-bold text-black outline-none focus:ring-2 focus:ring-primary shadow-sm transition-all" 
-              />
-              )}
-            </div>
+            {user.role === 'Athlete' && (() => {
+              // Categoria calculada pela data de nascimento (ou corrigida pelo técnico)
+              const cat = athleteCategory(formData.birthDate, user.category);
+              return (
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Categoria ({seasonYear()})</label>
+                  <div className="w-full p-4 bg-slate-100 border border-slate-200 rounded-xl font-bold text-black">
+                    {cat ? cat.name : <span className="text-slate-500 font-normal">Informe a data de nascimento</span>}
+                  </div>
+                  <p className="text-[12px] text-slate-400 ml-1">
+                    {cat?.byCoach
+                      ? 'Definida pelo seu técnico.'
+                      : 'Calculada pela data de nascimento (idade que você completa neste ano). Muda sozinha na virada do ano.'}
+                  </p>
+                </div>
+              );
+            })()}
 
             <div className="space-y-2">
               <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Estado</label>

@@ -1,7 +1,7 @@
 // Equipes, grupos de treino e convites (tabelas teams, team_members,
 // team_groups, team_group_members e team_invites).
 // As regras do banco (RLS) garantem que cada técnico só mexe nas próprias equipes.
-import { normalizeCategory } from '../../constants';
+import { athleteCategory } from '../utils/category';
 import { supabase } from '../supabaseSync';
 import { AthleteProfile } from '../../types';
 
@@ -127,7 +127,7 @@ export function athletesFromTeams(teams: CoachTeam[]): AthleteProfile[] {
         byId.set(a.id, {
           id: a.id,
           name: a.name,
-          groupId: normalizeCategory(a.category) || 'Geral', // código da categoria (ex.: juvenil2)
+          groupId: athleteCategory(a.birthDate, a.category)?.id || 'Geral', // código da categoria (ex.: juvenil2)
           birthDate: a.birthDate,
           gender: a.gender,
           photoUrl: a.photoUrl,
@@ -179,6 +179,16 @@ export async function generateInvite(teamId: string): Promise<{ code: string; ex
     return 'Não foi possível gerar o código.';
   }
   return { code: data[0].invite_code, expiresAt: data[0].valid_until };
+}
+
+// Técnico corrige a categoria de um atleta (vazio = volta a ser calculada pela data)
+export async function setAthleteCategory(athleteId: string, category: string): Promise<string | null> {
+  const { error } = await supabase.rpc('set_athlete_category', { athlete: athleteId, new_category: category || null });
+  if (error) {
+    fail('Erro ao mudar categoria', error.message);
+    return 'Não foi possível mudar a categoria.';
+  }
+  return null;
 }
 
 export async function removeAthleteFromTeam(teamId: string, athleteId: string): Promise<string | null> {

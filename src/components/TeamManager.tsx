@@ -12,7 +12,10 @@ import {
   createGroup,
   deleteGroup,
   setAthleteInGroup,
+  setAthleteCategory,
 } from '../data/teams';
+import { MOCK_GROUPS } from '../../constants';
+import { athleteCategory } from '../utils/category';
 
 interface TeamManagerProps {
   coachId: string;
@@ -269,7 +272,27 @@ const TeamManager: React.FC<TeamManagerProps> = ({ coachId, onAthletesChange }) 
               <ul className="divide-y divide-white/5 border border-white/5 rounded-2xl overflow-hidden">
                 {team.athletes.map((a) => (
                   <li key={a.id} className="p-4 flex flex-col md:flex-row md:items-center gap-3 bg-slate-950/50">
-                    <span className="font-black text-white text-sm md:w-56 truncate">{a.name}</span>
+                    <div className="md:w-56 min-w-0 space-y-1">
+                      <span className="block font-black text-white text-sm truncate">{a.name}</span>
+                      {(() => {
+                        const auto = athleteCategory(a.birthDate, null);
+                        return (
+                          <label className="flex items-center gap-1 text-[12px] text-slate-400">
+                            Categoria:
+                            <select
+                              value={a.category || ''}
+                              disabled={isBusy}
+                              onChange={(e) => run(() => setAthleteCategory(a.id, e.target.value), `Categoria de ${a.name} atualizada.`)}
+                              aria-label={`Categoria de ${a.name}`}
+                              className="bg-slate-900 text-white border border-white/10 rounded-lg px-2 py-1 text-[12px]"
+                            >
+                              <option value="">{auto ? `Automática (${auto.name})` : 'Automática (sem data de nascimento)'}</option>
+                              {MOCK_GROUPS.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+                            </select>
+                          </label>
+                        );
+                      })()}
+                    </div>
                     <div className="flex flex-wrap gap-2 flex-1">
                       {team.groups.map((g) => {
                         const inGroup = g.athleteIds.includes(a.id);

@@ -25,10 +25,12 @@ export const timeToSeconds = (timeStr: string): number => {
 
 export const URINE_COLORS = ['#fcfcb8', '#fcf46c', '#fae841', '#f5d625', '#dca909', '#b8860b', '#856108'];
 
-// Categorias fixas da natação (usadas nos filtros por categoria das telas).
-// O atleta escolhe a dele no Perfil. (Cálculo automático pela idade: etapa 4.)
+// Categorias da natação (CBDA/FAP). A do atleta é calculada pela data de
+// nascimento (src/utils/category.ts); o técnico pode corrigir.
 export const MOCK_GROUPS: Group[] = [
-  { id: 'mirim', name: 'MIRIM' },
+  { id: 'premirim', name: 'PRÉ-MIRIM' },
+  { id: 'mirim1', name: 'MIRIM 1' },
+  { id: 'mirim2', name: 'MIRIM 2' },
   { id: 'petiz1', name: 'PETIZ 1' },
   { id: 'petiz2', name: 'PETIZ 2' },
   { id: 'infantil1', name: 'INFANTIL 1' },

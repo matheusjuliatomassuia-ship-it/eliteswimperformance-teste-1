@@ -3,6 +3,7 @@
 // pelo ano de nascimento (temporada 2026) ou, sem data, pela categoria.
 import { OFFICIAL_INDICES_DATA } from '../../constants/indicesData';
 import { timeToSeconds } from '../../constants';
+import { ageInSeason } from './category';
 
 export type Season = 'INV' | 'VER' | 'ANUAL';
 export type PoolKey = '25m' | '50m';
@@ -16,17 +17,18 @@ export interface IndexCheck {
 }
 
 const CATEGORY_AGE: [RegExp, number][] = [
+  [/pr[eé].?mirim/, 8], [/mirim ?1/, 9], [/mirim ?2/, 10],
   [/petiz ?1/, 11], [/petiz ?2/, 12], [/infantil ?1/, 13], [/infantil ?2/, 14],
   [/juvenil ?1/, 15], [/juvenil ?2/, 16], [/j[uú]nior ?1/, 17], [/j[uú]nior ?2/, 18],
   [/s[eê]nior/, 20], [/mirim/, 10],
 ];
 
+// Idade que vale para os índices: a da categoria corrigida pelo técnico, senão
+// a idade na temporada (ano atual - ano de nascimento), senão 16 (padrão)
 export function competitiveAge(birthDate?: string, category?: string): number {
-  const year = Number((birthDate || '').slice(0, 4));
-  if (year > 1900) return 2026 - year;
   const cat = (category || '').toLowerCase();
   for (const [re, age] of CATEGORY_AGE) if (re.test(cat)) return age;
-  return 16; // padrão, igual aos Recordes
+  return ageInSeason(birthDate) ?? 16;
 }
 
 function column(org: 'CBDA' | 'FAP', age: number, season: 'INV' | 'VER', pool: PoolKey): number {
@@ -72,7 +74,9 @@ export function checkIndexes(time: string, event: string, pool: PoolKey, gender:
 }
 
 export function categoryLabel(age: number): string {
-  if (age <= 10) return 'Mirim';
+  if (age <= 8) return 'Pré-Mirim';
+  if (age === 9) return 'Mirim 1';
+  if (age === 10) return 'Mirim 2';
   if (age === 11) return 'Petiz 1';
   if (age === 12) return 'Petiz 2';
   if (age === 13) return 'Infantil 1';
