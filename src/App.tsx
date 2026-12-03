@@ -337,6 +337,12 @@ const App: React.FC = () => {
     return null;
   };
 
+  // Lembrete: o atleta ainda não enviou o bem-estar de hoje (data no fuso do aparelho)
+  const now = new Date();
+  const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const diaryPending = userRole === 'Athlete' && !!userId && !isLoadingData &&
+    !metrics.some(m => m.athleteId === userId && m.date === todayKey && m.wellbeingSubmittedAt);
+
   useEffect(() => {
     if (scrollContainerRef.current) {
       scrollContainerRef.current.scrollTo({ top: 0, behavior: 'auto' });
@@ -421,6 +427,9 @@ const App: React.FC = () => {
     >
       <item.icon size={18} className={`mr-3 ${currentTab === item.id ? 'text-primary' : 'text-slate-500 group-hover:text-primary'}`} />
       <span className="text-[12px] font-black uppercase italic tracking-widest">{item.label}</span>
+      {item.id === 'log' && diaryPending && (
+        <span className="ml-auto w-2.5 h-2.5 rounded-full bg-amber-400" title="Diário de hoje pendente" aria-label="Diário de hoje pendente" />
+      )}
     </button>
   );
 
@@ -506,6 +515,22 @@ const App: React.FC = () => {
 
             <main ref={scrollContainerRef} className="flex-1 overflow-y-auto bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] p-6 lg:p-12 relative">
               <div className="max-w-7xl mx-auto pb-20 min-h-full">
+                {diaryPending && currentTab !== 'log' && (
+                  <div role="status" className="mb-6 flex flex-col sm:flex-row sm:items-center gap-3 p-4 rounded-2xl border border-amber-400/30 bg-amber-400/10">
+                    <FilePenLine size={20} className="text-amber-300 shrink-0" />
+                    <p className="text-sm text-amber-100 flex-1">
+                      <strong className="text-amber-300">Você ainda não preencheu o diário de hoje.</strong>{' '}
+                      Preencha antes do treino: o técnico usa as suas respostas para ajustar a carga.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setCurrentTab('log')}
+                      className="px-4 py-2 rounded-xl bg-amber-400 text-slate-900 text-[12px] font-black uppercase italic tracking-widest hover:bg-amber-300 transition-colors"
+                    >
+                      Preencher agora
+                    </button>
+                  </div>
+                )}
                 {renderContent()}
               </div>
             </main>
