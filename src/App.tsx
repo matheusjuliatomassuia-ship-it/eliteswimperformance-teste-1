@@ -455,7 +455,7 @@ const App: React.FC = () => {
       case 'announcements': return <Announcements userRole={userRole} userId={userId} userName={userName} />;
       case 'profile': return <Profile user={{ id: userId, name: userName, email: userEmail, role: userRole, photoUrl: userPhoto, club: userClub, category: userCategory, birthDate: userBirthDate, gender: userGender, state: userState, country: userCountry, coachEmail: coachEmail }} onLogout={handleLogout} onUpdateUser={handleUpdateUser} onChangePassword={changePassword} />;
       case 'resources': return <Resources userRole={userRole} userId={userId} />;
-      case 'dashboard': return <Dashboard metrics={metrics} userRole={userRole} athletes={managedAthletes} groups={managedGroups} competitions={competitions} />;
+      case 'dashboard': return <Dashboard metrics={metrics} userRole={userRole} userId={userId} athletes={managedAthletes} groups={managedGroups} competitions={competitions} />;
       default: return <DailyLog onAddLog={handleAddMetric} userId={userId} previousLogs={metrics.filter(m => m.athleteId === userId)} />;
     }
   };
@@ -470,6 +470,7 @@ const App: React.FC = () => {
     { id: 'records', label: 'RECORDES', icon: Trophy },
   ] : [
     { id: 'log', label: 'DIÁRIO', icon: FilePenLine },
+    { id: 'dashboard', label: 'PAINEL', icon: LayoutDashboard },
     { id: 'performance', label: 'TEMPOS', icon: Timer },
     { id: 'training', label: 'TREINO', icon: Layers },
     { id: 'records', label: 'RECORDES', icon: Trophy },

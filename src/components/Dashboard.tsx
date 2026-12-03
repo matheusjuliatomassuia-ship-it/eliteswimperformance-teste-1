@@ -3,25 +3,23 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { DailyMetric, AthleteProfile, Group, Competition } from '../../types';
 import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Legend } from 'recharts';
 import { Activity, Battery, Moon, TrendingUp, Shield, Medal, Target, Zap, Clock } from 'lucide-react';
-import { getCoachingInsight } from '../../services/geminiService';
-import { MOCK_TIMES } from '../../constants';
-import { loadFeedback, sessionLoad, formatDateBr, SessionFeedback } from '../data/trainingPlans';
+import { loadFeedback, sessionLoad, formatDateBr, todayStr, addDays, SessionFeedback } from '../data/trainingPlans';
 
 interface DashboardProps {
   metrics: DailyMetric[];
   userRole?: string;
+  userId?: string;
   athletes?: AthleteProfile[];
   groups?: Group[];
   competitions?: Competition[];
 }
 
-const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, athletes = [], groups = [], competitions = [] }) => {
-  const [insight, setInsight] = useState<string>("Iniciando processamento técnico via IA...");
+const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, userId, athletes = [], groups = [], competitions = [] }) => {
   const isCoach = userRole === 'Coach';
 
   // Respostas por sessão (para a coluna "Último treino")
   const [feedback, setFeedback] = useState<SessionFeedback[]>([]);
-  useEffect(() => { if (isCoach) loadFeedback().then(setFeedback); }, [isCoach]);
+  useEffect(() => { loadFeedback().then(setFeedback); }, []);
 
   // Último dia com treino feito: carga somada e PSE médio (carga ÷ minutos)
   const lastTraining = (athleteId: string) => {
@@ -60,7 +58,31 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, athletes = [],
     </div>
   );
 
-  useEffect(() => { if (!isCoach) getCoachingInsight(metrics, MOCK_TIMES).then(setInsight); }, [metrics, isCoach]);
+  // Resumo do atleta, calculado com os próprios registros (sem IA)
+  const summary = useMemo(() => {
+    if (isCoach || !userId) return null;
+    const mine = metrics.filter(m => m.athleteId === userId);
+    const today = todayStr();
+    const lastLog = [...mine].sort((a, b) => b.date.localeCompare(a.date))[0];
+    const weekStart = addDays(today, -6);
+    const week = feedback.filter(f => f.athleteId === userId && f.completed && f.sessionDate >= weekStart && f.sessionDate <= today);
+    return {
+      diaryToday: mine.some(m => m.date === today),
+      lastLog,
+      last: lastTraining(userId),
+      weekLoad: week.reduce((acc, f) => acc + sessionLoad(f), 0),
+      weekSessions: week.length,
+    };
+  }, [isCoach, userId, metrics, feedback]);
+
+  const SummaryItem = ({ icon: Icon, label, value, detail, tone = 'text-white' }: any) => (
+    <div className="bg-white/[0.03] border border-white/10 rounded-xl p-4">
+      <p className="text-[12px] font-bold text-slate-400 uppercase tracking-wide flex items-center gap-2 mb-2"><Icon size={14} className="text-primary" /> {label}</p>
+      <p className={`text-xl font-black ${tone}`}>{value}</p>
+      {detail && <p className="text-[12px] text-slate-400 mt-1">{detail}</p>}
+    </div>
+  );
+
 
   return (
     <div className="space-y-6 animate-in fade-in">
@@ -151,10 +173,27 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, athletes = [],
         </div>
       ) : (
         <div className="space-y-6">
-          <div className="hud-card p-8 rounded-2xl border-l-4 border-l-primary relative overflow-hidden">
-            <div className="absolute -right-12 -top-12 w-48 h-48 bg-primary/5 rounded-full blur-3xl"></div>
-            <h3 className="text-[10px] font-black text-primary uppercase tracking-widest mb-4 flex items-center"><TrendingUp size={14} className="mr-2" /> Parecer Técnico da IA</h3>
-            <p className="text-slate-300 text-sm leading-relaxed whitespace-pre-line font-medium italic break-words">{insight}</p>
+          <div className="hud-card p-6 rounded-2xl border-l-4 border-l-primary">
+            <h3 className="text-[12px] font-black text-primary uppercase tracking-widest mb-1 flex items-center"><TrendingUp size={14} className="mr-2" /> Seu resumo</h3>
+            <p className="text-[12px] text-slate-400 mb-4">Calculado com o seu diário e as respostas dos treinos.</p>
+            {summary && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <SummaryItem icon={Activity} label="Diário de hoje"
+                  value={summary.diaryToday ? 'Preenchido' : 'Pendente'}
+                  tone={summary.diaryToday ? 'text-success' : 'text-amber-400'}
+                  detail={summary.diaryToday ? 'Obrigado por registrar.' : 'Preencha na aba Diário.'} />
+                <SummaryItem icon={Battery} label="Prontidão"
+                  value={summary.lastLog?.readinessScore != null ? `${summary.lastLog.readinessScore}%` : '---'}
+                  tone={summary.lastLog?.readinessScore == null ? 'text-slate-500' : summary.lastLog.readinessScore >= 80 ? 'text-success' : summary.lastLog.readinessScore >= 60 ? 'text-yellow-400' : 'text-danger'}
+                  detail={summary.lastLog ? `Último diário: ${formatDateBr(summary.lastLog.date)}` : 'Nenhum diário ainda.'} />
+                <SummaryItem icon={Zap} label="Último treino"
+                  value={summary.last ? `Carga ${Math.round(summary.last.load)}` : '---'}
+                  detail={summary.last ? `PSE ${summary.last.pse.toFixed(1)} · ${formatDateBr(summary.last.date)}` : 'Nenhum treino respondido.'} />
+                <SummaryItem icon={Clock} label="Últimos 7 dias"
+                  value={`Carga ${Math.round(summary.weekLoad)}`}
+                  detail={`${summary.weekSessions} ${summary.weekSessions === 1 ? 'treino feito' : 'treinos feitos'}`} />
+              </div>
+            )}
           </div>
         </div>
       )}

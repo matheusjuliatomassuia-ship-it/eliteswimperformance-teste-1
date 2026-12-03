@@ -1,37 +1,40 @@
 # Swim Performance
 
-**English summary:** Web app for a swimming team where athletes log their daily well-being (sleep, mood, fatigue, pain, hydration) and training load, check their times against official qualifying standards, and coaches plan workouts and follow the team. Built with React, TypeScript, Vite and Supabase. Currently being rebuilt: login and data sync are disabled until the new authentication is finished.
+**English summary:** Web app for a swimming team. Athletes log their daily well-being (sleep, mood, fatigue, soreness, hydration), answer each training session with effort (RPE) and duration, and compare their times with official qualifying standards. Coaches create teams with invite codes, plan workouts, and follow each athlete's training load, readiness and results. Built with React, TypeScript, Vite and Supabase (authentication, database with row-level security and video storage).
 
-Aplicativo web para equipes de natação: o atleta registra como está no dia a dia (sono, humor, fadiga, dor, hidratação e esforço no treino) e acompanha seus tempos em relação aos índices oficiais, enquanto o técnico prescreve treinos e acompanha a equipe.
+Aplicativo web para equipes de natação: o atleta registra como está no dia a dia, responde cada treino com o esforço e o tempo que treinou e acompanha seus tempos em relação aos índices oficiais. O técnico monta a equipe, planeja os treinos e acompanha a carga, a prontidão e os resultados de cada atleta.
 
 **Acesse online:** [eliteswimperformance.netlify.app](https://eliteswimperformance.netlify.app)
 
-> **Projeto em reconstrução.** O site publicado ainda é a versão antiga. O login e o salvamento de dados estão desativados enquanto refazemos a autenticação e o banco de dados com segurança. As telas abrem, mas nada é salvo no banco de dados por enquanto.
+> **Em desenvolvimento.** O login e o banco de dados já funcionam. O site ainda está em fase de testes com a equipe, e os prints abaixo são da versão anterior (serão atualizados).
 
 ## Sobre o projeto
 
 O projeto nasceu da nossa própria equipe de natação. A ideia é juntar, num lugar só, o que hoje fica espalhado entre caderno, planilha e mensagem: o técnico acompanha o esforço, o descanso e a recuperação de cada atleta, e o atleta enxerga os próprios tempos, recordes e quanto falta para os índices das competições.
 
-A primeira versão foi gerada no Google AI Studio. Depois de uma análise completa de código, segurança e regras do esporte, estamos reorganizando o projeto: removemos dados pessoais e senhas que estavam no código, fechamos o acesso público ao banco de dados e limpamos o repositório. As próximas etapas estão em [Próximos passos](#próximos-passos).
+A primeira versão foi gerada no Google AI Studio. Depois de uma análise completa de código, segurança e regras do esporte, reconstruímos a base: login com o Supabase Auth, banco de dados com tabelas próprias e regras de acesso por usuário, remoção de dados pessoais e senhas do código e um repositório limpo.
 
 ## Funcionalidades
 
 **Para o atleta**
 
-- **Diário de bem-estar:** horário de dormir e acordar (calcula as horas de sono), qualidade do sono, humor, estresse, fadiga, dor muscular e cor da urina, em escalas de toque.
-- **Diário de treino:** percepção de esforço (PSE) do treino na água e na academia.
-- **Tempos e recordes:** registro de tempos por prova e piscina (25 m e 50 m), com quadro de melhores marcas.
-- **Simulador de metas:** digita um tempo e vê, na hora, quanto falta (ou se já atingiu) o índice estadual (FAP) e o nacional (CBDA) da sua categoria.
-- **Radar de índices:** tabelas de índices oficiais da CBDA e da FAP por categoria, temporada, piscina e gênero.
+- **Diário de bem-estar:** horário de dormir e acordar (calcula as horas de sono), qualidade do sono, humor, estresse, fadiga, dor muscular e cor da urina, em escalas de toque. Um envio por dia.
+- **Treino:** vê os treinos que o técnico prescreveu para o dia e responde cada um: se fez ou não (com o motivo), minutos reais, PSE (esforço) e PSR (recuperação).
+- **Painel:** contagem regressiva para as próximas competições e um resumo automático (diário de hoje, prontidão, último treino e carga dos últimos 7 dias).
+- **Tempos e recordes:** tempos por prova e piscina (25 m e 50 m), gráfico de evolução e quadro de melhores marcas com as bandeiras dos índices paulista (FAP) e brasileiro (CBDA) alcançados.
+- **Simulador de metas e radar de índices:** digita um tempo e vê quanto falta para cada índice da sua categoria.
+- **Competições e tática:** vê as competições da equipe e monta estratégias de prova com parciais, que pode compartilhar com o técnico.
+- **Vídeo Lab, mural e biblioteca:** assiste às análises de vídeo feitas pelo técnico, lê os avisos e acessa os materiais da equipe.
+- **Perfil:** dados pessoais, categoria e entrada em equipes por código de convite.
 
 **Para o técnico**
 
-- **Estruturador de treino:** monta o treino de água em blocos (aquecimento, pré-série, principal e soltura), com zona de intensidade, intervalo e material, e envia para um grupo ou atleta.
-- **Treinos de academia, preparação física e preventivo.**
-- **Painel e monitoramento da equipe:** prontidão e carga de cada atleta.
-- **Competições:** cadastro de provas, resultados e parciais.
-- **Cadastros:** grupos, categorias e tipos de treino.
-- **Ferramentas extras:** laboratório de vídeo (análise de nado), avaliações físicas, biblioteca e mural de avisos.
+- **Equipes:** cria equipes com código de convite e organiza os atletas em turmas.
+- **Planejamento de treinos:** natação, musculação, preparação física e preventivo, com duração e PSE prevista, para a equipe, uma turma ou um atleta, em um dia ou repetindo na semana.
+- **Painel e monitoramento:** prontidão e último treino de cada atleta, e gráfico de carga prevista × realizada (carga = PSE × minutos), separando água e seco.
+- **Competições e resultados:** cadastro de competições com prioridade (A, B e C) e lançamento dos tempos.
+- **Vídeo Lab:** envia vídeos (até 50 MB) para a pasta privada do atleta e faz marcações sobre a imagem.
+- **Avaliações físicas, mural de avisos e biblioteca de materiais.**
 
 ## Tecnologias usadas
 
@@ -40,7 +43,7 @@ A primeira versão foi gerada no Google AI Studio. Depois de uma análise comple
 - [Tailwind CSS](https://tailwindcss.com/) para o visual
 - [Recharts](https://recharts.org/) para os gráficos
 - [Lucide](https://lucide.dev/) para os ícones
-- [Supabase](https://supabase.com/) como banco de dados (em reestruturação)
+- [Supabase](https://supabase.com/): login (Auth), banco de dados PostgreSQL com regras de acesso por usuário (RLS) e armazenamento dos vídeos (Storage)
 - [Netlify](https://www.netlify.com/) para publicar o site
 - Primeira versão gerada com o [Google AI Studio](https://aistudio.google.com/)
 
@@ -56,14 +59,17 @@ Você precisa ter o [Node.js](https://nodejs.org/) instalado (versão 20 ou mais
 npm install
 ```
 
-4. (Opcional) Para usar o resumo por IA, copie o arquivo `.env.example` com o nome `.env` e coloque sua chave do Gemini nele. Sem isso, o resto do site funciona.
-5. Inicie o site:
+4. Inicie o site:
 
 ```
 npm run dev
 ```
 
-6. Abra no navegador o endereço mostrado no terminal (normalmente `http://localhost:3000`).
+5. Abra no navegador o endereço mostrado no terminal (normalmente `http://localhost:3000`).
+
+O site já vem ligado ao banco de dados da equipe. A chave que aparece no código é a chave pública do Supabase: ela só permite o que as regras de acesso (RLS) liberam para cada usuário logado.
+
+Para usar um banco próprio, crie um projeto no Supabase, rode no **SQL Editor** os arquivos da pasta `supabase/` nesta ordem (`schema.sql`, `002`, `003`, `004`, `005`, `006`) e troque o endereço e a chave pública em `src/supabaseSync.ts`.
 
 Para gerar a versão de publicação (a mesma que vai para o Netlify):
 
@@ -71,22 +77,23 @@ Para gerar a versão de publicação (a mesma que vai para o Netlify):
 npm run build
 ```
 
-> **Atenção:** nunca envie o arquivo `.env` para o GitHub. Ele já está listado no `.gitignore`.
-
 ## Testes
 
-O projeto ainda não tem testes automatizados. Os testes foram manuais, no site publicado, com contas fictícias:
+O projeto ainda não tem testes automatizados. Os testes foram manuais, com uma conta de técnico e uma de atleta abertas ao mesmo tempo:
 
-- Cadastro e entrada como atleta e como técnico: as telas de cada perfil abrem corretamente.
-- Diário: o total de horas de sono é calculado a partir dos horários de dormir e acordar.
-- Simulador: com 00:56.40 nos 100 m livre (Juvenil 2, inverno), mostra o índice paulista atingido e 0,28 s para o índice brasileiro.
-- Banco de dados: após o fechamento do acesso público, leitura e gravação com a chave pública são bloqueadas.
+- Cadastro, entrada e saída como atleta e como técnico; cada perfil vê só as próprias telas.
+- Entrada na equipe pelo código de convite e organização em turmas.
+- Treino prescrito pelo técnico aparece para o atleta no dia certo; a resposta (PSE × minutos) entra na carga do painel e do monitoramento.
+- Diário: as horas de sono são calculadas a partir dos horários de dormir e acordar, e só é possível um envio por dia.
+- Tempos: com 00:56.40 nos 100 m livre (Juvenil 2, inverno), aparece o índice paulista alcançado e quanto falta para o brasileiro.
+- Vídeo Lab: o vídeo enviado pelo técnico abre para o atleta, que não consegue enviar nem apagar.
+- Banco de dados: as regras de acesso foram testadas com usuários simulados (um atleta não lê os dados de outro).
 
-Testes automatizados dos cálculos (índices, prontidão e recordes) estão nos próximos passos.
+Testes automatizados dos cálculos (índices, prontidão e carga) estão nos próximos passos.
 
 ## Prints
 
-As telas abaixo foram capturadas com contas fictícias.
+As telas abaixo são da versão anterior e foram capturadas com contas fictícias. Serão substituídas pelas telas novas.
 
 **Tela de entrada**
 
@@ -115,34 +122,41 @@ swim-performance/
 ├── index.html            # página principal
 ├── src/
 │   ├── index.tsx         # ponto de entrada do React
-│   ├── App.tsx           # navegação, login e dados
+│   ├── App.tsx           # navegação, login e carregamento dos dados
+│   ├── auth.ts           # cadastro, entrada e perfil (Supabase Auth)
 │   ├── supabaseSync.ts   # conexão com o banco de dados
-│   └── components/       # uma tela por arquivo (Diário, Tempos, Treino...)
-├── services/             # IA (Gemini) e armazenamento de vídeos
+│   ├── components/       # uma tela por arquivo (Diário, Treino, Tempos...)
+│   ├── data/             # leitura e gravação de cada tabela do banco
+│   └── utils/            # funções de apoio (máscara de tempo, índices)
+├── supabase/             # scripts SQL do banco, na ordem de execução
+├── services/             # leitura de vídeos antigos guardados no aparelho
 ├── constants/            # tabelas de índices CBDA e FAP
-├── constants.ts          # listas fixas (grupos, cores, exemplos)
+├── constants.ts          # listas fixas (grupos, categorias, provas)
 ├── types.ts              # formatos dos dados
 ├── public/               # logo e arquivos estáticos
 ├── imagens/              # prints usados neste README
-├── .env.example          # modelo das variáveis de ambiente
 └── package.json          # dependências e comandos
 ```
 
 ## Limitações
 
-- **Login temporariamente desativado:** o login antigo guardava as contas no próprio navegador e o banco estava aberto. Fechamos o acesso por segurança; o login volta com o Supabase Auth.
-- O mural de avisos, o chat e os vídeos ainda ficam salvos só no aparelho de quem usa.
-- O cálculo de carga de treino ainda considera uma duração fixa por treino, em vez da duração real.
 - Os índices exibidos são da temporada 2025 e precisam ser atualizados a cada regulamento.
-- O resumo por IA usa um modelo do Gemini que já foi desativado pelo Google.
+- A nota de prontidão ainda usa uma fórmula fixa; o plano é comparar com a média do próprio atleta.
+- A categoria ainda é escolhida no perfil, em vez de ser calculada pela data de nascimento.
+- A musculação ainda não tem registro de carga (peso e repetições) por exercício.
+- Os e-mails de confirmação e de troca de senha usam o envio padrão do Supabase, que tem limite de mensagens por hora.
+- O chat da equipe foi retirado nesta versão e deve voltar no futuro.
 
 ## Próximos passos
 
 - [x] Revogar a chave de API exposta e fechar o acesso público ao banco
 - [x] Remover senhas e dados pessoais do código e criar um repositório limpo
-- [ ] Login com Supabase Auth e regras de acesso por usuário (RLS)
-- [ ] Banco de dados com tabelas separadas e equipe por código de convite
-- [ ] Corrigir o cálculo de carga (PSE × duração) e a nota de prontidão
+- [x] Login com Supabase Auth e regras de acesso por usuário (RLS)
+- [x] Banco de dados com tabelas separadas e equipe por código de convite
+- [x] Carga de treino calculada com a duração real (PSE × minutos)
+- [ ] Nota de prontidão comparada à média do próprio atleta
+- [ ] Categoria calculada pela data de nascimento e índices atualizados
+- [ ] Registro de carga na musculação
 - [ ] Gráficos de evolução para o atleta e explicação de cada escala
 - [ ] Testes automatizados dos cálculos
 
