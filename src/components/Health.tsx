@@ -1,15 +1,18 @@
 
-import React, { useState, useMemo } from 'react';
-import { BodyComposition, DailyMetric, PlannedSession, AthleteProfile, Group } from '../../types';
+import React, { useState, useMemo, useEffect } from 'react';
+import {
+  loadPlans, loadFeedback, loadAthleteContext, sessionsOn, sessionLoad, plannedLoad, toDateStr, addDays, todayStr,
+  TrainingPlan, SessionFeedback, AthleteContext,
+} from '../data/trainingPlans';
+import { loadCoachTeams, CoachTeam } from '../data/teams';
+import { DailyMetric, AthleteProfile, Group } from '../../types';
 import { ResponsiveContainer, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ComposedChart, Bar, Line } from 'recharts';
 import { Activity, BarChart2, TrendingUp, Moon, Zap, Brain, Smile, Droplets, Flame, ShieldAlert, Filter, User, Calendar, Table as TableIcon, ClipboardCheck, HeartPulse, Users, LayoutGrid, Layers, ChevronDown, Battery, Maximize2, X, BarChart3, MessageSquare } from 'lucide-react';
 import { URINE_COLORS } from '../../constants';
 
 interface MonitoringProps {
-  data: BodyComposition[];
   metrics: DailyMetric[];
-  plannedSessions: PlannedSession[];
-  onUpdate: (data: BodyComposition[]) => void;
+  userId: string;
   userRole?: string;
   athletes?: AthleteProfile[];
   groups?: Group[];
@@ -45,11 +48,11 @@ const MONTH_OPTIONS = [
 
 const YEAR_OPTIONS = [2024, 2025, 2026, 2027];
 
-const Monitoring: React.FC<MonitoringProps> = ({ metrics, plannedSessions = [], userRole = 'Athlete', athletes = [], groups = [] }) => {
+const Monitoring: React.FC<MonitoringProps> = ({ metrics, userId, userRole = 'Athlete', athletes = [], groups = [] }) => {
   const [viewMode, setViewMode] = useState<'group' | 'individual'>(userRole === 'Coach' ? 'group' : 'individual');
   const [modality, setModality] = useState<'both' | 'pool' | 'gym'>('both');
   const [tableType, setTableType] = useState<'athletes' | 'team'>('athletes');
-  const [selectedGroupId, setSelectedGroupId] = useState<string>(groups[0]?.id || ''); 
+  const [selectedGroupId, setSelectedGroupId] = useState<string>('all'); // 'all' = equipe toda; ou uma categoria
   const [selectedAthleteId, setSelectedAthleteId] = useState<string>(athletes[0]?.id || '');
   const [period, setPeriod] = useState<number>(14);
   const [selectedMonth, setSelectedMonth] = useState<number | 'all'>('all');
@@ -66,162 +69,195 @@ const Monitoring: React.FC<MonitoringProps> = ({ metrics, plannedSessions = [], 
   const dates = useMemo(() => {
     const dList = [];
     
+    // Datas no fuso local (toISOString usaria o horário de Londres e pularia um dia à noite)
     if (selectedMonth === 'all') {
-      const today = new Date();
+      const today = todayStr();
       const effectivePeriod = period === 9999 ? 365 * 3 : period; 
       for (let i = effectivePeriod - 1; i >= 0; i--) {
-        const d = new Date(); d.setDate(today.getDate() - i);
-        dList.push(d.toISOString().split('T')[0]);
+        dList.push(addDays(today, -i));
       }
     } else {
       const daysInMonth = new Date(selectedYear, selectedMonth + 1, 0).getDate();
       for (let i = 1; i <= daysInMonth; i++) {
-        const d = new Date(selectedYear, selectedMonth, i);
-        dList.push(d.toISOString().split('T')[0]);
+        dList.push(toDateStr(new Date(selectedYear, selectedMonth, i)));
       }
     }
     return dList;
   }, [period, selectedMonth, selectedYear]);
 
   const athletesInGroup = useMemo(() => 
-    uniqueAthletes.filter(a => a.groupId === selectedGroupId)
+    selectedGroupId === 'all' ? uniqueAthletes : uniqueAthletes.filter(a => a.groupId === selectedGroupId)
   , [selectedGroupId, uniqueAthletes]);
 
+  // Os atletas chegam depois de a tela abrir: escolhe o primeiro quando a lista carrega
+  useEffect(() => {
+    if (uniqueAthletes.length > 0 && !uniqueAthletes.some(a => a.id === selectedAthleteId)) setSelectedAthleteId(uniqueAthletes[0].id);
+  }, [uniqueAthletes, selectedAthleteId]);
+
+  // Atleta vê só os próprios dados
   const athletesToFilter = useMemo(() => 
-    viewMode === 'group' 
-      ? athletesInGroup.map(a => a.id)
-      : [selectedAthleteId]
-  , [viewMode, athletesInGroup, selectedAthleteId]);
+    userRole !== 'Coach'
+      ? [userId]
+      : viewMode === 'group' 
+        ? athletesInGroup.map(a => a.id)
+        : [selectedAthleteId]
+  , [userRole, userId, viewMode, athletesInGroup, selectedAthleteId]);
+
+  // ── Treinos: planos (meta) e respostas por sessão (realizado) ──────
+  const isCoach = userRole === 'Coach';
+  const [plans, setPlans] = useState<TrainingPlan[]>([]);
+  const [feedback, setFeedback] = useState<SessionFeedback[]>([]);
+  const [teams, setTeams] = useState<CoachTeam[]>([]);
+  const [myContext, setMyContext] = useState<AthleteContext | null>(null);
+
+  useEffect(() => {
+    if (!userId) return;
+    loadPlans().then(p => setPlans(p ?? []));
+    loadFeedback().then(f => setFeedback(f ?? []));
+    if (isCoach) loadCoachTeams(userId).then(setTeams);
+    else loadAthleteContext(userId).then(setMyContext);
+  }, [userId, isCoach]);
+
+  // Equipes e grupos do atleta (decidem quais planos são dele)
+  const contextOf = (athleteId: string): AthleteContext | null => {
+    if (!isCoach) return myContext;
+    return {
+      athleteId,
+      teamIds: new Set(teams.filter(t => t.athletes.some(a => a.id === athleteId)).map(t => t.id)),
+      groupIds: new Set(teams.flatMap(t => t.groups).filter(g => g.athleteIds.includes(athleteId)).map(g => g.id)),
+    };
+  };
+
+  // Água = Natação; Seco = Musculação, Preparação Física e Preventivo
+  const kindOf = useMemo(() => new Map(plans.map(p => [p.id, p.kind])), [plans]);
+  const isWater = (planId: string) => kindOf.get(planId) === 'Natação';
+  const inModality = (planId: string) => modality === 'both' || (modality === 'pool' ? isWater(planId) : !isWater(planId));
+
+  // Média ponderada: PSE = carga ÷ minutos; PSR = média simples
+  const summarize = (list: SessionFeedback[]) => {
+    const done = list.filter(f => f.completed && f.rpe != null && f.actualMinutes);
+    const load = done.reduce((acc, f) => acc + sessionLoad(f), 0);
+    const minutes = done.reduce((acc, f) => acc + (f.actualMinutes || 0), 0);
+    const psrList = done.filter(f => f.psr != null).map(f => f.psr as number);
+    return {
+      sessions: done.length,
+      load,
+      pse: minutes > 0 ? load / minutes : 0,
+      psr: psrList.length > 0 ? psrList.reduce((a, b) => a + b, 0) / psrList.length : 0,
+    };
+  };
 
   const chartData = useMemo(() => {
     return dates.map(date => {
-      let dayMetrics = metrics.filter(m => m.date === date && athletesToFilter.includes(m.athleteId || ''));
-      const dayPlans = plannedSessions.filter(p => p.date === date && athletesToFilter.includes(p.athleteId));
+      const dayFeedback = feedback.filter(f => f.sessionDate === date && athletesToFilter.includes(f.athleteId));
+      const inMod = dayFeedback.filter(f => inModality(f.planId));
 
-      if (viewMode === 'individual') {
-        const latest = dayMetrics[dayMetrics.length - 1];
-        dayMetrics = latest ? [latest] : [];
-      }
+      // Realizado: média entre quem treinou no dia (no individual, o próprio atleta)
+      const perAthlete = athletesToFilter.map(id => summarize(inMod.filter(f => f.athleteId === id))).filter(s => s.sessions > 0);
+      const realized = perAthlete.length > 0 ? perAthlete.reduce((acc, s) => acc + s.load, 0) / perAthlete.length : 0;
 
-      const realized = dayMetrics.length > 0 
-        ? dayMetrics.reduce((acc, m) => acc + (m.sRPE || 0), 0) / (viewMode === 'group' ? (dayMetrics.length || 1) : 1)
-        : 0;
+      // Meta: minutos previstos × PSE prevista dos planos do dia (média entre quem tinha treino)
+      const plannedPer = athletesToFilter.map(id => {
+        const ctx = contextOf(id);
+        if (!ctx) return null;
+        const dayPlans = sessionsOn(plans, ctx, date).filter(p => inModality(p.id));
+        if (dayPlans.length === 0) return null;
+        return dayPlans.reduce((acc, p) => acc + (plannedLoad(p) || 0), 0);
+      }).filter((v): v is number => v !== null);
+      const planned = plannedPer.length > 0 ? plannedPer.reduce((a, b) => a + b, 0) / plannedPer.length : 0;
 
-      const planned = dayPlans.length > 0
-        ? dayPlans.reduce((acc, p) => acc + (p.volume * p.intensity), 0) / (viewMode === 'group' ? (athletesToFilter.length || 1) : 1)
-        : 0;
-
-      const psr = dayMetrics.length > 0 
-        ? dayMetrics.reduce((acc, m) => acc + (m.psr || 0), 0) / (dayMetrics.length || 1) 
-        : 0;
-
-      const rpe = dayMetrics.length > 0 
-        ? dayMetrics.reduce((acc, m) => acc + (m.rpe || 0), 0) / (dayMetrics.length || 1) 
-        : 0;
-        
-      const psrGym = dayMetrics.length > 0 
-        ? dayMetrics.reduce((acc, m) => acc + (m.gymPsr || 0), 0) / (dayMetrics.length || 1) 
-        : 0;
-
-      const rpeGym = dayMetrics.length > 0 
-        ? dayMetrics.reduce((acc, m) => acc + (m.gymRpe || 0), 0) / (dayMetrics.length || 1) 
-        : 0;
+      const water = summarize(dayFeedback.filter(f => isWater(f.planId)));
+      const dry = summarize(dayFeedback.filter(f => !isWater(f.planId)));
 
       return {
         formattedDate: formatDate(date),
-        realized: Number(realized.toFixed(2)),
-        planned: Number(planned.toFixed(2)),
-        psr: Number(psr.toFixed(2)),
-        rpe: Number(rpe.toFixed(2)),
-        psrGym: Number(psrGym.toFixed(2)),
-        rpeGym: Number(rpeGym.toFixed(2))
+        realized: Number(realized.toFixed(1)),
+        planned: Number(planned.toFixed(1)),
+        psr: Number(water.psr.toFixed(2)),
+        rpe: Number(water.pse.toFixed(2)),
+        psrGym: Number(dry.psr.toFixed(2)),
+        rpeGym: Number(dry.pse.toFixed(2)),
       };
     }).filter(d => (selectedMonth === 'all' && period === 9999) ? (d.realized > 0 || d.planned > 0) : true);
-  }, [dates, metrics, plannedSessions, viewMode, athletesToFilter, period, selectedMonth]);
+  }, [dates, feedback, plans, teams, myContext, modality, athletesToFilter, period, selectedMonth]);
+
+  // Média de um campo do diário (null quando não há diário no período)
+  const diaryAvg = (list: DailyMetric[], key: string) =>
+    list.length > 0 ? list.reduce((acc, m) => acc + (Number((m as any)[key]) || 0), 0) / list.length : 0;
 
   const individualAverages = useMemo(() => {
     return athletesInGroup.map(athlete => {
-      let filteredMetrics = metrics.filter(m => dates.includes(m.date) && m.athleteId === athlete.id);
-      if (filteredMetrics.length === 0) return { ...athlete, hasData: false };
+      // Diário: um por dia (o último)
+      const byDate: Record<string, DailyMetric> = {};
+      metrics.filter(m => dates.includes(m.date) && m.athleteId === athlete.id).forEach(m => { byDate[m.date] = m; });
+      const diary = Object.values(byDate).sort((a, b) => a.date.localeCompare(b.date));
 
-      const latestMetricsByDate: Record<string, DailyMetric> = {};
-      filteredMetrics.forEach(m => {
-        latestMetricsByDate[m.date] = m;
-      });
-      const uniqueMetrics = Object.values(latestMetricsByDate).sort((a,b) => a.date.localeCompare(b.date));
-
-      const sum = (key: keyof DailyMetric) => uniqueMetrics.reduce((acc, m) => acc + (Number(m[key]) || 0), 0);
-      const count = uniqueMetrics.length;
+      const periodFeedback = feedback.filter(f => f.athleteId === athlete.id && dates.includes(f.sessionDate));
+      const all = summarize(periodFeedback.filter(f => inModality(f.planId)));
+      const water = summarize(periodFeedback.filter(f => isWater(f.planId)));
+      const dry = summarize(periodFeedback.filter(f => !isWater(f.planId)));
 
       return {
         ...athlete,
-        hasData: true,
-        rpe: sum('rpe') / count,
-        psr: sum('psr') / count,
-        gymRpe: (sum as any)('gymRpe') / count,
-        gymPsr: (sum as any)('gymPsr') / count,
-        fatigue: sum('fatigue') / count,
-        stress: sum('stress') / count,
-        mood: sum('mood') / count,
-        soreness: sum('soreness') / count,
-        sleep: sum('sleepHours') / count,
-        urine: sum('urineColor') / count,
-        totalLoad: sum('sRPE') / count,
-        bedtime: uniqueMetrics[uniqueMetrics.length - 1].bedtime,
-        wakeTime: uniqueMetrics[uniqueMetrics.length - 1].wakeTime
+        hasData: diary.length > 0,
+        hasTraining: all.sessions > 0 || water.sessions > 0 || dry.sessions > 0,
+        totalLoad: all.load,             // carga somada no período
+        rpe: water.pse,
+        psr: water.psr,
+        gymRpe: dry.pse,
+        gymPsr: dry.psr,
+        fatigue: diaryAvg(diary, 'fatigue'),
+        stress: diaryAvg(diary, 'stress'),
+        mood: diaryAvg(diary, 'mood'),
+        soreness: diaryAvg(diary, 'soreness'),
+        sleep: diaryAvg(diary, 'sleepHours'),
+        urine: diaryAvg(diary, 'urineColor'),
+        bedtime: diary[diary.length - 1]?.bedtime,
+        wakeTime: diary[diary.length - 1]?.wakeTime,
       };
     });
-  }, [athletesInGroup, metrics, dates]);
+  }, [athletesInGroup, metrics, dates, feedback, plans, modality]);
 
   const teamAverage = useMemo(() => {
-    const dataPoints = individualAverages.filter(a => (a as any).hasData);
-    if (dataPoints.length === 0) return null;
-    const count = dataPoints.length;
-    const sum = (key: string) => dataPoints.reduce((acc, a) => acc + (a as any)[key], 0);
-
+    const withDiary = individualAverages.filter(a => a.hasData);
+    const withTraining = individualAverages.filter(a => a.hasTraining);
+    if (withDiary.length === 0 && withTraining.length === 0) return null;
+    const avg = (list: any[], key: string) => list.length > 0 ? list.reduce((acc, a) => acc + a[key], 0) / list.length : 0;
     return {
-      rpe: sum('rpe') / count,
-      psr: sum('psr') / count,
-      gymRpe: sum('gymRpe') / count,
-      gymPsr: sum('gymPsr') / count,
-      fatigue: sum('fatigue') / count,
-      stress: sum('stress') / count,
-      mood: sum('mood') / count,
-      soreness: sum('soreness') / count,
-      sleep: sum('sleep') / count,
-      urine: sum('urine') / count,
-      totalLoad: sum('totalLoad') / count
+      rpe: avg(withTraining, 'rpe'),
+      psr: avg(withTraining, 'psr'),
+      gymRpe: avg(withTraining, 'gymRpe'),
+      gymPsr: avg(withTraining, 'gymPsr'),
+      totalLoad: avg(withTraining, 'totalLoad'),
+      fatigue: avg(withDiary, 'fatigue'),
+      stress: avg(withDiary, 'stress'),
+      mood: avg(withDiary, 'mood'),
+      soreness: avg(withDiary, 'soreness'),
+      sleep: avg(withDiary, 'sleep'),
+      urine: avg(withDiary, 'urine'),
     };
   }, [individualAverages]);
 
   const biomedicalAverages = useMemo(() => {
-    const filteredMetrics = metrics.filter(m => dates.includes(m.date) && athletesToFilter.includes(m.athleteId || ''));
-    if (filteredMetrics.length === 0) return null;
-
-    const latestMetrics: Record<string, DailyMetric> = {};
-    filteredMetrics.forEach(m => {
-      latestMetrics[`${m.date}_${m.athleteId}`] = m;
-    });
-    const uniqueMetrics = Object.values(latestMetrics);
-
-    const sum = (key: keyof DailyMetric) => uniqueMetrics.reduce((acc, m) => acc + (Number(m[key]) || 0), 0);
-    const count = uniqueMetrics.length;
-
+    const latest: Record<string, DailyMetric> = {};
+    metrics.filter(m => dates.includes(m.date) && athletesToFilter.includes(m.athleteId || ''))
+      .forEach(m => { latest[`${m.date}_${m.athleteId}`] = m; });
+    const diary = Object.values(latest);
+    if (diary.length === 0) return null;
+    const training = summarize(feedback.filter(f => dates.includes(f.sessionDate) && athletesToFilter.includes(f.athleteId) && inModality(f.planId)));
     return {
-      readiness: (sum as any)('readinessScore') / count,
-      sleep: sum('sleepHours') / count,
-      sleepQuality: (sum as any)('sleepQuality') / count,
-      fatigue: sum('fatigue') / count,
-      stress: sum('stress') / count,
-      mood: sum('mood') / count,
-      soreness: sum('soreness') / count,
-      urine: sum('urineColor') / count,
-      rpe: sum('rpe') / count,
-      psr: sum('psr') / count,
-      gymRpe: (sum as any)('gymRpe') / count,
-      gymPsr: (sum as any)('gymPsr') / count,
+      readiness: diaryAvg(diary, 'readinessScore'),
+      sleep: diaryAvg(diary, 'sleepHours'),
+      sleepQuality: diaryAvg(diary, 'sleepQuality'),
+      fatigue: diaryAvg(diary, 'fatigue'),
+      stress: diaryAvg(diary, 'stress'),
+      mood: diaryAvg(diary, 'mood'),
+      soreness: diaryAvg(diary, 'soreness'),
+      urine: diaryAvg(diary, 'urineColor'),
+      sessionPse: training.pse,
+      sessionPsr: training.psr,
     };
-  }, [metrics, dates, athletesToFilter]);
+  }, [metrics, dates, athletesToFilter, feedback, plans, modality]);
 
   const getPositiveColor = (v: number) => { 
     if (v <= 4) return 'bg-red-500 text-white'; 
@@ -267,6 +303,7 @@ const Monitoring: React.FC<MonitoringProps> = ({ metrics, plannedSessions = [], 
         </div>
         
         <div className="flex flex-wrap gap-4 w-full lg:w-auto relative z-10">
+           {userRole === 'Coach' && (<>
            <div className="flex bg-slate-950 p-1 rounded-xl border border-white/10 shadow-inner">
               <button onClick={() => setViewMode('individual')} className={`px-4 py-2 text-[10px] font-black rounded-lg transition-all ${viewMode === 'individual' ? 'bg-primary text-white shadow-lg' : 'text-slate-500'}`}>INDIVIDUAL</button>
               <button onClick={() => setViewMode('group')} className={`px-4 py-2 text-[10px] font-black rounded-lg transition-all ${viewMode === 'group' ? 'bg-primary text-white shadow-lg' : 'text-slate-500'}`}>EQUIPE</button>
@@ -276,6 +313,7 @@ const Monitoring: React.FC<MonitoringProps> = ({ metrics, plannedSessions = [], 
               <Filter size={14} className="text-slate-500" />
               {viewMode === 'group' ? (
                 <select value={selectedGroupId} onChange={(e) => setSelectedGroupId(e.target.value)} className="bg-transparent text-[10px] font-black uppercase text-white outline-none min-w-[120px] cursor-pointer">
+                  <option value="all" className="bg-slate-900">Todos os atletas</option>
                   {groups.map(g => <option key={g.id} value={g.id} className="bg-slate-900">{g.name}</option>)}
                 </select>
               ) : (
@@ -284,11 +322,12 @@ const Monitoring: React.FC<MonitoringProps> = ({ metrics, plannedSessions = [], 
                 </select>
               )}
             </div>
+           </>)}
 
            <div className="flex bg-slate-950 p-1 rounded-xl border border-white/10 shadow-inner">
               <button onClick={() => setModality('both')} className={`px-4 py-2 text-[10px] font-black rounded-lg transition-all ${modality === 'both' ? 'bg-primary text-white shadow-lg' : 'text-slate-500 hover:text-white'}`}>AMBOS</button>
-              <button onClick={() => setModality('pool')} className={`px-4 py-2 text-[10px] font-black rounded-lg transition-all ${modality === 'pool' ? 'bg-sky-500 text-white shadow-lg' : 'text-slate-500 hover:text-white'}`}>PISCINA</button>
-              <button onClick={() => setModality('gym')} className={`px-4 py-2 text-[10px] font-black rounded-lg transition-all ${modality === 'gym' ? 'bg-indigo-500 text-white shadow-lg' : 'text-slate-500 hover:text-white'}`}>ACADEMIA</button>
+              <button onClick={() => setModality('pool')} className={`px-4 py-2 text-[10px] font-black rounded-lg transition-all ${modality === 'pool' ? 'bg-sky-500 text-white shadow-lg' : 'text-slate-500 hover:text-white'}`}>ÁGUA</button>
+              <button onClick={() => setModality('gym')} className={`px-4 py-2 text-[10px] font-black rounded-lg transition-all ${modality === 'gym' ? 'bg-indigo-500 text-white shadow-lg' : 'text-slate-500 hover:text-white'}`}>SECO</button>
            </div>
 
            <div className="flex flex-wrap gap-2 items-center">
@@ -349,6 +388,11 @@ const Monitoring: React.FC<MonitoringProps> = ({ metrics, plannedSessions = [], 
              <div className="flex items-center gap-2"><div className="w-2 h-2 rounded-full bg-rose-500"></div><span className="text-[8px] font-bold text-slate-500 uppercase">Esforço (PSE)</span></div>
           </div>
         </div>
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          <strong className="text-slate-200">Meta</strong> = minutos previstos × PSE prevista dos treinos do dia.
+          <strong className="text-slate-200"> Realizada</strong> = PSE × minutos que o atleta informou (na equipe, média de quem treinou).
+          Água = Natação; Seco = Musculação, Preparação Física e Preventivo.
+        </p>
         <div className="h-96">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={chartData} margin={{top: 20, right: 0, left: -20, bottom: 0}}>
@@ -373,15 +417,15 @@ const Monitoring: React.FC<MonitoringProps> = ({ metrics, plannedSessions = [], 
               
               {(modality === 'both' || modality === 'pool') && (
                 <>
-                  <Bar yAxisId="right" dataKey="psr" name="RECUPERAÇÃO PISC. (PSR)" fill="#10b981" radius={[4, 4, 0, 0]} barSize={dates.length > 31 ? 2 : 12} />
-                  <Bar yAxisId="right" dataKey="rpe" name="ESFORÇO PISC. (PSE)" fill="#f43f5e" radius={[4, 4, 0, 0]} barSize={dates.length > 31 ? 2 : 12} />
+                  <Bar yAxisId="right" dataKey="psr" name="RECUPERAÇÃO ÁGUA (PSR)" fill="#10b981" radius={[4, 4, 0, 0]} barSize={dates.length > 31 ? 2 : 12} />
+                  <Bar yAxisId="right" dataKey="rpe" name="ESFORÇO ÁGUA (PSE)" fill="#f43f5e" radius={[4, 4, 0, 0]} barSize={dates.length > 31 ? 2 : 12} />
                 </>
               )}
               
               {(modality === 'both' || modality === 'gym') && (
                 <>
-                  <Bar yAxisId="right" dataKey="psrGym" name="RECUPERAÇÃO ACAD. (PSR)" fill="#0ea5e9" radius={[4, 4, 0, 0]} barSize={dates.length > 31 ? 2 : 12} />
-                  <Bar yAxisId="right" dataKey="rpeGym" name="ESFORÇO ACAD. (PSE)" fill="#f59e0b" radius={[4, 4, 0, 0]} barSize={dates.length > 31 ? 2 : 12} />
+                  <Bar yAxisId="right" dataKey="psrGym" name="RECUPERAÇÃO SECO (PSR)" fill="#0ea5e9" radius={[4, 4, 0, 0]} barSize={dates.length > 31 ? 2 : 12} />
+                  <Bar yAxisId="right" dataKey="rpeGym" name="ESFORÇO SECO (PSE)" fill="#f59e0b" radius={[4, 4, 0, 0]} barSize={dates.length > 31 ? 2 : 12} />
                 </>
               )}
             </ComposedChart>
@@ -444,15 +488,15 @@ const Monitoring: React.FC<MonitoringProps> = ({ metrics, plannedSessions = [], 
                          
                          {(modality === 'both' || modality === 'pool') && (
                            <>
-                             <Bar yAxisId="right" dataKey="psr" name="PSR PISCINA" fill="#10b981" radius={[4, 4, 0, 0]} />
-                             <Bar yAxisId="right" dataKey="rpe" name="PSE PISCINA" fill="#f43f5e" radius={[4, 4, 0, 0]} />
+                             <Bar yAxisId="right" dataKey="psr" name="PSR ÁGUA" fill="#10b981" radius={[4, 4, 0, 0]} />
+                             <Bar yAxisId="right" dataKey="rpe" name="PSE ÁGUA" fill="#f43f5e" radius={[4, 4, 0, 0]} />
                            </>
                          )}
                          
                          {(modality === 'both' || modality === 'gym') && (
                            <>
-                             <Bar yAxisId="right" dataKey="psrGym" name="PSR ACAD." fill="#0ea5e9" radius={[4, 4, 0, 0]} />
-                             <Bar yAxisId="right" dataKey="rpeGym" name="PSE ACAD." fill="#f59e0b" radius={[4, 4, 0, 0]} />
+                             <Bar yAxisId="right" dataKey="psrGym" name="PSR SECO" fill="#0ea5e9" radius={[4, 4, 0, 0]} />
+                             <Bar yAxisId="right" dataKey="rpeGym" name="PSE SECO" fill="#f59e0b" radius={[4, 4, 0, 0]} />
                            </>
                          )}
                        </ComposedChart>
@@ -504,8 +548,8 @@ const Monitoring: React.FC<MonitoringProps> = ({ metrics, plannedSessions = [], 
                <BioStatusCard icon={Smile} label="Estado de Humor" value={biomedicalAverages.mood} color="text-emerald-400" />
                <BioStatusCard icon={Flame} label="Dor Muscular" value={biomedicalAverages.soreness} color="text-red-500" />
                <BioStatusCard icon={Activity} label="Qualidade Sono" value={biomedicalAverages.sleepQuality} color="text-sky-400" />
-               <BioStatusCard icon={Zap} label="PSE Médio (P/A)" value={(biomedicalAverages.rpe + (biomedicalAverages as any).gymRpe) / 2} color="text-rose-500" />
-               <BioStatusCard icon={Battery} label="PSR Médio (P/A)" value={(biomedicalAverages.psr + (biomedicalAverages as any).gymPsr) / 2} color="text-emerald-500" />
+               <BioStatusCard icon={Zap} label="PSE médio dos treinos" value={biomedicalAverages.sessionPse} color="text-rose-500" />
+               <BioStatusCard icon={Battery} label="PSR médio dos treinos" value={biomedicalAverages.sessionPsr} color="text-emerald-500" />
                
                <div className="bg-slate-900/60 border border-white/5 p-5 rounded-2xl flex flex-col justify-between shadow-xl backdrop-blur-sm">
                   <div className="flex justify-between items-start">
@@ -558,10 +602,10 @@ const Monitoring: React.FC<MonitoringProps> = ({ metrics, plannedSessions = [], 
                       </th>
                       <th className="px-4 py-5 font-black text-slate-800">CARGA {tableType === 'athletes' ? 'TOTAL' : 'MÉDIA'}</th>
                       <th className="px-4 py-5">
-                        {modality === 'both' ? 'PSE (P/A)' : modality === 'pool' ? 'PSE PISCINA' : 'PSE ACADEMIA'}
+                        {modality === 'both' ? 'PSE (Á/S)' : modality === 'pool' ? 'PSE ÁGUA' : 'PSE SECO'}
                       </th>
                       <th className="px-4 py-5">
-                        {modality === 'both' ? 'PSR (P/A)' : modality === 'pool' ? 'PSR PISCINA' : 'PSR ACADEMIA'}
+                        {modality === 'both' ? 'PSR (Á/S)' : modality === 'pool' ? 'PSR ÁGUA' : 'PSR SECO'}
                       </th>
                       <th className="px-4 py-5">FADIGA</th>
                       <th className="px-4 py-5">ESTRESSE</th>
@@ -583,10 +627,10 @@ const Monitoring: React.FC<MonitoringProps> = ({ metrics, plannedSessions = [], 
                               </div>
                             </td>
                             <td className="px-4 py-4 font-mono font-black text-slate-900 text-[15px]">
-                               {(athlete as any).hasData ? (athlete as any).totalLoad.toFixed(1) : '---'}
+                               {(athlete as any).hasTraining ? Math.round((athlete as any).totalLoad) : '---'}
                             </td>
                             <td className="px-2 py-4">
-                              {(athlete as any).hasData ? (
+                              {(athlete as any).hasTraining ? (
                                 <div className={`px-2 h-8 mx-auto flex items-center justify-center rounded-lg font-black text-[10px] shadow-sm ${getNegativeColor(modality === 'gym' ? (athlete as any).gymRpe : (athlete as any).rpe)}`}>
                                   {modality === 'both' 
                                     ? `${(athlete as any).rpe.toFixed(1)} / ${(athlete as any).gymRpe.toFixed(1)}`
@@ -598,7 +642,7 @@ const Monitoring: React.FC<MonitoringProps> = ({ metrics, plannedSessions = [], 
                               ) : '-'}
                             </td>
                             <td className="px-2 py-4">
-                              {(athlete as any).hasData ? (
+                              {(athlete as any).hasTraining ? (
                                 <div className={`px-2 h-8 mx-auto flex items-center justify-center rounded-lg font-black text-[10px] shadow-sm ${getPositiveColor(modality === 'gym' ? (athlete as any).gymPsr : (athlete as any).psr)}`}>
                                   {modality === 'both' 
                                     ? `${(athlete as any).psr.toFixed(1)} / ${(athlete as any).gymPsr.toFixed(1)}`
@@ -670,7 +714,7 @@ const Monitoring: React.FC<MonitoringProps> = ({ metrics, plannedSessions = [], 
                             </div>
                           </td>
                           <td className="px-4 py-10 font-mono font-black text-primary text-2xl">
-                            {teamAverage.totalLoad.toFixed(1)}
+                            {Math.round(teamAverage.totalLoad)}
                           </td>
                           <td className="px-2 py-10">
                             <div className={`w-32 h-12 mx-auto flex items-center justify-center rounded-xl font-black text-sm shadow-lg ${getNegativeColor(modality === 'gym' ? teamAverage.gymRpe : teamAverage.rpe)}`}>

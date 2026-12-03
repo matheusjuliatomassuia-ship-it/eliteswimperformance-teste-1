@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { MOCK_METRICS, MOCK_TIMES, MOCK_BODY, MOCK_ATHLETE_PROFILES, MOCK_GROUPS, MOCK_ASSESSMENTS, MOCK_BIOMECHANICS, timeToSeconds } from '../constants';
-import { DailyMetric, UserRole, SwimTime, BodyComposition, WorkoutPlan, AthleteProfile, Competition, PhysicalAssessment, BiomechanicsAnalysis, Course, GymLog } from '../types';
+import { MOCK_METRICS, MOCK_TIMES, MOCK_ATHLETE_PROFILES, MOCK_GROUPS, MOCK_ASSESSMENTS, MOCK_BIOMECHANICS, timeToSeconds } from '../constants';
+import { DailyMetric, UserRole, SwimTime, WorkoutPlan, AthleteProfile, Competition, PhysicalAssessment, BiomechanicsAnalysis, Course, GymLog } from '../types';
 import Dashboard from './components/Dashboard';
 import DailyLog from './components/DailyLog';
 import Performance from './components/Performance';
@@ -43,7 +43,6 @@ const COLLECTIONS = {
   METRICS: 'metrics',
   TIMES: 'times',
   PB_RECORDS: 'pbRecords',
-  BODY: 'body',
   GYM_PLANS: 'gymPlans',
   GYM_LOGS: 'gymLogs',
   BIOMECHANICS: 'biomechanics',
@@ -76,7 +75,6 @@ const App: React.FC = () => {
   const [metrics, setMetrics] = useState<DailyMetric[]>([]);
   const [times, setTimes] = useState<SwimTime[]>([]);
   const [pbRecords, setPbRecords] = useState<Record<string, Record<string, Record<string, string>>>>({});
-  const [bodyData, setBodyData] = useState<BodyComposition[]>([]);
   const [gymPlans, setGymPlans] = useState<WorkoutPlan[]>([]);
   const [gymLogs, setGymLogs] = useState<GymLog[]>([]);
   // Competições da equipe (tabela team_items): calendário + resultados
@@ -109,14 +107,12 @@ const App: React.FC = () => {
         savedMetrics,
         savedTimes,
         savedPbRecords,
-        savedBody,
         savedGymPlans,
         savedGymLogs,
       ] = await Promise.all([
         loadDailyLogs(), // diário: tabela daily_logs
         loadSwimTimes(),  // tempos: tabela swim_times
         loadPbRecords(),  // recordes: tabela athlete_records
-        loadFromSupabase(uid, COLLECTIONS.BODY),
         loadFromSupabase(uid, COLLECTIONS.GYM_PLANS),
         loadFromSupabase(uid, COLLECTIONS.GYM_LOGS),
       ]);
@@ -124,7 +120,6 @@ const App: React.FC = () => {
       if (savedMetrics) setMetrics(savedMetrics); else setMetrics(MOCK_METRICS);
       if (savedTimes) setTimes(savedTimes); else setTimes(MOCK_TIMES);
       if (savedPbRecords) setPbRecords(savedPbRecords); else setPbRecords({});
-      if (savedBody) setBodyData(savedBody); else setBodyData(MOCK_BODY);
       if (savedGymPlans) setGymPlans(savedGymPlans); else setGymPlans([]);
       if (savedGymLogs) setGymLogs(savedGymLogs); else setGymLogs([]);
 
@@ -176,18 +171,16 @@ const App: React.FC = () => {
 
         // Carrega métricas e tempos de todos os atletas
         const athleteIds = athleteProfiles.map((p: any) => p.id);
-        const [allMetrics, allTimes, allPbRows, allBiomechanics, allBody] = await Promise.all([
+        const [allMetrics, allTimes, allPbRows, allBiomechanics] = await Promise.all([
           loadAllAthletesData(athleteIds, COLLECTIONS.METRICS),
           loadAllAthletesData(athleteIds, COLLECTIONS.TIMES),
           Promise.all(athleteIds.map((id: string) => loadFromSupabase(id, COLLECTIONS.PB_RECORDS).then((d: any) => ({ id, data: d })))),
           loadAllAthletesData(athleteIds, COLLECTIONS.BIOMECHANICS),
-          loadAllAthletesData(athleteIds, COLLECTIONS.BODY),
         ]);
 
         if (allMetrics.length > 0) setMetrics(allMetrics);
         if (allTimes.length > 0) setTimes(allTimes);
         if (allBiomechanics.length > 0) setBiomechanics(allBiomechanics);
-        if (allBody.length > 0) setBodyData(allBody);
 
         // Merge pbRecords de todos os atletas
         const mergedPb: Record<string, Record<string, Record<string, string>>> = {};
@@ -208,11 +201,6 @@ const App: React.FC = () => {
   // ─── AUTO-SAVE: persiste mudanças no Supabase ────────────────────────────────
   // Atleta salva com seu próprio userId
   // Treinador salva dados compartilhados com seu userId
-  useEffect(() => {
-    if (!userId) return;
-    debouncedSave(userId, COLLECTIONS.BODY, bodyData);
-  }, [bodyData, userId]);
-
   useEffect(() => {
     if (!userId) return;
     debouncedSave(userId, COLLECTIONS.GYM_PLANS, gymPlans);
@@ -247,7 +235,6 @@ const App: React.FC = () => {
     setMetrics([]);
     setTimes([]);
     setPbRecords({});
-    setBodyData([]);
     setGymPlans([]);
     setGymLogs([]);
     setTeamCompetitions([]);
@@ -490,7 +477,7 @@ const App: React.FC = () => {
       case 'meet_records': return <Competitions competitions={teamCompetitions} userRole={userRole} userId={userId} onReload={reloadCompetitionData} onAddTimes={saveNewTimes} onRemoveTimes={removeTimes} />;
       case 'performance': return <Performance times={times} onUpdate={handleUpdateTimes} userRole={userRole} athletes={managedAthletes} groups={managedGroups} onSyncWithRecords={handleAddTime} currentUserId={userId} />;
       case 'training': return userRole === 'Coach' ? <TrainingPlanner coachId={userId} /> : <AthleteTraining athleteId={userId} mode="week" />;
-      case 'monitoring': return <Monitoring data={bodyData} metrics={metrics} plannedSessions={[]} athletes={managedAthletes} groups={managedGroups} onUpdate={setBodyData} userRole={userRole} />;
+      case 'monitoring': return <Monitoring metrics={metrics} userId={userId} athletes={managedAthletes} groups={managedGroups} userRole={userRole} />;
       case 'indices': return <Indices />;
       case 'calculator': return <Calculator />;
       case 'records': return <MyTimes data={pbRecords} onUpdate={handleUpdatePbRecords} userRole={userRole} athletes={managedAthletes} currentUserId={userId} forcedCategory={userCategory} onGlobalSync={handleAddTime} />;
