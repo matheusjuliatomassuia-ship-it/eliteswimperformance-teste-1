@@ -32,7 +32,7 @@ A primeira versão foi gerada no Google AI Studio. Depois de uma análise comple
 - **Equipes:** cria equipes com código de convite, organiza os atletas em turmas e corrige a categoria de um atleta quando preciso.
 - **Planejamento de treinos:** natação, musculação, preparação física e preventivo, com duração e PSE prevista, para a equipe, uma turma ou um atleta, em um dia ou repetindo na semana.
 - **Pesos da academia:** vê o peso de cada atleta por exercício, se subiu ou baixou e a evolução ao longo do tempo.
-- **Painel e monitoramento:** prontidão de cada atleta comparada ao normal dele, alertas do dia (prontidão abaixo do normal, dor alta, diário não preenchido até 1 hora antes do treino da água), último treino e gráfico de carga prevista × realizada (carga = PSE × minutos), separando água e seco.
+- **Painel e monitoramento:** prontidão de cada atleta comparada ao normal dele, alertas do dia (prontidão abaixo do normal, dor alta, diário não preenchido até 1 hora antes do treino da água), último treino, gráfico de carga prevista × realizada (carga = PSE × minutos), separando água e seco, e carga semanal de cada atleta: aguda × crônica (ACWR), monotonia, strain e metragem.
 - **Competições e resultados:** cadastro de competições com prioridade (A, B e C) e lançamento dos tempos.
 - **Vídeo Lab:** envia vídeos (até 50 MB) para a pasta privada do atleta e faz marcações sobre a imagem.
 - **Avaliações físicas, mural de avisos e biblioteca de materiais.**

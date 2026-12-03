@@ -8,6 +8,7 @@ import {
   SessionFeedback, TrainingPlan, AthleteContext,
 } from '../data/trainingPlans';
 import { loadCoachTeams } from '../data/teams';
+import { weeklyLoad, ACWR_HIGH } from '../utils/weeklyLoad';
 import { readinessOf, readinessText, hasWellbeing, Readiness, STATUS_LABEL, STATUS_COLOR, HIGH_PAIN } from '../utils/readiness';
 
 // Diário pendente vira alerta a partir de 1 hora antes do treino da água
@@ -35,8 +36,8 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, userId, athlet
   const [contexts, setContexts] = useState<AthleteContext[]>([]);
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
+    loadPlans().then(setPlans); // atleta também: metragem dos treinos feitos
     if (!isCoach || !userId) return;
-    loadPlans().then(setPlans);
     loadCoachTeams(userId).then((teams) => {
       const byId = new Map<string, AthleteContext>();
       teams.forEach((t) => t.athletes.forEach((a) => {
@@ -61,6 +62,8 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, userId, athlet
       const r = readinessOf(metrics, a.id, day);
       if (r?.status === 'abaixo') reasons.push(`prontidão abaixo do normal (${r.score}; média ${r.average})`);
       if (r && r.pain >= HIGH_PAIN) reasons.push(`dor alta (${r.pain})`);
+      const w = weeklyLoad(feedback, plans, a.id, day);
+      if (w.acwr != null && w.acwr > ACWR_HIGH) reasons.push(`carga da semana subiu rápido (ACWR ${w.acwr.toFixed(2)})`);
       const filled = metrics.some((m) => m.athleteId === a.id && m.date === day && hasWellbeing(m));
       const ctx = contexts.find((c) => c.athleteId === a.id);
       if (!filled && ctx) {
@@ -73,7 +76,7 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, userId, athlet
       }
       return reasons.length ? [{ id: a.id, name: a.name, reasons }] : [];
     });
-  }, [isCoach, athletes, metrics, plans, contexts, now]);
+  }, [isCoach, athletes, metrics, plans, contexts, now, feedback]);
 
   // Último dia com treino feito: carga somada e PSE médio (carga ÷ minutos)
   const lastTraining = (athleteId: string) => {
@@ -127,8 +130,9 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, userId, athlet
       last: lastTraining(userId),
       weekLoad: week.reduce((acc, f) => acc + sessionLoad(f), 0),
       weekSessions: week.length,
+      weekMeters: weeklyLoad(feedback, plans, userId, today).meters,
     };
-  }, [isCoach, userId, metrics, feedback]);
+  }, [isCoach, userId, metrics, feedback, plans]);
 
   const SummaryItem = ({ icon: Icon, label, value, detail, tone = 'text-white' }: any) => (
     <div className="bg-white/[0.03] border border-white/10 rounded-xl p-4">
@@ -165,7 +169,7 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, userId, athlet
                 <span className={`ml-auto text-3xl font-black ${alerts.length ? 'text-danger' : 'text-success'}`}>{alerts.length}</span>
               </div>
               {alerts.length === 0 ? (
-                <p className="text-[12px] text-slate-400">Nenhum atleta com prontidão abaixo do normal, dor alta ou diário atrasado.</p>
+                <p className="text-[12px] text-slate-400">Nenhum atleta com prontidão abaixo do normal, dor alta, carga subindo rápido ou diário atrasado.</p>
               ) : (
                 <ul className="space-y-2">
                   {alerts.map((al) => (
@@ -175,7 +179,7 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, userId, athlet
                   ))}
                 </ul>
               )}
-              <p className="text-[12px] text-slate-500 mt-3">Diário atrasado conta a partir de 1 hora antes do treino da água (treinos com horário).</p>
+              <p className="text-[12px] text-slate-500 mt-3">Diário atrasado conta a partir de 1 hora antes do treino da água (treinos com horário). Carga "subiu rápido" = ACWR acima de 1,5 (detalhes no Monitoramento).</p>
             </div>
           </div>
           <div className="hud-card p-6 rounded-2xl border border-white/5 overflow-hidden">
@@ -262,7 +266,7 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, userId, athlet
                   detail={summary.last ? `PSE ${summary.last.pse.toFixed(1)} · ${formatDateBr(summary.last.date)}` : 'Nenhum treino respondido.'} />
                 <SummaryItem icon={Clock} label="Últimos 7 dias"
                   value={`Carga ${Math.round(summary.weekLoad)}`}
-                  detail={`${summary.weekSessions} ${summary.weekSessions === 1 ? 'treino feito' : 'treinos feitos'}`} />
+                  detail={`${summary.weekSessions} ${summary.weekSessions === 1 ? 'treino feito' : 'treinos feitos'}${summary.weekMeters ? ` · ${summary.weekMeters.toLocaleString('pt-BR')} m na água` : ''}`} />
               </div>
             )}
           </div>

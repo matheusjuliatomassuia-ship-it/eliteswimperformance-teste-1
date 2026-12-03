@@ -3,13 +3,13 @@
 // Nota do dia = média de 6 itens do diário de bem-estar, cada um levado para 0–10:
 //   horas de sono (8 h ou mais = 10; 4 h ou menos = 0), qualidade do sono, humor,
 //   estresse (invertido), fadiga (invertida) e dor (invertida).
-// Normal do atleta = média das notas dos últimos 28 dias (precisa de 7 diários).
+// Normal do atleta = média das notas dos últimos 14 dias (precisa de 7 diários).
 // "Abaixo do normal" = a nota caiu mais do que a variação comum dele (desvio padrão,
 // no mínimo 5 pontos).
 import { DailyMetric } from '../../types';
 import { addDays } from '../data/trainingPlans';
 
-export const BASELINE_DAYS = 28;
+export const BASELINE_DAYS = 14;
 export const MIN_LOGS = 7;
 export const HIGH_PAIN = 7;
 export const DARK_URINE = 5; // cor 5 ou mais escura: sinal de pouca água
@@ -32,7 +32,7 @@ export interface Readiness {
   date: string;
   score: number;
   status: ReadinessStatus;
-  average: number | null; // normal do atleta (média dos últimos 28 dias)
+  average: number | null; // normal do atleta (média dos últimos 14 dias)
   diff: number | null;    // nota - normal
   logs: number;           // quantos diários entraram na média
   pain: number;

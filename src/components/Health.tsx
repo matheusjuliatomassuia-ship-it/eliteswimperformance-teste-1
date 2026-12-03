@@ -9,6 +9,7 @@ import { DailyMetric, AthleteProfile, Group } from '../../types';
 import { ResponsiveContainer, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ComposedChart, Bar, Line } from 'recharts';
 import { Activity, BarChart2, TrendingUp, Moon, Zap, Brain, Smile, Droplets, Flame, ShieldAlert, Filter, User, Calendar, Table as TableIcon, ClipboardCheck, HeartPulse, Users, LayoutGrid, Layers, ChevronDown, Battery, Maximize2, X, BarChart3, MessageSquare } from 'lucide-react';
 import { URINE_COLORS, categoryName } from '../../constants';
+import { weeklyLoad, ACWR_LABEL, ACWR_COLOR, MONOTONY_HIGH, MONOTONY_MAX } from '../utils/weeklyLoad';
 
 interface MonitoringProps {
   metrics: DailyMetric[];
@@ -522,6 +523,54 @@ const Monitoring: React.FC<MonitoringProps> = ({ metrics, userId, userRole = 'At
                  </div>
               </div>
            </div>
+        </div>
+      )}
+
+      {/* CARGA SEMANAL (só o técnico vê) */}
+      {isCoach && (
+        <div className="bg-surface border border-white/5 rounded-3xl p-6 space-y-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-primary/10 rounded-lg text-primary"><TrendingUp size={18} /></div>
+            <h3 className="text-sm font-black text-white uppercase italic tracking-widest">Carga semanal (últimos 7 dias)</h3>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left">
+              <thead>
+                <tr className="text-[12px] uppercase text-slate-400 border-b border-white/5">
+                  <th className="py-2 pr-4">Atleta</th>
+                  <th className="py-2 pr-4 text-right">Carga 7 dias</th>
+                  <th className="py-2 pr-4 text-right">Média semanal (4 sem.)</th>
+                  <th className="py-2 pr-4">Aguda × crônica (ACWR)</th>
+                  <th className="py-2 pr-4 text-right">Monotonia</th>
+                  <th className="py-2 pr-4 text-right">Strain</th>
+                  <th className="py-2 text-right">Metragem</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5">
+                {athletesInGroup.map((a) => {
+                  const w = weeklyLoad(feedback, plans, a.id, todayStr());
+                  return (
+                    <tr key={a.id} className="text-slate-200">
+                      <td className="py-3 pr-4 font-bold text-white">{a.name}</td>
+                      <td className="py-3 pr-4 text-right font-mono">{w.acute} <span className="text-slate-500 text-[12px]">({w.sessions} {w.sessions === 1 ? 'treino' : 'treinos'})</span></td>
+                      <td className="py-3 pr-4 text-right font-mono">{w.chronic ?? '—'}</td>
+                      <td className={`py-3 pr-4 font-bold ${ACWR_COLOR[w.acwrStatus]}`}>
+                        {w.acwr != null ? `${w.acwr.toFixed(2)} · ` : ''}{ACWR_LABEL[w.acwrStatus]}
+                      </td>
+                      <td className={`py-3 pr-4 text-right font-mono ${w.monotony != null && w.monotony > MONOTONY_HIGH ? 'text-amber-300 font-bold' : ''}`}>{w.monotony == null ? '—' : w.monotony >= MONOTONY_MAX ? '10+' : w.monotony.toFixed(2)}</td>
+                      <td className="py-3 pr-4 text-right font-mono">{w.strain ?? '—'}</td>
+                      <td className="py-3 text-right font-mono">{w.meters ? `${w.meters.toLocaleString('pt-BR')} m` : '—'}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <div className="text-[12px] text-slate-400 space-y-1 leading-relaxed">
+            <p><strong className="text-slate-200">ACWR</strong> = carga dos últimos 7 dias ÷ média semanal das últimas 4 semanas. 0,8 a 1,3: ritmo parecido com o normal do atleta; acima de 1,5: a carga subiu rápido (sinal de atenção, não previsão de lesão); abaixo de 0,8: semana mais leve (comum em polimento). Precisa de 3 semanas de respostas.</p>
+            <p><strong className="text-slate-200">Monotonia</strong> = carga média do dia ÷ variação entre os dias (folga conta como 0). Acima de 2: semana repetitiva, sem dias leves. <strong className="text-slate-200">Strain</strong> = carga da semana × monotonia: sobe quando a semana é pesada e repetitiva.</p>
+            <p><strong className="text-slate-200">Metragem</strong> = metragem prevista dos treinos de água que o atleta marcou como feitos. O atleta não vê estes números.</p>
+          </div>
         </div>
       )}
 
