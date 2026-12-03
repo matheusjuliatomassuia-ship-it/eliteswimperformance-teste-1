@@ -10,6 +10,7 @@ import {
   PLAN_KINDS, PLAN_CATEGORIES, WEEKDAY_LABELS,
   loadPlans, loadFeedback, createPlan, updatePlan, deletePlan, endPlan, setAthleteDays,
   todayStr, addDays, weekdayOf, formatDateBr, isSingleDay, poolVolume, planOccursOn, sessionLoad, plannedLoad,
+  exerciseResults, loadHistory, formatKg,
 } from '../data/trainingPlans';
 
 // O plano cai nesse dia? (pelo período e pelos dias do plano ou de algum ajuste individual)
@@ -166,6 +167,32 @@ function draftToInput(d: PlanDraft, teamId: string): PlanInput | string {
 }
 
 // ── Pequenos componentes ─────────────────────────────────────────────
+
+// Pesos da academia numa resposta: peso do dia, comparação e as mudanças ao longo do tempo
+const CoachLoads: React.FC<{ plan: TrainingPlan; answer: SessionFeedback; history: SessionFeedback[] }> = ({ plan, answer, history }) => {
+  const results = exerciseResults(plan, answer, history).filter((r) => r.kg != null);
+  if (results.length === 0) return null;
+  return (
+    <ul className="w-full space-y-1 pl-1">
+      {results.map((r) => {
+        const steps = loadHistory(history, answer.athleteId, r.name, answer.sessionDate);
+        return (
+          <li key={r.name} className="text-[12px] text-slate-300">
+            <strong className="text-white">{r.name}</strong> {formatKg(r.kg!)}
+            {r.reps ? <span className="text-slate-500"> × {r.reps}</span> : null}
+            {r.same ? <span className="text-slate-500"> · igual à última vez</span>
+              : r.previousKg == null ? <span className="text-slate-500"> · primeiro registro</span>
+              : r.previousKg !== r.kg ? <span className={r.kg! > r.previousKg ? 'text-emerald-300' : 'text-amber-300'}> · {r.kg! > r.previousKg ? 'subiu' : 'baixou'} (antes {formatKg(r.previousKg)})</span>
+              : null}
+            {steps.length > 1 && (
+              <span className="text-slate-500"> · evolução: {steps.map((s) => `${s.kg.toLocaleString('pt-BR')} (${formatDateBr(s.date).slice(0, 5)})`).join(' → ')}</span>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+};
 
 const WeekdayPicker: React.FC<{ value: number[]; onChange: (v: number[]) => void; disabled?: boolean }> = ({ value, onChange, disabled }) => (
   <div className="flex flex-wrap gap-2">
@@ -789,6 +816,7 @@ const TrainingPlanner: React.FC<TrainingPlannerProps> = ({ coachId }) => {
                   </span>
                 )}
                 {answer?.notes && <span className="text-xs text-slate-400 italic w-full md:w-auto">"{answer.notes}"</span>}
+                {answer?.completed && <CoachLoads plan={p} answer={answer} history={feedback} />}
               </li>
             ))}
           </ul>

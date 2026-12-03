@@ -5,8 +5,8 @@ import {
 } from 'lucide-react';
 import { PoolSet, PoolEquipment } from '../../types';
 import {
-  TrainingPlan, SessionFeedback, AthleteContext, PlanKind, SkipReason, SKIP_REASONS, WEEKDAY_LABELS,
-  loadPlans, loadFeedback, loadAthleteContext, submitFeedback,
+  TrainingPlan, SessionFeedback, AthleteContext, PlanKind, SkipReason, SKIP_REASONS, WEEKDAY_LABELS, GymLoad, MAX_KG,
+  loadPlans, loadFeedback, loadAthleteContext, submitFeedback, lastLoadsBefore, exerciseKey, exerciseResults, formatKg,
   sessionsOn, canAnswer, todayStr, addDays, weekdayOf, formatDateBr, sessionLoad,
 } from '../data/trainingPlans';
 
@@ -138,7 +138,24 @@ const Scale: React.FC<{ value: number | null; onChange: (v: number) => void; lab
 
 // ── Resumo de uma resposta já enviada ─────────────────────────────────
 
-const AnswerSummary: React.FC<{ answer: SessionFeedback }> = ({ answer }) => (
+const LoadsList: React.FC<{ plan: TrainingPlan; answer: SessionFeedback; history: SessionFeedback[] }> = ({ plan, answer, history }) => {
+  const results = exerciseResults(plan, answer, history).filter((r) => r.kg != null);
+  if (!answer.completed || results.length === 0) return null;
+  return (
+    <ul className="w-full flex flex-wrap gap-2 pt-1">
+      {results.map((r) => (
+        <li key={r.name} className="text-[12px] px-2 py-1 rounded-lg bg-white/5 text-slate-200">
+          <strong className="text-white">{r.name}</strong> {formatKg(r.kg!)}
+          {r.same ? <span className="text-slate-500"> · igual à última vez</span>
+            : r.previousKg != null && r.previousKg !== r.kg ? <span className={r.kg! > r.previousKg ? 'text-emerald-300' : 'text-amber-300'}> · antes {formatKg(r.previousKg)}</span>
+            : null}
+        </li>
+      ))}
+    </ul>
+  );
+};
+
+const AnswerSummary: React.FC<{ answer: SessionFeedback; plan: TrainingPlan; history: SessionFeedback[] }> = ({ answer, plan, history }) => (
   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm p-3 rounded-xl bg-slate-950/70 border border-white/5">
     <Lock size={14} className="text-slate-500" />
     {answer.completed ? (
@@ -154,6 +171,7 @@ const AnswerSummary: React.FC<{ answer: SessionFeedback }> = ({ answer }) => (
     <span className="text-[11px] text-slate-500 ml-auto">
       enviado {new Date(answer.submittedAt).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
     </span>
+    <LoadsList plan={plan} answer={answer} history={history} />
   </div>
 );
 
@@ -163,9 +181,22 @@ const FeedbackForm: React.FC<{
   plan: TrainingPlan;
   date: string;
   athleteId: string;
+  history: SessionFeedback[];
   onSent: (message: string) => void;
-}> = ({ plan, date, athleteId, onSent }) => {
+}> = ({ plan, date, athleteId, history, onSent }) => {
   const [completed, setCompleted] = useState<boolean | null>(null);
+  // Academia: já começa com o peso da última vez de cada exercício
+  const exercises = (plan.content.exercises ?? []).filter((ex) => ex.name.trim());
+  const lastLoads = useMemo(() => lastLoadsBefore(history, athleteId, date, '*'), [history, athleteId, date]);
+  const lastKgText = (name: string) => lastLoads.get(exerciseKey(name))?.kg.toString().replace('.', ',') ?? '';
+  const [weights, setWeights] = useState<Record<string, string>>(() =>
+    Object.fromEntries(exercises.map((ex) => [ex.id, lastKgText(ex.name)])));
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+  // Se o histórico atualizar (ex.: acabou de responder outro treino), preenche o que o atleta ainda não mexeu
+  useEffect(() => {
+    setWeights((w) => Object.fromEntries(exercises.map((ex) => [ex.id, touched[ex.id] ? w[ex.id] ?? '' : lastKgText(ex.name)])));
+  }, [lastLoads]);
+  const [repsDone, setRepsDone] = useState<Record<string, string>>({});
   const [rpe, setRpe] = useState<number | null>(null);
   const [psr, setPsr] = useState<number | null>(null);
   const [minutes, setMinutes] = useState('');
@@ -177,6 +208,19 @@ const FeedbackForm: React.FC<{
   const [error, setError] = useState('');
 
   const minutesNumber = Number(minutes);
+  const parseKg = (v: string) => Number(v.trim().replace(',', '.'));
+
+  // Só entram os exercícios em que o peso ou as repetições mudaram
+  const gymLoads: GymLoad[] = exercises.flatMap((ex) => {
+    const raw = (weights[ex.id] ?? '').trim();
+    if (!raw) return [];
+    const kg = parseKg(raw);
+    const reps = (repsDone[ex.id] ?? '').trim();
+    const last = lastLoads.get(exerciseKey(ex.name));
+    const changed = !last || last.kg !== kg || (!!reps && reps !== ex.reps);
+    return changed ? [{ name: ex.name.trim(), kg, ...(reps && reps !== ex.reps ? { reps } : {}) }] : [];
+  });
+  const filledCount = exercises.filter((ex) => (weights[ex.id] ?? '').trim()).length;
 
   const validate = () => {
     if (completed === null) return 'Diga se você fez ou não fez este treino.';
@@ -186,6 +230,12 @@ const FeedbackForm: React.FC<{
       if (!Number.isInteger(minutesNumber) || minutesNumber < 1 || minutesNumber > 600) {
         return 'Informe quantos minutos você treinou (entre 1 e 600).';
       }
+      const badWeight = exercises.find((ex) => {
+        const raw = (weights[ex.id] ?? '').trim();
+        const kg = parseKg(raw);
+        return raw && (!Number.isFinite(kg) || kg < 0 || kg > MAX_KG);
+      });
+      if (badWeight) return `Peso inválido em "${badWeight.name}" (use kg, de 0 a ${MAX_KG}).`;
     } else if (!skipReason) {
       return 'Escolha o motivo de não ter feito o treino.';
     }
@@ -210,6 +260,7 @@ const FeedbackForm: React.FC<{
       notes,
       skipReason,
       skipNote,
+      gymLoads,
     });
     setIsSending(false);
     setConfirming(false);
@@ -225,6 +276,7 @@ const FeedbackForm: React.FC<{
         ['Recuperação (PSR)', String(psr)],
         ['Duração', `${minutesNumber} min`],
         ['Carga', String((rpe ?? 0) * minutesNumber)],
+        ...(exercises.length ? [['Pesos', filledCount ? `${filledCount} exercício(s) · ${gymLoads.length} com peso novo` : 'não informados'] as [string, string]] : []),
         ['Comentário', notes ? 'preenchido' : '—'],
       ]
     : [
@@ -273,6 +325,49 @@ const FeedbackForm: React.FC<{
               )}
             </div>
           </div>
+
+          {exercises.length > 0 && (
+            <div className="space-y-3">
+              <p className={labelClass}>Pesos usados (opcional)</p>
+              <p className="text-[12px] text-slate-400">
+                Cada campo já vem com o peso da última vez. Se usou o mesmo, não mexa: ele não é salvo de novo.
+                Repetições: só preencha se fez diferente do previsto.
+              </p>
+              <ul className="space-y-2">
+                {exercises.map((ex) => {
+                  const last = lastLoads.get(exerciseKey(ex.name));
+                  return (
+                    <li key={ex.id} className="flex flex-wrap items-center gap-2 p-2 rounded-xl bg-white/[0.03] border border-white/5">
+                      <span className="flex-1 min-w-[140px] text-sm font-bold text-white">{ex.name}</span>
+                      <label className="flex items-center gap-1 text-[12px] text-slate-400">
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          value={weights[ex.id] ?? ''}
+                          onChange={(e) => { setTouched((t) => ({ ...t, [ex.id]: true })); setWeights((w) => ({ ...w, [ex.id]: e.target.value.replace(/[^\d.,]/g, '') })); }}
+                          placeholder="0"
+                          aria-label={`Peso em kg - ${ex.name}`}
+                          className="w-20 p-2 bg-white border border-slate-200 rounded-lg font-black text-black text-sm text-right"
+                        />
+                        kg
+                      </label>
+                      <input
+                        type="text"
+                        value={repsDone[ex.id] ?? ''}
+                        onChange={(e) => setRepsDone((r) => ({ ...r, [ex.id]: e.target.value }))}
+                        placeholder={ex.reps ? `reps: ${ex.reps}` : 'reps'}
+                        aria-label={`Repetições feitas - ${ex.name}`}
+                        className="w-24 p-2 bg-white border border-slate-200 rounded-lg font-bold text-black text-sm"
+                      />
+                      <span className="w-full md:w-auto text-[12px] text-slate-500">
+                        {last ? `Última vez: ${formatKg(last.kg)} (${formatDateBr(last.date)})` : 'Primeira vez'}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
         </div>
       )}
 
@@ -346,9 +441,10 @@ const SessionCard: React.FC<{
   date: string;
   athleteId: string;
   answer?: SessionFeedback;
+  history: SessionFeedback[];
   contentOpenByDefault: boolean;
   onSent: (message: string) => void;
-}> = ({ plan, date, athleteId, answer, contentOpenByDefault, onSent }) => {
+}> = ({ plan, date, athleteId, answer, history, contentOpenByDefault, onSent }) => {
   const [showContent, setShowContent] = useState(contentOpenByDefault);
   const Icon = KIND_ICON[plan.kind];
   const today = todayStr();
@@ -374,9 +470,9 @@ const SessionCard: React.FC<{
       {showContent && <SessionContent plan={plan} />}
 
       {answer ? (
-        <AnswerSummary answer={answer} />
+        <AnswerSummary answer={answer} plan={plan} history={history} />
       ) : canAnswer(date) ? (
-        <FeedbackForm plan={plan} date={date} athleteId={athleteId} onSent={onSent} />
+        <FeedbackForm plan={plan} date={date} athleteId={athleteId} history={history} onSent={onSent} />
       ) : date > today ? (
         <p className="text-xs text-slate-500">Você poderá responder no dia do treino.</p>
       ) : (
@@ -468,7 +564,7 @@ const AthleteTraining: React.FC<AthleteTrainingProps> = ({ athleteId, mode }) =>
           ) : (
             <ul className="space-y-4">
               {todaySessions.map((p) => (
-                <SessionCard key={`${p.id}-${today}`} plan={p} date={today} athleteId={athleteId} answer={answerOf(p.id, today)} contentOpenByDefault={false} onSent={handleSent} />
+                <SessionCard key={`${p.id}-${today}`} plan={p} date={today} athleteId={athleteId} history={feedback} answer={answerOf(p.id, today)} contentOpenByDefault={false} onSent={handleSent} />
               ))}
             </ul>
           )}
@@ -479,7 +575,7 @@ const AthleteTraining: React.FC<AthleteTrainingProps> = ({ athleteId, mode }) =>
             <p className="text-xs text-slate-400">Você pode responder os treinos de ontem até o fim de hoje.</p>
             <ul className="space-y-4">
               {pendingYesterday.map((p) => (
-                <SessionCard key={`${p.id}-${yesterday}`} plan={p} date={yesterday} athleteId={athleteId} contentOpenByDefault={false} onSent={handleSent} />
+                <SessionCard key={`${p.id}-${yesterday}`} plan={p} date={yesterday} athleteId={athleteId} history={feedback} contentOpenByDefault={false} onSent={handleSent} />
               ))}
             </ul>
           </section>
@@ -535,7 +631,7 @@ const AthleteTraining: React.FC<AthleteTrainingProps> = ({ athleteId, mode }) =>
         ) : (
           <ul className="space-y-4">
             {daySessions.map((p) => (
-              <SessionCard key={`${p.id}-${selectedDate}`} plan={p} date={selectedDate} athleteId={athleteId} answer={answerOf(p.id, selectedDate)} contentOpenByDefault onSent={handleSent} />
+              <SessionCard key={`${p.id}-${selectedDate}`} plan={p} date={selectedDate} athleteId={athleteId} history={feedback} answer={answerOf(p.id, selectedDate)} contentOpenByDefault onSent={handleSent} />
             ))}
           </ul>
         )}

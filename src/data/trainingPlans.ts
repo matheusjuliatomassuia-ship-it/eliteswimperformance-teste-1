@@ -67,8 +67,81 @@ export interface SessionFeedback {
   psr: number | null;
   actualMinutes: number | null;
   notes: string | null;
+  gymLoads: GymLoad[] | null; // academia: só os pesos que mudaram desde a última vez
   submittedAt: string;
 }
+
+// ── Pesos da academia ────────────────────────────────────────────────
+// Para não gravar repetido, a resposta guarda só os exercícios cujo peso
+// (ou repetições) mudou. Se o atleta usou o mesmo peso da última vez,
+// nada é gravado e a tela mostra o peso anterior como "igual à última vez".
+
+export interface GymLoad {
+  name: string;   // nome do exercício como estava no treino
+  kg: number;
+  reps?: string;  // só quando fez diferente do previsto
+}
+
+export const MAX_KG = 500;
+
+// "Supino  Reto" e "supino reto" são o mesmo exercício
+export const exerciseKey = (name: string) => name.trim().toLowerCase().replace(/\s+/g, ' ');
+
+export interface KnownLoad { kg: number; date: string }
+
+// Último peso de cada exercício do atleta antes de uma sessão
+export function lastLoadsBefore(
+  history: SessionFeedback[],
+  athleteId: string,
+  date: string,
+  submittedBefore?: string, // mesma data: só respostas enviadas antes desta ('*' = todas, para uma resposta nova)
+): Map<string, KnownLoad> {
+  const known = new Map<string, KnownLoad>();
+  history
+    .filter((f) => f.athleteId === athleteId && f.completed && f.gymLoads?.length)
+    .filter((f) => f.sessionDate < date || (f.sessionDate === date && !!submittedBefore && (submittedBefore === '*' || f.submittedAt < submittedBefore)))
+    .sort((a, b) => a.sessionDate.localeCompare(b.sessionDate) || a.submittedAt.localeCompare(b.submittedAt))
+    .forEach((f) => f.gymLoads!.forEach((l) => known.set(exerciseKey(l.name), { kg: l.kg, date: f.sessionDate })));
+  return known;
+}
+
+export interface ExerciseResult {
+  name: string;
+  kg: number | null;
+  reps: string;
+  previousKg: number | null; // peso da vez anterior (para mostrar a evolução)
+  same: boolean;             // não foi gravado: repetiu o peso da última vez
+}
+
+// Peso de cada exercício numa resposta já enviada
+export function exerciseResults(plan: TrainingPlan, answer: SessionFeedback, history: SessionFeedback[]): ExerciseResult[] {
+  const before = lastLoadsBefore(history, answer.athleteId, answer.sessionDate, answer.submittedAt);
+  return (plan.content.exercises ?? [])
+    .filter((ex) => ex.name.trim())
+    .map((ex) => {
+      const key = exerciseKey(ex.name);
+      const saved = answer.gymLoads?.find((l) => exerciseKey(l.name) === key);
+      const prev = before.get(key)?.kg ?? null;
+      return {
+        name: ex.name,
+        kg: saved ? saved.kg : prev,
+        reps: saved?.reps || ex.reps,
+        previousKg: prev,
+        same: !saved && prev != null,
+      };
+    });
+}
+
+// Mudanças de peso de um exercício ao longo do tempo (ex.: 30 → 35 → 40)
+export function loadHistory(history: SessionFeedback[], athleteId: string, name: string, untilDate: string) {
+  const key = exerciseKey(name);
+  return history
+    .filter((f) => f.athleteId === athleteId && f.completed && f.sessionDate <= untilDate)
+    .sort((a, b) => a.sessionDate.localeCompare(b.sessionDate) || a.submittedAt.localeCompare(b.submittedAt))
+    .flatMap((f) => (f.gymLoads ?? []).filter((l) => exerciseKey(l.name) === key).map((l) => ({ kg: l.kg, date: f.sessionDate })));
+}
+
+export const formatKg = (kg: number) => `${kg.toLocaleString('pt-BR')} kg`;
 
 // ── Datas (sempre no fuso do aparelho) ───────────────────────────────
 
@@ -286,6 +359,7 @@ const rowToFeedback = (r: any): SessionFeedback => ({
   psr: r.psr,
   actualMinutes: r.actual_minutes,
   notes: r.notes,
+  gymLoads: Array.isArray(r.gym_loads) ? r.gym_loads : null,
   submittedAt: r.submitted_at,
 });
 
@@ -311,6 +385,7 @@ export interface FeedbackInput {
   psr?: number | null;
   actualMinutes?: number | null;
   notes?: string | null;
+  gymLoads?: GymLoad[] | null;
 }
 
 export async function submitFeedback(
@@ -330,6 +405,7 @@ export async function submitFeedback(
       psr: f.completed ? f.psr ?? null : null,
       actual_minutes: f.completed ? f.actualMinutes ?? null : null,
       notes: f.notes || null,
+      gym_loads: f.completed && f.gymLoads?.length ? f.gymLoads : null,
     })
     .select('*')
     .single();
