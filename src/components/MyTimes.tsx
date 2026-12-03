@@ -3,7 +3,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { maskSwimTime, isValidSwimTime } from '../utils/swimTime';
 import { BrazilFlag, SPFlag } from './IndexFlags';
 import { fetchProfile } from '../auth';
-import { competitiveAge as ageFor } from '../utils/indexes';
+import { competitiveAge as ageFor, indexColumn, checkIndexes, INDEX_SEASON, MIN_AGE_FAP } from '../utils/indexes';
 import { 
   Trophy, Save, Waves, Activity, CheckCircle2, Calendar, Edit2, Zap, User, Info
 } from 'lucide-react';
@@ -93,30 +93,9 @@ const MyTimes: React.FC<MyTimesProps> = ({ data, onUpdate, userRole = 'Athlete',
     return getSubCategoryLabel(competitiveAge);
   }, [competitiveAge]);
 
-  const getIndexColumns = (org: 'CBDA' | 'FAP', age: number, season: 'INV' | 'VER') => {
-    if (org === 'CBDA') {
-      if (age <= 13) return season === 'INV' ? 0 : 1;
-      if (age === 14) return season === 'INV' ? 2 : 3;
-      if (age === 15) return season === 'INV' ? 4 : 5;
-      if (age === 16) return season === 'INV' ? 6 : 7;
-      if (age === 17) return 8;
-      if (age <= 19) return 9;
-      return activeCourse === Course.LCM ? 10 : 11;
-    } else {
-      if (age <= 11) return season === 'INV' ? 0 : 1;
-      if (age === 12) return season === 'INV' ? 2 : 3;
-      if (age === 13) return season === 'INV' ? 4 : 5;
-      if (age === 14) return season === 'INV' ? 6 : 7;
-      if (age === 15) return season === 'INV' ? 8 : 9;
-      if (age === 16) return season === 'INV' ? 10 : 11;
-      if (age === 17) return 12;
-      return 13;
-    }
-  };
-
   const checkIndexAchievement = (evt: string, pb: string) => {
     const isNeutral = !pb || pb === '--:--.--' || pb === '00:00.00' || pb.trim() === '';
-    if (isNeutral || !athlete) return { isNational: false, isRegional: false, targetCBDA: '', targetFAP: '' };
+    if (isNeutral || !athlete) return { isNational: false, isRegional: false, targetCBDA: '', targetFAP: '', elite: [] as string[] };
     
     const pbSec = timeToSeconds(pb);
     const gender = athlete.gender || 'M';
@@ -124,9 +103,9 @@ const MyTimes: React.FC<MyTimesProps> = ({ data, onUpdate, userRole = 'Athlete',
     let hasNational = false;
     let targetCBDA = '';
     const cbdaTimes = OFFICIAL_INDICES_DATA.CBDA?.[gender]?.[poolKey]?.[evt];
-    if (cbdaTimes) {
-      const colIdx = getIndexColumns('CBDA', competitiveAge, activeSeason);
-      targetCBDA = cbdaTimes[colIdx];
+    const cbdaCol = indexColumn('CBDA', competitiveAge, activeSeason, poolKey);
+    if (cbdaTimes && cbdaCol != null) {
+      targetCBDA = cbdaTimes[cbdaCol];
       if (targetCBDA && targetCBDA !== '---') {
         if (pbSec <= timeToSeconds(targetCBDA)) hasNational = true;
       }
@@ -135,15 +114,20 @@ const MyTimes: React.FC<MyTimesProps> = ({ data, onUpdate, userRole = 'Athlete',
     let hasRegional = false;
     let targetFAP = '';
     const fapTimes = OFFICIAL_INDICES_DATA.FAP?.[gender]?.[poolKey]?.[evt];
-    if (fapTimes) {
-      const colIdx = getIndexColumns('FAP', competitiveAge, activeSeason);
-      targetFAP = fapTimes[colIdx];
+    const fapCol = indexColumn('FAP', competitiveAge, activeSeason, poolKey);
+    if (fapTimes && fapCol != null) {
+      targetFAP = fapTimes[fapCol];
       if (targetFAP && targetFAP !== '---') {
         if (pbSec <= timeToSeconds(targetFAP)) hasRegional = true;
       }
     }
 
-    return { isNational: hasNational, isRegional: hasRegional, targetCBDA, targetFAP };
+    // Troféus Maria Lenk e José Finkel alcançados (do Infantil em diante)
+    const elite = checkIndexes(pb, evt, poolKey, gender, competitiveAge)
+      .filter((c) => c.meet && c.reached)
+      .map((c) => c.meet!);
+
+    return { isNational: hasNational, isRegional: hasRegional, targetCBDA, targetFAP, elite };
   };
 
   const handleUpdateRecord = (event: string, time: string) => {
@@ -197,7 +181,7 @@ const MyTimes: React.FC<MyTimesProps> = ({ data, onUpdate, userRole = 'Athlete',
         </div>
         <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
           <div className="flex flex-col items-center mr-4">
-            <span className="text-[12px] font-black text-slate-500 uppercase italic mb-1 tracking-widest">apenas para brasileiro</span>
+            <span className="text-[12px] font-black text-slate-500 uppercase italic mb-1 tracking-widest">Temporada</span>
             <div className="flex bg-slate-900 p-1 rounded-lg border border-white/5 shadow-inner">
               <button onClick={() => setActiveSeason('INV')} className={`px-4 py-1.5 text-[12px] font-black uppercase italic rounded-md transition-all ${activeSeason === 'INV' ? 'bg-sky-600 text-white shadow-lg shadow-sky-500/20' : 'text-slate-500 hover:text-slate-400'}`}>Inverno</button>
               <button onClick={() => setActiveSeason('VER')} className={`px-4 py-1.5 text-[12px] font-black uppercase italic rounded-md transition-all ${activeSeason === 'VER' ? 'bg-amber-600 text-white shadow-lg shadow-amber-500/20' : 'text-slate-500 hover:text-slate-400'}`}>Verão</button>
@@ -239,7 +223,7 @@ const MyTimes: React.FC<MyTimesProps> = ({ data, onUpdate, userRole = 'Athlete',
                         .map(event => {
                         const pbValue = currentPBs[event] || '--:--.--';
                         const isNeutralPB = !pbValue || pbValue === '--:--.--' || pbValue === '00:00.00' || pbValue.trim() === '';
-                        const { isNational, isRegional, targetCBDA, targetFAP } = checkIndexAchievement(event, pbValue);
+                        const { isNational, isRegional, targetCBDA, targetFAP, elite } = checkIndexAchievement(event, pbValue);
                         const isJustUpdated = lastUpdatedEvent === event;
 
                         return (
@@ -272,7 +256,12 @@ const MyTimes: React.FC<MyTimesProps> = ({ data, onUpdate, userRole = 'Athlete',
                                          {isNational && <BrazilFlag />}
                                          {isRegional && <SPFlag />}
                                       </div>
-                                      {!isNational && !isRegional ? (
+                                      {elite.length > 0 && (
+                                         <span className="text-[12px] font-black text-amber-300 uppercase">{elite.join(' · ')}</span>
+                                      )}
+                                      {competitiveAge < MIN_AGE_FAP ? (
+                                         <span className="text-[12px] font-bold text-slate-500 uppercase italic">Sem índice na categoria</span>
+                                      ) : !isNational && !isRegional && elite.length === 0 ? (
                                          <div className="flex flex-col items-end">
                                             <span className="text-[12px] font-bold text-slate-400 uppercase italic">Sem índice ainda</span>
                                             <span className="text-[12px] text-slate-500 font-mono">Meta: {targetFAP || targetCBDA || '---'}</span>
@@ -311,7 +300,7 @@ const MyTimes: React.FC<MyTimesProps> = ({ data, onUpdate, userRole = 'Athlete',
          <div className="flex items-start gap-3 bg-primary/5 p-4 rounded-xl border border-primary/10">
             <Info size={14} className="text-primary mt-0.5" />
             <p className="text-[12px] text-slate-400 leading-relaxed">
-               Os índices são da categoria <b>{currentCategoryLabel}</b> do atleta selecionado (pela data de nascimento ou, sem ela, pela categoria do Perfil). A bandeira aparece quando o melhor tempo alcança o índice; sem índice, mostra a meta da federação paulista.
+               Os índices são da categoria <b>{currentCategoryLabel}</b> do atleta selecionado (pela data de nascimento ou, sem ela, pela categoria do Perfil). A bandeira aparece quando o melhor tempo alcança o índice; sem índice, mostra a meta da federação paulista. Índices da {INDEX_SEASON}. Petiz tem só o Paulista; Pré-Mirim e Mirim não têm índice; do Infantil em diante também valem os Troféus Maria Lenk e José Finkel.
             </p>
          </div>
       </div>

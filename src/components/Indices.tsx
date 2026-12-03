@@ -1,6 +1,7 @@
 
 import React, { useState, useMemo } from 'react';
 import { OFFICIAL_INDICES_DATA } from '../../constants/indicesData';
+import { INDEX_SEASON } from '../utils/indexes';
 import { Table as TableIcon, Award, Calendar, CheckCircle2, Waves, Anchor } from 'lucide-react';
 
 const CBDA_COLS_METADATA = [
@@ -156,7 +157,7 @@ const Indices: React.FC = () => {
               </h3>
            </div>
            <span className="text-[12px] font-black text-white/40 italic uppercase tracking-widest flex items-center gap-2">
-             <CheckCircle2 size={10}/> Base de Dados Sincronizada 2025
+             <CheckCircle2 size={10}/> {INDEX_SEASON}
            </span>
         </div>
 

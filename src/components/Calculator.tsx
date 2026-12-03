@@ -3,6 +3,7 @@ import React, { useState, useMemo } from 'react';
 import { maskSwimTime, isValidSwimTime } from '../utils/swimTime';
 import { timeToSeconds } from '../../constants';
 import { OFFICIAL_INDICES_DATA } from '../../constants/indicesData';
+import { INDEX_SEASON, ELITE_MEETS } from '../utils/indexes';
 import { Timer, Target, CheckCircle2, AlertCircle } from 'lucide-react';
 
 const Calculator: React.FC = () => {
@@ -13,9 +14,10 @@ const Calculator: React.FC = () => {
   const [userTime, setUserTime] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('JUVENIL 2');
 
-  const categories = [
-    { label: "PETIZ 1", cbdaIdx: { INVERNO: 0, VERAO: 0 }, fapIdx: { INVERNO: 0, VERAO: 1 } },
-    { label: "PETIZ 2", cbdaIdx: { INVERNO: 0, VERAO: 0 }, fapIdx: { INVERNO: 2, VERAO: 3 } },
+  const categories: { label: string; cbdaIdx: { INVERNO: number; VERAO: number } | null; fapIdx: { INVERNO: number; VERAO: number } }[] = [
+    // Petiz não tem índice Brasileiro (CBDA), só o Paulista
+    { label: "PETIZ 1", cbdaIdx: null, fapIdx: { INVERNO: 0, VERAO: 1 } },
+    { label: "PETIZ 2", cbdaIdx: null, fapIdx: { INVERNO: 2, VERAO: 3 } },
     { label: "INFANTIL 1", cbdaIdx: { INVERNO: 0, VERAO: 1 }, fapIdx: { INVERNO: 4, VERAO: 5 } },
     { label: "INFANTIL 2", cbdaIdx: { INVERNO: 2, VERAO: 3 }, fapIdx: { INVERNO: 6, VERAO: 7 } },
     { label: "JUVENIL 1", cbdaIdx: { INVERNO: 4, VERAO: 5 }, fapIdx: { INVERNO: 8, VERAO: 9 } },
@@ -40,12 +42,16 @@ const Calculator: React.FC = () => {
       return { status: diff <= 0 ? 'achieved' : 'missed', diff: diff, time: target };
     };
 
-    const cbdaTargetIdx = season === 'INVERNO' ? catData.cbdaIdx.INVERNO : catData.cbdaIdx.VERAO;
+    const cbdaTargetIdx = catData.cbdaIdx ? (season === 'INVERNO' ? catData.cbdaIdx.INVERNO : catData.cbdaIdx.VERAO) : null;
     const fapTargetIdx = season === 'INVERNO' ? catData.fapIdx.INVERNO : catData.fapIdx.VERAO;
 
     return {
-      nacional: calcStatus(cbdaTimes ? cbdaTimes[cbdaTargetIdx] : ''),
-      estadual: calcStatus(fapTimes ? fapTimes[fapTargetIdx] : '')
+      nacional: calcStatus(cbdaTimes && cbdaTargetIdx != null ? cbdaTimes[cbdaTargetIdx] : ''),
+      estadual: calcStatus(fapTimes ? fapTimes[fapTargetIdx] : ''),
+      // Troféus Maria Lenk e José Finkel: do Infantil em diante (Petiz não tem)
+      elite: catData.cbdaIdx
+        ? ELITE_MEETS.map((m) => ({ name: m.name, ...calcStatus(cbdaTimes ? cbdaTimes[m.col] : '') }))
+        : [],
     };
   }, [event, gender, course, season, userTime, selectedCategory]);
 
@@ -55,7 +61,8 @@ const Calculator: React.FC = () => {
         <div className="flex items-center gap-4 mb-8">
           <div className={`p-3 text-white rounded-2xl shadow-lg ${gender === 'F' ? 'bg-pink-500' : 'bg-primary'}`}><Target size={28} /></div>
           <div>
-            <h2 className="text-2xl font-black text-white italic uppercase tracking-widest leading-none">Simulador de Metas 2025</h2>
+            <h2 className="text-2xl font-black text-white italic uppercase tracking-widest leading-none">Simulador de Metas</h2>
+            <p className="text-[12px] text-slate-400 mt-1">{INDEX_SEASON}</p>
             <p className="text-[12px] text-slate-400 font-mono uppercase mt-2 italic tracking-[0.2em]">Cálculo em Tempo Real vs Índices Oficiais</p>
           </div>
         </div>
@@ -113,6 +120,8 @@ const Calculator: React.FC = () => {
              <h4 className="text-xl font-black text-white italic uppercase tracking-tighter">Índice Alvo: {results.nacional.time}</h4>
              {results.nacional.status === 'achieved' ? (
                 <div className="text-success font-black text-sm mt-4 flex items-center gap-2 italic animate-pulse"><CheckCircle2 size={16}/> MARCA ATINGIDA</div>
+             ) : results.nacional.status === 'n/a' ? (
+                <div className="text-slate-400 font-bold text-sm mt-4">{selectedCategory.startsWith('PETIZ') ? 'Petiz não tem índice Brasileiro (só o Paulista).' : 'Sem índice para esta prova.'}</div>
              ) : (
                 <div className="text-danger font-black text-sm mt-4 flex items-center gap-2 italic"><AlertCircle size={16}/> FALTAM {results.nacional.diff.toFixed(2)}s</div>
              )}
@@ -122,10 +131,25 @@ const Calculator: React.FC = () => {
              <h4 className="text-xl font-black text-white italic uppercase tracking-tighter">Índice Alvo: {results.estadual.time}</h4>
              {results.estadual.status === 'achieved' ? (
                 <div className={`${gender === 'F' ? 'text-pink-400' : 'text-primary'} font-black text-sm mt-4 flex items-center gap-2 italic animate-pulse`}><CheckCircle2 size={16}/> MARCA ATINGIDA</div>
+             ) : results.estadual.status === 'n/a' ? (
+                <div className="text-slate-400 font-bold text-sm mt-4">Sem índice para esta prova.</div>
              ) : (
                 <div className="text-danger font-black text-sm mt-4 flex items-center gap-2 italic"><AlertCircle size={16}/> FALTAM {results.estadual.diff.toFixed(2)}s</div>
              )}
           </div>
+          {results.elite.map((m) => (
+            <div key={m.name} className={`p-6 rounded-3xl border-t-4 shadow-xl flex flex-col ${m.status === 'achieved' ? 'bg-amber-400/5 border-amber-400' : 'bg-slate-900 border-slate-700 opacity-80'}`}>
+              <span className="text-[12px] font-black text-slate-500 uppercase tracking-widest block mb-1">Troféu {m.name} (ano todo)</span>
+              <h4 className="text-lg font-black text-white italic uppercase tracking-tighter">Índice Alvo: {m.time}</h4>
+              {m.status === 'achieved' ? (
+                <div className="text-amber-300 font-black text-sm mt-3 flex items-center gap-2 italic"><CheckCircle2 size={16}/> MARCA ATINGIDA</div>
+              ) : m.status === 'n/a' ? (
+                <div className="text-slate-400 font-bold text-sm mt-3">Sem índice para esta prova.</div>
+              ) : (
+                <div className="text-danger font-black text-sm mt-3 flex items-center gap-2 italic"><AlertCircle size={16}/> FALTAM {m.diff.toFixed(2)}s</div>
+              )}
+            </div>
+          ))}
         </div>
       )}
     </div>

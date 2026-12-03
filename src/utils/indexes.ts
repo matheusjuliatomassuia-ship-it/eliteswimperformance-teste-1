@@ -14,6 +14,7 @@ export interface IndexCheck {
   target: string;      // tempo do índice (00:58.20)
   reached: boolean;
   diff: number;        // segundos: negativo = abaixo do índice (alcançou)
+  meet?: string;       // Troféus Maria Lenk / José Finkel (índice aberto, sem categoria)
 }
 
 const CATEGORY_AGE: [RegExp, number][] = [
@@ -31,15 +32,37 @@ export function competitiveAge(birthDate?: string, category?: string): number {
   return ageInSeason(birthDate) ?? 16;
 }
 
-function column(org: 'CBDA' | 'FAP', age: number, season: 'INV' | 'VER', pool: PoolKey): number {
+// Tabela da temporada 2026 (Brasileiro = CBDA; Paulista = FAP), conferida pelo técnico.
+export const INDEX_SEASON = 'Temporada 2026 · CBDA e FAP';
+
+// Quem tem índice (regra confirmada pelo técnico em 03/12/2026):
+//   Pré-Mirim e Mirim (até 10 anos): não têm campeonato, sem índice;
+//   Petiz (11 e 12): só o Paulista (FAP);
+//   Infantil em diante (13+): Brasileiro (CBDA) da categoria, Paulista e também os
+//   Troféus Maria Lenk e José Finkel (índices abertos, valem para qualquer idade a partir do Infantil).
+//   O Sênior não tem Brasileiro de categoria: usa o Paulista do Júnior 2 (mesmo índice) e Lenk/Finkel.
+export const MIN_AGE_FAP = 11;
+export const MIN_AGE_CBDA = 13;
+export const SENIOR_AGE = 20;
+
+// Colunas dos Troféus na tabela da CBDA
+export const ELITE_MEETS = [
+  { name: 'Maria Lenk', short: 'LENK', col: 10 },
+  { name: 'José Finkel', short: 'FINKEL', col: 11 },
+];
+
+// Coluna da tabela de índices; null = essa federação não tem índice para a idade
+export function indexColumn(org: 'CBDA' | 'FAP', age: number, season: 'INV' | 'VER', pool: PoolKey): number | null {
+  if (org === 'CBDA' && age < MIN_AGE_CBDA) return null;
+  if (org === 'FAP' && age < MIN_AGE_FAP) return null;
   if (org === 'CBDA') {
     if (age <= 13) return season === 'INV' ? 0 : 1;
     if (age === 14) return season === 'INV' ? 2 : 3;
     if (age === 15) return season === 'INV' ? 4 : 5;
     if (age === 16) return season === 'INV' ? 6 : 7;
     if (age === 17) return 8;
-    if (age <= 19) return 9;
-    return pool === '50m' ? 10 : 11;
+    if (age < SENIOR_AGE) return 9;
+    return null; // Sênior: só Lenk e Finkel (ver ELITE_MEETS)
   }
   if (age <= 11) return season === 'INV' ? 0 : 1;
   if (age === 12) return season === 'INV' ? 2 : 3;
@@ -60,8 +83,9 @@ export function checkIndexes(time: string, event: string, pool: PoolKey, gender:
   (['FAP', 'CBDA'] as const).forEach((org) => {
     const row: string[] | undefined = OFFICIAL_INDICES_DATA[org]?.[gender]?.[pool]?.[event];
     if (!row) return;
-    const inv = column(org, age, 'INV', pool);
-    const ver = column(org, age, 'VER', pool);
+    const inv = indexColumn(org, age, 'INV', pool);
+    const ver = indexColumn(org, age, 'VER', pool);
+    if (inv == null || ver == null) return; // sem índice dessa federação para a idade
     const cols: [Season, number][] = inv === ver ? [['ANUAL', inv]] : [['INV', inv], ['VER', ver]];
     cols.forEach(([season, col]) => {
       const target = row[col];
@@ -70,6 +94,16 @@ export function checkIndexes(time: string, event: string, pool: PoolKey, gender:
       result.push({ org, season, target, reached: diff <= 0, diff });
     });
   });
+  // Troféus Maria Lenk e José Finkel: do Infantil em diante
+  const cbdaRow: string[] | undefined = OFFICIAL_INDICES_DATA.CBDA?.[gender]?.[pool]?.[event];
+  if (cbdaRow && age >= MIN_AGE_CBDA) {
+    ELITE_MEETS.forEach((m) => {
+      const target = cbdaRow[m.col];
+      if (!target || target === '---') return;
+      const diff = Math.round((seconds - timeToSeconds(target)) * 100) / 100;
+      result.push({ org: 'CBDA', season: 'ANUAL', target, reached: diff <= 0, diff, meet: m.name });
+    });
+  }
   return result;
 }
 

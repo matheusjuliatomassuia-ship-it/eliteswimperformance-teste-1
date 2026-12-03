@@ -1,5 +1,5 @@
 import React from 'react';
-import { checkIndexes, competitiveAge, categoryLabel, PoolKey, SEASON_LABEL } from '../utils/indexes';
+import { checkIndexes, competitiveAge, categoryLabel, PoolKey, SEASON_LABEL, INDEX_SEASON, MIN_AGE_FAP } from '../utils/indexes';
 
 // Bandeiras desenhadas com CSS (Brasil = índice CBDA, São Paulo = índice FAP)
 export const BrazilFlag: React.FC = () => (
@@ -34,6 +34,9 @@ export const IndexPanel: React.FC<IndexPanelProps> = ({ time, event, pool, athle
   if (!athlete) return null;
   const age = competitiveAge(athlete.birthDate, athlete.category);
   const checks = checkIndexes(time, event, pool, athlete.gender || 'M', age);
+  if (age < MIN_AGE_FAP) {
+    return <p className="text-[12px] text-slate-500">{categoryLabel(age)} não tem índice (a categoria não tem campeonato).</p>;
+  }
   if (checks.length === 0) {
     return <p className="text-[12px] text-slate-500">Sem índice cadastrado para esta prova na categoria {categoryLabel(age)} (piscina {pool}).</p>;
   }
@@ -42,12 +45,13 @@ export const IndexPanel: React.FC<IndexPanelProps> = ({ time, event, pool, athle
       <p className="text-[12px] font-black text-slate-400 uppercase tracking-widest">
         Índices · {categoryLabel(age)} · piscina {pool}
       </p>
+      <p className="text-[12px] text-slate-500">{INDEX_SEASON}</p>
       <ul className="space-y-1">
         {checks.map((c) => (
-          <li key={`${c.org}-${c.season}`} className="flex items-center gap-2 text-[13px]">
+          <li key={`${c.org}-${c.season}-${c.meet ?? ''}`} className="flex items-center gap-2 text-[13px]">
             {c.org === 'CBDA' ? <BrazilFlag /> : <SPFlag />}
             <span className="text-slate-300">
-              {c.org === 'CBDA' ? 'Brasileiro' : 'Paulista'} ({SEASON_LABEL[c.season]}) <span className="font-mono text-slate-400">{c.target}</span>
+              {c.meet ? `Troféu ${c.meet}` : `${c.org === 'CBDA' ? 'Brasileiro' : 'Paulista'} (${SEASON_LABEL[c.season]})`} <span className="font-mono text-slate-400">{c.target}</span>
             </span>
             {c.reached ? (
               <span className="font-black text-emerald-300">✓ alcança</span>
