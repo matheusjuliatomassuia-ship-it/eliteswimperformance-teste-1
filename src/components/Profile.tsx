@@ -153,7 +153,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
         <div className="text-center md:text-left flex-1 relative z-10 min-w-0">
           <div className="flex flex-col md:flex-row md:items-center gap-3 mb-2">
             <h2 className="text-3xl font-black text-white italic uppercase tracking-tighter neon-text break-words">{user.name}</h2>
-            <span className="px-4 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest bg-primary text-white border border-primary/30 w-fit mx-auto md:mx-0 italic shadow-lg flex-shrink-0">
+            <span className="px-4 py-1 rounded-lg text-[12px] font-black uppercase tracking-widest bg-primary text-white border border-primary/30 w-fit mx-auto md:mx-0 italic shadow-lg flex-shrink-0">
               {user.role === 'Coach' ? 'COACH' : 'ATLETA'}
             </span>
           </div>
@@ -162,21 +162,21 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
             {user.club && (
               <div className="flex items-center gap-2 px-4 py-2 bg-white/5 rounded-xl border border-white/10 shadow-sm">
                 <Award size={16} className="text-primary" />
-                <span className="text-[10px] font-black text-slate-300 uppercase italic tracking-widest break-words">{user.club}</span>
+                <span className="text-[12px] font-black text-slate-300 uppercase italic tracking-widest break-words">{user.club}</span>
               </div>
             )}
             
             {(user.state || user.country) && (
               <div className="flex items-center gap-2 px-4 py-2 bg-white/5 rounded-xl border border-white/10 shadow-sm">
                 <MapPin size={16} className="text-danger" />
-                <span className="text-[10px] font-black text-slate-300 uppercase italic tracking-widest">
+                <span className="text-[12px] font-black text-slate-300 uppercase italic tracking-widest">
                   {user.state}{user.state && user.country ? ', ' : ''}{user.country}
                 </span>
               </div>
             )}
           </div>
         </div>
-        <button onClick={onLogout} className="bg-danger/10 text-danger border border-danger/20 hover:bg-danger hover:text-white px-8 py-3 rounded-xl font-black text-[10px] uppercase tracking-widest transition-all shadow-lg italic flex items-center gap-2 flex-shrink-0"><LogOut size={16} /> Logout</button>
+        <button onClick={onLogout} className="bg-danger/10 text-danger border border-danger/20 hover:bg-danger hover:text-white px-8 py-3 rounded-xl font-black text-[12px] uppercase tracking-widest transition-all shadow-lg italic flex items-center gap-2 flex-shrink-0"><LogOut size={16} /> Logout</button>
       </div>
 
       {/* Equipes: o atleta entra com o código de convite do técnico (o vínculo por e-mail saiu) */}
@@ -194,17 +194,17 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
         <form onSubmit={handleSaveProfile} className="space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Nome Completo</label>
+              <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Nome Completo</label>
               <input type="text" name="name" value={formData.name} onChange={handleChange} className="w-full p-4 bg-white border border-slate-200 rounded-xl font-bold text-black outline-none focus:ring-2 focus:ring-primary shadow-sm transition-all" />
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Email de Acesso</label>
+              <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Email de Acesso</label>
               <input type="email" name="email" value={formData.email} readOnly title="O e-mail de acesso não pode ser alterado por aqui." className="w-full p-4 bg-slate-200 cursor-not-allowed border border-slate-200 rounded-xl font-bold text-black outline-none focus:ring-2 focus:ring-primary shadow-sm transition-all" />
             </div>
             
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Clube / Equipe</label>
+              <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Clube / Equipe</label>
               <input 
                 type="text" 
                 name="club" 
@@ -219,7 +219,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
               const cat = athleteCategory(formData.birthDate, user.category);
               return (
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Categoria ({seasonYear()})</label>
+                  <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Categoria ({seasonYear()})</label>
                   <div className="w-full p-4 bg-slate-100 border border-slate-200 rounded-xl font-bold text-black">
                     {cat ? cat.name : <span className="text-slate-500 font-normal">Informe a data de nascimento</span>}
                   </div>
@@ -233,7 +233,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
             })()}
 
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Estado</label>
+              <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Estado</label>
               <input 
                 type="text" 
                 name="state" 
@@ -245,7 +245,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">País</label>
+              <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">País</label>
               <input 
                 type="text" 
                 name="country" 
@@ -257,7 +257,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Data de Nascimento</label>
+              <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Data de Nascimento</label>
               <input 
                 type="date" 
                 name="birthDate" 
@@ -268,7 +268,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Gênero</label>
+              <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Gênero</label>
               <select 
                 name="gender" 
                 value={formData.gender} 
@@ -284,7 +284,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
           <div className="pt-8 border-t border-white/5">
             <button 
               type="submit" 
-              className="bg-primary text-white font-black py-4 px-10 rounded-xl hover:brightness-110 transition-all uppercase tracking-widest text-[11px] italic shadow-2xl flex items-center justify-center gap-3 active:scale-95"
+              className="bg-primary text-white font-black py-4 px-10 rounded-xl hover:brightness-110 transition-all uppercase tracking-widest text-[12px] italic shadow-2xl flex items-center justify-center gap-3 active:scale-95"
             >
               <FileText size={18} /> Consolidar Registros
             </button>
@@ -303,7 +303,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <div className="space-y-2">
-            <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Senha Atual</label>
+            <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Senha Atual</label>
             <div className="relative">
               <input 
                 type={showPasswords ? "text" : "password"} 
@@ -323,7 +323,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
             </div>
           </div>
           <div className="space-y-2">
-            <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Nova Senha</label>
+            <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Nova Senha</label>
             <div className="relative">
               <input 
                 type={showPasswords ? "text" : "password"} 
@@ -343,7 +343,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
             </div>
           </div>
           <div className="space-y-2">
-            <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Confirmar Senha</label>
+            <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Confirmar Senha</label>
             <div className="relative">
               <input 
                 type={showPasswords ? "text" : "password"} 
@@ -367,7 +367,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
         <div className="pt-8 border-t border-white/5">
           <button 
             onClick={handleUpdatePassword}
-            className="bg-primary text-white font-black py-4 px-10 rounded-xl hover:brightness-110 transition-all uppercase tracking-widest text-[11px] italic shadow-2xl flex items-center justify-center gap-3 active:scale-95"
+            className="bg-primary text-white font-black py-4 px-10 rounded-xl hover:brightness-110 transition-all uppercase tracking-widest text-[12px] italic shadow-2xl flex items-center justify-center gap-3 active:scale-95"
           >
             <FileText size={18} /> Consolidar Registros
           </button>

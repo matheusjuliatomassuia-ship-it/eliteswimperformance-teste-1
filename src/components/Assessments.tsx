@@ -103,7 +103,7 @@ const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athlet
         {isCoach && viewState === 'list' && (
           <div className="flex gap-4 w-full md:w-auto">
              <div className="flex flex-col flex-1">
-                <span className="text-[10px] font-black text-slate-400 uppercase ml-1 mb-1">Escolher Atleta</span>
+                <span className="text-[12px] font-black text-slate-400 uppercase ml-1 mb-1">Escolher Atleta</span>
                 <select 
                   value={selectedAthleteId}
                   onChange={(e) => setSelectedAthleteId(e.target.value)}
@@ -147,7 +147,7 @@ const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athlet
                 </div>
                 <div>
                    <h3 className="font-bold uppercase tracking-widest text-xs">Avaliando: {athletes.find(a => a.id === selectedAthleteId)?.name}</h3>
-                   <p className="text-[10px] text-slate-400">Entrada de telemetria física</p>
+                   <p className="text-[12px] text-slate-400">Entrada de telemetria física</p>
                 </div>
               </div>
               <input 
@@ -219,7 +219,7 @@ const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athlet
                  <div className="grid grid-cols-2 gap-3">
                     {Object.keys(form.skinfolds!).map((fold) => (
                       <div key={fold}>
-                        <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">{fold}</label>
+                        <label className="block text-[12px] font-bold text-slate-400 uppercase mb-1">{fold}</label>
                         <input 
                           type="number" 
                           step="0.1"
@@ -235,7 +235,7 @@ const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athlet
                     ))}
                  </div>
                  <div className="mt-6 p-4 bg-emerald-500/10 rounded-lg border border-emerald-500/30">
-                    <span className="block text-[10px] font-bold text-emerald-600 uppercase">Somatório Σ 9 dobras</span>
+                    <span className="block text-[12px] font-bold text-emerald-600 uppercase">Somatório Σ 9 dobras</span>
                     <span className="text-2xl font-black text-emerald-300 font-mono">{sumSkinfolds(form.skinfolds!)} mm</span>
                  </div>
               </div>
@@ -255,34 +255,34 @@ const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athlet
                <div className="p-4 bg-slate-900/60 border-b border-white/10 flex justify-between items-center">
                   <h3 className="font-bold text-white text-sm uppercase italic">Resumo Técnico ({formatDateBr(filteredAssessments[0].date)})</h3>
                   <div className="flex items-center gap-2">
-                     <span className="text-[10px] font-black text-slate-400 uppercase">Atleta: {athletes.find(a => a.id === athleteIdToFilter)?.name}</span>
+                     <span className="text-[12px] font-black text-slate-400 uppercase">Atleta: {athletes.find(a => a.id === athleteIdToFilter)?.name}</span>
                      <TrendingUp size={18} className="text-primary" />
                   </div>
                </div>
                
                <div className="p-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
                   <div className="text-center p-4 rounded-lg bg-slate-900/60 border border-white/5">
-                    <span className="block text-[10px] text-slate-400 font-bold uppercase mb-1">Flex (Wells)</span>
+                    <span className="block text-[12px] text-slate-400 font-bold uppercase mb-1">Flex (Wells)</span>
                     <span className="text-xl font-black text-white font-mono">{filteredAssessments[0].wellsBench}cm</span>
                   </div>
                   <div className="text-center p-4 rounded-lg bg-slate-900/60 border border-white/5">
-                    <span className="block text-[10px] text-slate-400 font-bold uppercase mb-1">Res. (T12)</span>
+                    <span className="block text-[12px] text-slate-400 font-bold uppercase mb-1">Res. (T12)</span>
                     <span className="text-xl font-black text-primary font-mono">{filteredAssessments[0].t12Test}m</span>
                   </div>
                   <div className="text-center p-4 rounded-lg bg-slate-900/60 border border-white/5">
-                    <span className="block text-[10px] text-slate-400 font-bold uppercase mb-1">Lanç. MedBall</span>
+                    <span className="block text-[12px] text-slate-400 font-bold uppercase mb-1">Lanç. MedBall</span>
                     <span className="text-xl font-black text-amber-600 font-mono">{filteredAssessments[0].medBallThrow}m</span>
                   </div>
                   <div className="text-center p-4 rounded-lg bg-slate-900/60 border border-white/5">
-                    <span className="block text-[10px] text-slate-400 font-bold uppercase mb-1">Peso / Estatura</span>
+                    <span className="block text-[12px] text-slate-400 font-bold uppercase mb-1">Peso / Estatura</span>
                     <span className="text-sm font-black text-white font-mono">{filteredAssessments[0].weight}kg / {filteredAssessments[0].height}cm</span>
                   </div>
                   <div className="text-center p-4 rounded-lg bg-slate-900/60 border border-white/5">
-                    <span className="block text-[10px] text-slate-400 font-bold uppercase mb-1">Envergadura</span>
+                    <span className="block text-[12px] text-slate-400 font-bold uppercase mb-1">Envergadura</span>
                     <span className="text-xl font-black text-white font-mono">{filteredAssessments[0].wingspan}cm</span>
                   </div>
                   <div className="text-center p-4 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
-                    <span className="block text-[10px] text-emerald-600 font-bold uppercase mb-1">Σ Dobras</span>
+                    <span className="block text-[12px] text-emerald-600 font-bold uppercase mb-1">Σ Dobras</span>
                     <span className="text-xl font-black text-emerald-300 font-mono">{sumSkinfolds(filteredAssessments[0].skinfolds)}mm</span>
                   </div>
                </div>
@@ -292,19 +292,19 @@ const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athlet
           <div className="bg-surface rounded-xl border border-white/5 shadow-sm overflow-hidden">
              <div className="p-4 bg-surface border-b border-white/10 flex items-center justify-between">
                 <h3 className="font-bold text-white uppercase text-xs italic tracking-widest">Histórico de Performance</h3>
-                <span className="text-[10px] text-slate-400 font-mono">{filteredAssessments.length} Registros Arquivados</span>
+                <span className="text-[12px] text-slate-400 font-mono">{filteredAssessments.length} Registros Arquivados</span>
              </div>
              <div className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-white/5">
                    <thead className="bg-slate-900/60">
                       <tr>
-                        <th className="px-6 py-3 text-left text-[10px] font-black text-slate-400 uppercase tracking-widest">Data</th>
-                        <th className="px-6 py-3 text-center text-[10px] font-black text-slate-400 uppercase tracking-widest">Peso / Env.</th>
-                        <th className="px-6 py-3 text-center text-[10px] font-black text-slate-400 uppercase tracking-widest">Σ Dobras</th>
-                        <th className="px-6 py-3 text-center text-[10px] font-black text-slate-400 uppercase tracking-widest">Wells</th>
-                        <th className="px-6 py-3 text-center text-[10px] font-black text-slate-400 uppercase tracking-widest">T12</th>
-                        <th className="px-6 py-3 text-center text-[10px] font-black text-slate-400 uppercase tracking-widest">MedBall</th>
-                        {isCoach && <th className="px-6 py-3 text-right text-[10px] font-black text-slate-400 uppercase tracking-widest">Ação</th>}
+                        <th className="px-6 py-3 text-left text-[12px] font-black text-slate-400 uppercase tracking-widest">Data</th>
+                        <th className="px-6 py-3 text-center text-[12px] font-black text-slate-400 uppercase tracking-widest">Peso / Env.</th>
+                        <th className="px-6 py-3 text-center text-[12px] font-black text-slate-400 uppercase tracking-widest">Σ Dobras</th>
+                        <th className="px-6 py-3 text-center text-[12px] font-black text-slate-400 uppercase tracking-widest">Wells</th>
+                        <th className="px-6 py-3 text-center text-[12px] font-black text-slate-400 uppercase tracking-widest">T12</th>
+                        <th className="px-6 py-3 text-center text-[12px] font-black text-slate-400 uppercase tracking-widest">MedBall</th>
+                        {isCoach && <th className="px-6 py-3 text-right text-[12px] font-black text-slate-400 uppercase tracking-widest">Ação</th>}
                       </tr>
                    </thead>
                    <tbody className="divide-y divide-white/5 bg-surface">

@@ -495,7 +495,7 @@ const TeamChat: React.FC<TeamChatProps> = ({ messages, onUpdateMessages, current
                 {!editingContactId && (
                   <div className="flex items-center justify-between mt-1">
                     <p className="text-xs text-slate-500 truncate max-w-[120px]">{contact.role}</p>
-                    <span className="text-[10px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded border border-slate-200 font-mono">
+                    <span className="text-[12px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded border border-slate-200 font-mono">
                       #{contact.id.length > 8 ? contact.id.slice(0, 8) + '...' : contact.id}
                     </span>
                   </div>
@@ -659,7 +659,7 @@ const TeamChat: React.FC<TeamChatProps> = ({ messages, onUpdateMessages, current
                         </>
                       )}
                       
-                      <p className={`text-[10px] mt-1 text-right ${isMe ? 'text-blue-100' : 'text-slate-400'}`}>{msg.timestamp}</p>
+                      <p className={`text-[12px] mt-1 text-right ${isMe ? 'text-blue-100' : 'text-slate-400'}`}>{msg.timestamp}</p>
                     </div>
                   </div>
                 );

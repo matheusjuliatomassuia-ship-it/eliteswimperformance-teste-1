@@ -22,7 +22,7 @@ interface ResourcesProps {
 
 const inputClass =
   'w-full p-3 bg-white border border-slate-200 rounded-xl font-bold text-black text-sm outline-none focus:ring-2 focus:ring-primary';
-const labelClass = 'text-[10px] font-black text-slate-400 uppercase tracking-widest';
+const labelClass = 'text-[12px] font-black text-slate-400 uppercase tracking-widest';
 
 const TABS: { id: ResourceType; label: string; icon: any; author: string; empty: string }[] = [
   { id: 'Book', label: 'Livros', icon: BookOpen, author: 'Autor', empty: 'Nenhum livro indicado.' },
@@ -124,7 +124,7 @@ const Resources: React.FC<ResourcesProps> = ({ userRole, userId }) => {
             <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => { setTab(t.id); if (form) setForm({ ...form, type: t.id }); }}
               className={`flex-1 flex flex-col items-center py-4 border-b-2 transition-all ${tab === t.id ? 'border-primary text-primary bg-primary/5' : 'border-transparent text-slate-400 hover:text-white'}`}>
               <t.icon size={20} className="mb-1" />
-              <span className="text-[11px] font-black uppercase tracking-widest">{t.label}</span>
+              <span className="text-[12px] font-black uppercase tracking-widest">{t.label}</span>
             </button>
           ))}
         </div>

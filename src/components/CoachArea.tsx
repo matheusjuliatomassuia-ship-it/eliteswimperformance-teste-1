@@ -176,18 +176,18 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [], coachId }
             <div className="p-3 bg-primary/20 rounded-2xl text-primary border border-primary/30 shadow-inner"><Activity size={24} /></div>
             <div>
                <h2 className="text-xl font-black text-white uppercase italic tracking-widest leading-none">Gestão da Equipe</h2>
-               <p className="text-[10px] text-slate-500 font-mono uppercase mt-1 tracking-widest">Status de Telemetria e Alertas de Saúde</p>
+               <p className="text-[12px] text-slate-500 font-mono uppercase mt-1 tracking-widest">Status de Telemetria e Alertas de Saúde</p>
             </div>
          </div>
          <div className="flex flex-wrap items-center justify-center gap-4">
             <div className="hidden lg:block text-right">
-               <p className="text-[8px] font-black text-slate-500 uppercase tracking-widest italic">Carga Média do Dia</p>
+               <p className="text-[12px] font-black text-slate-500 uppercase tracking-widest italic">Carga Média do Dia</p>
                <p className="text-xl font-black text-primary italic font-mono">{training.team.load != null ? Math.round(training.team.load) : '---'}</p>
             </div>
             
             <div className="flex flex-wrap bg-slate-950 p-1 rounded-xl border border-white/10 shadow-inner" title="Filtra as colunas de treino da tabela">
                {(['all', ...PLAN_KINDS] as const).map(k => (
-                 <button key={k} onClick={() => setKindFilter(k)} className={`px-3 py-2 text-[10px] font-black rounded-lg transition-all uppercase ${kindFilter === k ? 'bg-primary text-white shadow-lg' : 'text-slate-500 hover:text-white'}`}>
+                 <button key={k} onClick={() => setKindFilter(k)} className={`px-3 py-2 text-[12px] font-black rounded-lg transition-all uppercase ${kindFilter === k ? 'bg-primary text-white shadow-lg' : 'text-slate-500 hover:text-white'}`}>
                    {k === 'all' ? 'Todos' : k}
                  </button>
                ))}
@@ -203,51 +203,51 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [], coachId }
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
          <div className={`p-4 rounded-2xl border transition-all ${stats.painAlerts.length > 0 ? 'bg-danger/10 border-danger/30 shadow-[0_0_20px_rgba(239,68,68,0.1)]' : 'bg-white/5 border-white/5 opacity-40'}`}>
             <div className="flex items-center justify-between mb-3">
-               <div className="flex items-center gap-2"><Flame size={18} className="text-danger" /><h3 className="text-[10px] font-black text-white uppercase italic">Dor Muscular Elevada</h3></div>
-               <span className="text-[10px] font-mono text-danger font-bold">{stats.painAlerts.length}</span>
+               <div className="flex items-center gap-2"><Flame size={18} className="text-danger" /><h3 className="text-[12px] font-black text-white uppercase italic">Dor Muscular Elevada</h3></div>
+               <span className="text-[12px] font-mono text-danger font-bold">{stats.painAlerts.length}</span>
             </div>
             <div className="space-y-1 max-h-[80px] overflow-y-auto">
                {stats.painAlerts.length > 0 ? stats.painAlerts.map((a, i) => (
-                 <p key={i} className="text-[10px] text-slate-300 font-bold uppercase truncate">• {a.name} ({a.location} - {a.level}/10)</p>
-               )) : <p className="text-[10px] text-slate-600 italic">Nenhum reporte crítico</p>}
+                 <p key={i} className="text-[12px] text-slate-300 font-bold uppercase truncate">• {a.name} ({a.location} - {a.level}/10)</p>
+               )) : <p className="text-[12px] text-slate-600 italic">Nenhum reporte crítico</p>}
             </div>
          </div>
 
          <div className={`p-4 rounded-2xl border transition-all ${stats.menstrualAlerts.length > 0 ? 'bg-pink-500/10 border-pink-500/30 shadow-[0_0_20px_rgba(236,72,153,0.1)]' : 'bg-white/5 border-white/5 opacity-40'}`}>
             <div className="flex items-center justify-between mb-3">
-               <div className="flex items-center gap-2"><Thermometer size={18} className="text-pink-400" /><h3 className="text-[10px] font-black text-white uppercase italic">Ciclo Menstrual Ativo</h3></div>
-               <span className="text-[10px] font-mono text-pink-400 font-bold">{stats.menstrualAlerts.length}</span>
+               <div className="flex items-center gap-2"><Thermometer size={18} className="text-pink-400" /><h3 className="text-[12px] font-black text-white uppercase italic">Ciclo Menstrual Ativo</h3></div>
+               <span className="text-[12px] font-mono text-pink-400 font-bold">{stats.menstrualAlerts.length}</span>
             </div>
             <div className="space-y-1 max-h-[80px] overflow-y-auto">
                {stats.menstrualAlerts.length > 0 ? stats.menstrualAlerts.map((a, i) => (
-                 <p key={i} className="text-[10px] text-slate-300 font-bold uppercase truncate">• {a.name} (Fluxo {a.info?.flow})</p>
-               )) : <p className="text-[10px] text-slate-600 italic">Nenhum reporte ativo</p>}
+                 <p key={i} className="text-[12px] text-slate-300 font-bold uppercase truncate">• {a.name} (Fluxo {a.info?.flow})</p>
+               )) : <p className="text-[12px] text-slate-600 italic">Nenhum reporte ativo</p>}
             </div>
          </div>
 
          <div className={`p-4 rounded-2xl border transition-all ${stats.pendingAthletes.length > 0 ? 'bg-amber-500/10 border-amber-500/30' : 'bg-success/10 border-success/30 opacity-40'}`}>
             <div className="flex items-center justify-between mb-3">
-               <div className="flex items-center gap-2"><ClipboardX size={18} className="text-amber-400" /><h3 className="text-[10px] font-black text-white uppercase italic">Diários Pendentes</h3></div>
-               <span className="text-[10px] font-mono text-amber-400 font-bold">{stats.pendingAthletes.length}</span>
+               <div className="flex items-center gap-2"><ClipboardX size={18} className="text-amber-400" /><h3 className="text-[12px] font-black text-white uppercase italic">Diários Pendentes</h3></div>
+               <span className="text-[12px] font-mono text-amber-400 font-bold">{stats.pendingAthletes.length}</span>
             </div>
             <div className="space-y-1 max-h-[80px] overflow-y-auto">
                {stats.pendingAthletes.length > 0 ? stats.pendingAthletes.map((name, i) => (
-                 <p key={i} className="text-[10px] text-slate-300 font-bold uppercase truncate">• {name}</p>
-               )) : <p className="text-[10px] text-emerald-500 font-black italic uppercase">Equipe 100% Sincronizada!</p>}
+                 <p key={i} className="text-[12px] text-slate-300 font-bold uppercase truncate">• {name}</p>
+               )) : <p className="text-[12px] text-emerald-500 font-black italic uppercase">Equipe 100% Sincronizada!</p>}
             </div>
          </div>
 
          <div className={`p-4 rounded-2xl border transition-all ${training.unanswered.length > 0 ? 'bg-amber-500/10 border-amber-500/30' : 'bg-white/5 border-white/5 opacity-40'}`}>
             <div className="flex items-center justify-between mb-3">
-               <div className="flex items-center gap-2"><Dumbbell size={18} className="text-amber-400" /><h3 className="text-[10px] font-black text-white uppercase italic">Treinos sem Resposta</h3></div>
-               <span className="text-[10px] font-mono text-amber-400 font-bold">{training.unanswered.length}</span>
+               <div className="flex items-center gap-2"><Dumbbell size={18} className="text-amber-400" /><h3 className="text-[12px] font-black text-white uppercase italic">Treinos sem Resposta</h3></div>
+               <span className="text-[12px] font-mono text-amber-400 font-bold">{training.unanswered.length}</span>
             </div>
             <div className="space-y-1 max-h-[80px] overflow-y-auto">
                {training.isFuture ? (
-                 <p className="text-[10px] text-slate-600 italic">Dia futuro: ainda não há respostas</p>
+                 <p className="text-[12px] text-slate-600 italic">Dia futuro: ainda não há respostas</p>
                ) : training.unanswered.length > 0 ? training.unanswered.map((u, i) => (
-                 <p key={i} className="text-[10px] text-slate-300 font-bold uppercase truncate">• {u.name} ({u.title}{u.time ? ` ${u.time}` : ''})</p>
-               )) : <p className="text-[10px] text-slate-600 italic">Todos os treinos respondidos</p>}
+                 <p key={i} className="text-[12px] text-slate-300 font-bold uppercase truncate">• {u.name} ({u.title}{u.time ? ` ${u.time}` : ''})</p>
+               )) : <p className="text-[12px] text-slate-600 italic">Todos os treinos respondidos</p>}
             </div>
          </div>
       </div>
@@ -263,13 +263,13 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [], coachId }
           <div className="flex bg-slate-900 p-1 rounded-xl border border-white/10 shadow-inner">
              <button 
                onClick={() => setViewMode('athletes')} 
-               className={`flex items-center gap-2 px-6 py-2 text-[9px] font-black rounded-lg transition-all ${viewMode === 'athletes' ? 'bg-primary text-white shadow-lg' : 'text-slate-500 hover:text-slate-400'}`}
+               className={`flex items-center gap-2 px-6 py-2 text-[12px] font-black rounded-lg transition-all ${viewMode === 'athletes' ? 'bg-primary text-white shadow-lg' : 'text-slate-500 hover:text-slate-400'}`}
              >
                <User size={12} /> ATLETAS
              </button>
              <button 
                onClick={() => setViewMode('team')} 
-               className={`flex items-center gap-2 px-6 py-2 text-[9px] font-black rounded-lg transition-all ${viewMode === 'team' ? 'bg-primary text-white shadow-lg' : 'text-slate-500 hover:text-slate-400'}`}
+               className={`flex items-center gap-2 px-6 py-2 text-[12px] font-black rounded-lg transition-all ${viewMode === 'team' ? 'bg-primary text-white shadow-lg' : 'text-slate-500 hover:text-slate-400'}`}
              >
                <Users size={12} /> MÉDIA DA EQUIPE
              </button>
@@ -279,7 +279,7 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [], coachId }
         <div className="overflow-x-auto">
           <table className="w-full text-center border-collapse">
             <thead>
-              <tr className="bg-slate-50 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-200">
+              <tr className="bg-slate-50 text-[12px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-200">
                 <th className="px-6 py-5 border-r border-slate-200 text-left sticky left-0 bg-slate-50 z-10">
                   {viewMode === 'athletes' ? 'NADADOR' : 'EQUIPE GERAL'}
                 </th>
@@ -305,15 +305,15 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [], coachId }
                     <tr key={athlete.id} className="group hover:bg-slate-50 transition-colors">
                       <td className="px-6 py-4 border-r border-slate-200 text-left sticky left-0 bg-white group-hover:bg-slate-50 z-10">
                         <div className="flex flex-col">
-                           <span className="text-[11px] font-black text-slate-800 uppercase italic leading-none">{athlete.name}</span>
-                           <span className="text-[8px] text-slate-400 uppercase font-mono mt-1">{categoryName(athlete.groupId)}</span>
+                           <span className="text-[12px] font-black text-slate-800 uppercase italic leading-none">{athlete.name}</span>
+                           <span className="text-[12px] text-slate-400 uppercase font-mono mt-1">{categoryName(athlete.groupId)}</span>
                         </div>
                       </td>
                       <td className="px-4 py-4 font-mono font-black text-slate-700 text-[13px]">
                         {t && t.planned > 0 ? (
                           <div className="flex flex-col items-center">
                             <span>{t.done}/{t.planned}</span>
-                            {t.skipped > 0 && <span className="text-[9px] text-red-500 font-bold uppercase">{t.skipped} não fez</span>}
+                            {t.skipped > 0 && <span className="text-[12px] text-red-500 font-bold uppercase">{t.skipped} não fez</span>}
                           </div>
                         ) : '-'}
                       </td>
@@ -365,7 +365,7 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [], coachId }
                         {m ? (
                           <div className="flex flex-col items-center">
                             <span className="text-[15px]">{m.sleepHours.toFixed(1)}h</span>
-                            <span className="text-[11px] text-slate-400 font-bold opacity-80">
+                            <span className="text-[12px] text-slate-400 font-bold opacity-80">
                               {m.bedtime || '--:--'} às {m.wakeTime || '--:--'}
                             </span>
                           </div>
@@ -389,7 +389,7 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [], coachId }
                           <Layers size={22} className="text-primary" />
                           <div>
                             <span className="text-[14px] font-black text-slate-800 uppercase italic leading-none block">MÉDIA GERAL DA EQUIPE</span>
-                            <span className="text-[9px] text-slate-400 uppercase font-mono mt-1">Status do Grupo em {selectedDate}</span>
+                            <span className="text-[12px] text-slate-400 uppercase font-mono mt-1">Status do Grupo em {selectedDate}</span>
                           </div>
                        </div>
                     </td>
@@ -442,7 +442,7 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [], coachId }
                         <td className="px-6 py-10">
                           <div className="flex flex-col items-center justify-center gap-2">
                             <div className="w-10 h-10 rounded-full border-2 border-slate-200 shadow-xl" style={{ backgroundColor: URINE_COLORS[Math.round(stats.teamAverages.urine) - 1] || '#fff' }}></div>
-                            <span className="text-[10px] font-black text-slate-500 uppercase">Nível {stats.teamAverages.urine.toFixed(1)}</span>
+                            <span className="text-[12px] font-black text-slate-500 uppercase">Nível {stats.teamAverages.urine.toFixed(1)}</span>
                           </div>
                         </td>
                       </>
@@ -473,7 +473,7 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [], coachId }
           </p>
         </div>
         <div className="p-3 bg-slate-900/50 flex justify-center border-t border-slate-800">
-          <p className="text-[8px] text-slate-600 font-bold uppercase italic tracking-widest flex items-center gap-2">
+          <p className="text-[12px] text-slate-600 font-bold uppercase italic tracking-widest flex items-center gap-2">
             <LayoutGrid size={10} /> Sincronização de Telemetria v.8.5.0
           </p>
         </div>
@@ -494,10 +494,10 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [], coachId }
               return (
                 <div key={`${m.athleteId}_${idx}`} className="bg-slate-900/40 border border-white/5 p-5 rounded-2xl backdrop-blur-sm group hover:border-primary/30 transition-all shadow-xl">
                   <div className="flex items-center justify-between mb-3 pb-3 border-b border-white/5">
-                    <span className="text-[11px] font-black text-white uppercase italic">{athlete?.name || 'Atleta'}</span>
-                    <span className="text-[9px] font-mono text-slate-500 font-bold tracking-tighter uppercase">{categoryName(athlete?.groupId)}</span>
+                    <span className="text-[12px] font-black text-white uppercase italic">{athlete?.name || 'Atleta'}</span>
+                    <span className="text-[12px] font-mono text-slate-500 font-bold tracking-tighter uppercase">{categoryName(athlete?.groupId)}</span>
                   </div>
-                  <p className="text-[11px] text-slate-300 font-medium italic leading-relaxed">
+                  <p className="text-[12px] text-slate-300 font-medium italic leading-relaxed">
                     "{m.notes}"
                   </p>
                 </div>

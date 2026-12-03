@@ -124,7 +124,7 @@ const AuthScreen: React.FC = () => {
             <Waves className="text-white" size={24} strokeWidth={2.5} />
           </div>
           <h1 className="text-2xl font-black text-white tracking-tighter uppercase italic leading-none text-center text-wrap">EliteSwim</h1>
-          <p className="text-blue-400/60 text-[8px] font-bold uppercase tracking-[0.2em] mt-2 text-center">High Performance Management</p>
+          <p className="text-blue-400/60 text-[12px] font-bold uppercase tracking-[0.2em] mt-2 text-center">High Performance Management</p>
         </div>
 
         {/* Role Selection (só no cadastro; no login o papel vem do perfil salvo) */}
@@ -136,7 +136,7 @@ const AuthScreen: React.FC = () => {
             className={`p-4 rounded-2xl border-2 flex flex-col items-center justify-center transition-all ${role === 'Athlete' ? 'border-[#0ea5e9] bg-[#0ea5e9]/10 text-[#0ea5e9]' : 'border-slate-800 bg-slate-800/50 text-slate-500 hover:border-slate-700'}`}
           >
             <Trophy size={20} className="mb-1.5" />
-            <span className="text-[9px] font-black uppercase tracking-widest">Atleta</span>
+            <span className="text-[12px] font-black uppercase tracking-widest">Atleta</span>
           </button>
           <button
             type="button"
@@ -144,7 +144,7 @@ const AuthScreen: React.FC = () => {
             className={`p-4 rounded-2xl border-2 flex flex-col items-center justify-center transition-all ${role === 'Coach' ? 'border-[#0ea5e9] bg-[#0ea5e9]/10 text-[#0ea5e9]' : 'border-slate-800 bg-slate-800/50 text-slate-500 hover:border-slate-700'}`}
           >
             <ClipboardList size={20} className="mb-1.5" />
-            <span className="text-[9px] font-black uppercase tracking-widest">Coach</span>
+            <span className="text-[12px] font-black uppercase tracking-widest">Coach</span>
           </button>
         </div>
         )}
@@ -153,13 +153,13 @@ const AuthScreen: React.FC = () => {
         <div className="flex bg-slate-950 p-1 rounded-xl mb-6 border border-slate-800 w-full">
           <button
             onClick={() => goTo(true)}
-            className={`flex-1 py-2 text-[9px] font-black uppercase tracking-widest rounded-lg transition-all text-center ${isLogin && !isForgot ? 'bg-slate-800 text-white shadow-md' : 'text-slate-600 hover:text-slate-400'}`}
+            className={`flex-1 py-2 text-[12px] font-black uppercase tracking-widest rounded-lg transition-all text-center ${isLogin && !isForgot ? 'bg-slate-800 text-white shadow-md' : 'text-slate-600 hover:text-slate-400'}`}
           >
             Entrar
           </button>
           <button
             onClick={() => goTo(false)}
-            className={`flex-1 py-2 text-[9px] font-black uppercase tracking-widest rounded-lg transition-all text-center ${!isLogin ? 'bg-slate-800 text-white shadow-md' : 'text-slate-600 hover:text-slate-400'}`}
+            className={`flex-1 py-2 text-[12px] font-black uppercase tracking-widest rounded-lg transition-all text-center ${!isLogin ? 'bg-slate-800 text-white shadow-md' : 'text-slate-600 hover:text-slate-400'}`}
           >
             Cadastrar
           </button>
@@ -175,7 +175,7 @@ const AuthScreen: React.FC = () => {
         <form onSubmit={handleSubmit} className="space-y-4 w-full">
           {!isLogin && (
             <div className="animate-in slide-in-from-top-2 w-full">
-              <label className="block text-[8px] font-black text-blue-400/80 uppercase mb-1.5 tracking-[0.15em] text-center w-full">Nome Completo</label>
+              <label className="block text-[12px] font-black text-blue-400/80 uppercase mb-1.5 tracking-[0.15em] text-center w-full">Nome Completo</label>
               <input
                 type="text"
                 placeholder="Seu nome"
@@ -187,7 +187,7 @@ const AuthScreen: React.FC = () => {
           )}
 
           <div className="w-full">
-            <label className="block text-[8px] font-black text-blue-400/80 uppercase mb-1.5 tracking-[0.15em] text-center w-full">Email de Acesso</label>
+            <label className="block text-[12px] font-black text-blue-400/80 uppercase mb-1.5 tracking-[0.15em] text-center w-full">Email de Acesso</label>
             <input
               type="email"
               placeholder="exemplo@email.com"
@@ -199,7 +199,7 @@ const AuthScreen: React.FC = () => {
 
           {!isForgot && (
           <div className="w-full">
-            <label className="block text-[8px] font-black text-blue-400/80 uppercase mb-1.5 tracking-[0.15em] text-center w-full">Senha Privada</label>
+            <label className="block text-[12px] font-black text-blue-400/80 uppercase mb-1.5 tracking-[0.15em] text-center w-full">Senha Privada</label>
             <div className="relative">
               <input
                 type={showPassword ? "text" : "password"}
@@ -220,7 +220,7 @@ const AuthScreen: React.FC = () => {
           )}
 
           {error && (
-            <div className="flex items-center justify-center gap-1.5 text-danger text-[9px] font-black uppercase text-center px-2 animate-in fade-in slide-in-from-top-1 w-full bg-danger/5 py-2 rounded-lg border border-danger/20">
+            <div className="flex items-center justify-center gap-1.5 text-danger text-[12px] font-black uppercase text-center px-2 animate-in fade-in slide-in-from-top-1 w-full bg-danger/5 py-2 rounded-lg border border-danger/20">
               <AlertCircle size={12} />
               {error}
             </div>
@@ -242,7 +242,7 @@ const AuthScreen: React.FC = () => {
           <button
             type="submit"
             disabled={isSubmitting}
-            className={`w-full ${error ? 'bg-danger border-rose-800' : 'bg-[#0ea5e9] border-[#0369a1]'} text-white font-black py-4 rounded-xl hover:brightness-110 transition-all transform active:scale-[0.98] shadow-2xl flex items-center justify-center uppercase tracking-[0.15em] text-[10px] group border-b-4 mt-2`}
+            className={`w-full ${error ? 'bg-danger border-rose-800' : 'bg-[#0ea5e9] border-[#0369a1]'} text-white font-black py-4 rounded-xl hover:brightness-110 transition-all transform active:scale-[0.98] shadow-2xl flex items-center justify-center uppercase tracking-[0.15em] text-[12px] group border-b-4 mt-2`}
           >
             {isSubmitting ? 'Aguarde...' : isForgot ? 'Enviar link' : isLogin ? 'Entrar no Sistema' : 'Finalizar Cadastro'}
             <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" size={14} />

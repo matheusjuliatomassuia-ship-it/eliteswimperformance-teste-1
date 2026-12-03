@@ -107,9 +107,9 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, userId, athlet
     <div className={`hud-card p-6 rounded-xl border ${borderClass || 'border-white/5'} shadow-2xl relative overflow-hidden group`}>
       <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity"><Icon size={48} className="text-white" /></div>
       <div className="relative z-10">
-        <div className="flex items-center gap-2 mb-4"><div className={`p-1.5 rounded bg-white/5 ${colorClass}`}><Icon size={16} className="text-white" /></div><p className="text-[10px] font-black text-slate-500 uppercase tracking-widest break-words">{label}</p></div>
+        <div className="flex items-center gap-2 mb-4"><div className={`p-1.5 rounded bg-white/5 ${colorClass}`}><Icon size={16} className="text-white" /></div><p className="text-[12px] font-black text-slate-500 uppercase tracking-widest break-words">{label}</p></div>
         <h3 className="text-4xl font-black text-white italic tracking-tighter neon-text break-words">{val}</h3>
-        {sub && <p className="text-[10px] text-primary font-mono mt-3 uppercase tracking-wider break-words">{sub}</p>}
+        {sub && <p className="text-[12px] text-primary font-mono mt-3 uppercase tracking-wider break-words">{sub}</p>}
       </div>
       <div className="absolute bottom-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-primary/30 to-transparent"></div>
     </div>
@@ -151,8 +151,8 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, userId, athlet
           const color = prio === 'A' ? 'border-l-danger' : prio === 'B' ? 'border-l-amber-500' : 'border-l-primary';
           return (
             <div key={prio} className={`hud-card p-5 rounded-2xl border-l-4 ${item?.active ? 'border-l-success animate-pulse' : color} bg-slate-900/40 relative overflow-hidden group`}>
-               <div className="flex justify-between items-start mb-4"><div className={`p-2 rounded-lg border ${item?.active ? 'bg-success/10 text-success border-success/20' : 'bg-white/5 text-white border-white/10'}`}>{prio === 'A' ? <Medal size={20}/> : <Target size={20}/>}</div><span className="text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded border border-white/5">{item?.active ? 'MISSÃO EM CURSO' : `ALVO (${prio})`}</span></div>
-               {item ? ( <> <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1 italic truncate">{item.name}</p><div className="flex items-baseline gap-2"><span className={`text-4xl font-black italic neon-text ${item.active ? 'text-success' : 'text-white'}`}>{item.active ? 'PISCINA' : item.days}</span>{!item.active && <span className="text-xs font-black text-slate-400 uppercase italic">DIAS</span>}</div> </> ) : ( <p className="text-xs text-slate-600 font-bold uppercase italic py-4">Sem alvos ativos</p> )}
+               <div className="flex justify-between items-start mb-4"><div className={`p-2 rounded-lg border ${item?.active ? 'bg-success/10 text-success border-success/20' : 'bg-white/5 text-white border-white/10'}`}>{prio === 'A' ? <Medal size={20}/> : <Target size={20}/>}</div><span className="text-[12px] font-black uppercase tracking-widest px-2 py-1 rounded border border-white/5">{item?.active ? 'MISSÃO EM CURSO' : `ALVO (${prio})`}</span></div>
+               {item ? ( <> <p className="text-[12px] font-black text-slate-500 uppercase tracking-widest mb-1 italic truncate">{item.name}</p><div className="flex items-baseline gap-2"><span className={`text-4xl font-black italic neon-text ${item.active ? 'text-success' : 'text-white'}`}>{item.active ? 'PISCINA' : item.days}</span>{!item.active && <span className="text-xs font-black text-slate-400 uppercase italic">DIAS</span>}</div> </> ) : ( <p className="text-xs text-slate-600 font-bold uppercase italic py-4">Sem alvos ativos</p> )}
             </div>
           );
         })}
@@ -185,16 +185,16 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, userId, athlet
           <div className="hud-card p-6 rounded-2xl border border-white/5 overflow-hidden">
             <div className="flex justify-between items-center mb-6">
               <h3 className="text-xs font-black text-white uppercase tracking-widest flex items-center"><Zap size={14} className="mr-2 text-primary" /> Status da Equipe em Tempo Real</h3>
-              <span className="text-[9px] font-mono text-slate-500 uppercase">Dados Recentes</span>
+              <span className="text-[12px] font-mono text-slate-500 uppercase">Dados Recentes</span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left border-collapse">
                 <thead>
                   <tr className="border-b border-white/5">
-                    <th className="py-4 px-4 text-slate-500 font-black uppercase text-[10px] tracking-widest">Atleta</th>
-                    <th className="py-4 px-4 text-slate-500 font-black uppercase text-[10px] tracking-widest text-center">Prontidão</th>
-                    <th className="py-4 px-4 text-slate-500 font-black uppercase text-[10px] tracking-widest text-center whitespace-nowrap" title="Último dia com treino respondido: carga somada (PSE × minutos) e PSE médio">Último treino</th>
-                    <th className="py-4 px-4 text-slate-500 font-black uppercase text-[10px] tracking-widest text-right">Status</th>
+                    <th className="py-4 px-4 text-slate-500 font-black uppercase text-[12px] tracking-widest">Atleta</th>
+                    <th className="py-4 px-4 text-slate-500 font-black uppercase text-[12px] tracking-widest text-center">Prontidão</th>
+                    <th className="py-4 px-4 text-slate-500 font-black uppercase text-[12px] tracking-widest text-center whitespace-nowrap" title="Último dia com treino respondido: carga somada (PSE × minutos) e PSE médio">Último treino</th>
+                    <th className="py-4 px-4 text-slate-500 font-black uppercase text-[12px] tracking-widest text-right">Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/5">
@@ -216,20 +216,20 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, userId, athlet
                               {r ? score : '---'}
                             </span>
                           </div>
-                          {r && r.date !== todayStr() && <p className="text-center text-[11px] text-slate-500">diário de {formatDateBr(r.date)}</p>}
+                          {r && r.date !== todayStr() && <p className="text-center text-[12px] text-slate-500">diário de {formatDateBr(r.date)}</p>}
                         </td>
                         <td className="py-4 px-4 text-center">
                           {last ? (
                             <div className="flex flex-col items-center">
                               <span className="font-mono text-[12px] font-black text-slate-200">carga {Math.round(last.load)} · PSE {last.pse.toFixed(1)}</span>
-                              <span className="text-[11px] text-slate-500">{formatDateBr(last.date)}</span>
+                              <span className="text-[12px] text-slate-500">{formatDateBr(last.date)}</span>
                             </div>
                           ) : (
-                            <span className="font-mono text-[11px] text-slate-500">sem respostas</span>
+                            <span className="font-mono text-[12px] text-slate-500">sem respostas</span>
                           )}
                         </td>
                         <td className="py-4 px-4 text-right">
-                          <span title={r ? readinessText(r) : undefined} className={`px-2 py-1 rounded text-[11px] font-black uppercase border ${
+                          <span title={r ? readinessText(r) : undefined} className={`px-2 py-1 rounded text-[12px] font-black uppercase border ${
                             !r ? 'bg-slate-800 text-slate-500 border-white/5' :
                             r.status === 'abaixo' ? 'bg-danger/10 text-danger border-danger/20' :
                             r.status === 'calibrando' ? 'bg-slate-800 text-slate-300 border-white/10' :

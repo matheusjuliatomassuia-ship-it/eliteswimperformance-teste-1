@@ -55,10 +55,10 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
     const t = payload[0].payload;
     return (
       <div className="bg-slate-900 border border-primary/30 rounded-xl px-4 py-3 shadow-xl">
-        <p className="text-[11px] font-black text-primary uppercase italic">{t.date.split('-').reverse().join('/')}</p>
+        <p className="text-[12px] font-black text-primary uppercase italic">{t.date.split('-').reverse().join('/')}</p>
         <p className="text-lg font-black text-white font-mono">{t.time}</p>
         {t.meetName && <p className="text-[12px] text-slate-400">{t.meetName}</p>}
-        {t.type && <p className="text-[11px] text-slate-500 uppercase">{t.type}</p>}
+        {t.type && <p className="text-[12px] text-slate-500 uppercase">{t.type}</p>}
       </div>
     );
   };
@@ -203,7 +203,7 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
             <form onSubmit={handleRegisterTime} className="p-8 space-y-6 text-black">
               {isCoach && (
                 <div className="space-y-1">
-                  <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Atleta</label>
+                  <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Atleta</label>
                   <select value={newTimeForm.athleteId} onChange={e => setNewTimeForm({...newTimeForm, athleteId: e.target.value})} className="w-full p-3 bg-white border border-slate-200 rounded-xl font-bold">
                     {athletes.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
                   </select>
@@ -211,21 +211,21 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
               )}
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Prova</label>
+                  <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Prova</label>
                   <select value={newTimeForm.event} onChange={e => setNewTimeForm({...newTimeForm, event: e.target.value})} className="w-full p-3 bg-white border border-slate-200 rounded-xl font-bold">
                     {eventOptions.map(opt => <option key={opt} value={opt}>{opt}</option>)}
                   </select>
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Piscina</label>
+                  <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Piscina</label>
                   <select value={newTimeForm.course} onChange={e => setNewTimeForm({...newTimeForm, course: e.target.value as Course})} className="w-full p-3 bg-white border border-slate-200 rounded-xl font-bold">
                     <option value={Course.LCM}>50m</option>
                     <option value={Course.SCM}>25m</option>
                   </select>
                 </div>
               </div>
-              <div className="space-y-1"><label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Local / Evento</label><input type="text" placeholder="Ex: Uberlândia" value={newTimeForm.meetName} onChange={e => setNewTimeForm({...newTimeForm, meetName: e.target.value})} className="w-full p-3 bg-white border border-slate-200 rounded-xl font-bold" /></div>
-              <div className="space-y-1"><label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Tempo (00:00.00)</label><input type="text" placeholder="00:00.00" inputMode="numeric" value={newTimeForm.time} onChange={e => setNewTimeForm({...newTimeForm, time: maskSwimTime(e.target.value)})} className="w-full p-4 bg-slate-50 border-2 border-slate-200 rounded-2xl text-primary font-mono font-black italic text-center text-3xl outline-none" /></div>
+              <div className="space-y-1"><label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Local / Evento</label><input type="text" placeholder="Ex: Uberlândia" value={newTimeForm.meetName} onChange={e => setNewTimeForm({...newTimeForm, meetName: e.target.value})} className="w-full p-3 bg-white border border-slate-200 rounded-xl font-bold" /></div>
+              <div className="space-y-1"><label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Tempo (00:00.00)</label><input type="text" placeholder="00:00.00" inputMode="numeric" value={newTimeForm.time} onChange={e => setNewTimeForm({...newTimeForm, time: maskSwimTime(e.target.value)})} className="w-full p-4 bg-slate-50 border-2 border-slate-200 rounded-2xl text-primary font-mono font-black italic text-center text-3xl outline-none" /></div>
               <button type="submit" className="w-full bg-primary text-white font-black py-4 rounded-2xl shadow-lg uppercase tracking-widest text-xs italic flex items-center justify-center gap-2"><Save size={18} /> Salvar Marca</button>
             </form>
           </div>
@@ -234,7 +234,7 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
 
       <div className="hud-card p-6 rounded-2xl border border-white/5 flex flex-col lg:flex-row items-center justify-between gap-6 shadow-2xl">
         <div className="flex flex-col flex-1 w-full">
-          <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-1 italic">Analítica de Performance</label>
+          <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-1 italic">Analítica de Performance</label>
           <div className="flex gap-2">
             <select value={selectedEvent} onChange={(e) => setSelectedEvent(e.target.value)} className="flex-1 p-2.5 bg-white border border-white/10 rounded-xl text-xs font-bold text-black uppercase italic outline-none">
               {eventOptions.map(opt => <option key={opt} value={opt}>{opt}</option>)}
@@ -248,7 +248,7 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
         <div className="flex flex-wrap items-center gap-4 w-full lg:w-auto">
           {isCoach && (
             <div className="flex-1 lg:flex-none">
-              <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-1 italic">Atleta Selecionado</label>
+              <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-1 italic">Atleta Selecionado</label>
               <select value={selectedAthleteId} onChange={(e) => setSelectedAthleteId(e.target.value)} className="w-full p-2.5 bg-white border border-white/10 rounded-xl text-xs font-bold text-black uppercase italic outline-none min-w-[180px]">
                 {athletes.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
               </select>
@@ -258,7 +258,7 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
             // Já abre com o atleta, a prova e a piscina que estão na tela (e nunca com o próprio técnico)
             setNewTimeForm(f => ({ ...f, athleteId: isCoach ? (selectedAthleteId || athletes[0]?.id || '') : currentUserId, event: selectedEvent, course: selectedCourse }));
             setShowAddModal(true);
-          }} className="bg-primary text-white font-black px-6 py-2.5 rounded-xl hover:brightness-110 shadow-lg flex items-center uppercase text-[10px] tracking-widest italic flex-1 lg:flex-none justify-center">
+          }} className="bg-primary text-white font-black px-6 py-2.5 rounded-xl hover:brightness-110 shadow-lg flex items-center uppercase text-[12px] tracking-widest italic flex-1 lg:flex-none justify-center">
             <Plus size={18} className="mr-2" /> Adicionar Tempo
           </button>
         </div>
@@ -286,7 +286,7 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
-                  <XAxis dataKey="idx" tickFormatter={(i) => chartData[i]?.dayLabel ?? ''} stroke="#475569" fontSize={11} fontStyle="italic" />
+                  <XAxis dataKey="idx" tickFormatter={(i) => chartData[i]?.dayLabel ?? ''} stroke="#475569" fontSize={12} fontStyle="italic" />
                   <YAxis domain={['dataMin - 1', 'dataMax + 1']} hide />
                   <Tooltip content={<ChartTooltip />} />
                   <Area type="monotone" dataKey="seconds" stroke="#0ea5e9" strokeWidth={3} fillOpacity={1} fill="url(#colorTime)" dot={{ r: 4, fill: '#0ea5e9' }} />
@@ -304,11 +304,11 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
 
         <div className="space-y-4">
           <div className="hud-card p-6 rounded-2xl border border-white/5 shadow-xl flex flex-col justify-center bg-gradient-to-br from-slate-900 to-black relative overflow-hidden">
-             <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1 italic">Personal Best (PB)</p>
+             <p className="text-[12px] font-black text-slate-500 uppercase tracking-widest mb-1 italic">Personal Best (PB)</p>
              <h4 className="text-3xl font-black text-accent italic neon-text">{stats.pb}</h4>
           </div>
           <div className="hud-card p-6 rounded-2xl border border-white/5 shadow-xl flex flex-col justify-center">
-             <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1 italic">Média Geral</p>
+             <p className="text-[12px] font-black text-slate-500 uppercase tracking-widest mb-1 italic">Média Geral</p>
              <h4 className="text-3xl font-black text-white italic">{stats.avg}</h4>
           </div>
         </div>
@@ -325,7 +325,7 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
                     </div>
                     <div>
                         <h3 className="text-xl font-black text-white italic uppercase tracking-tighter leading-none">{selectedEvent}</h3>
-                        <p className="text-[10px] font-black text-primary uppercase tracking-[0.2em] mt-1">{selectedCourse === Course.LCM ? '50m (LONG)' : '25m (SHORT)'}</p>
+                        <p className="text-[12px] font-black text-primary uppercase tracking-[0.2em] mt-1">{selectedCourse === Course.LCM ? '50m (LONG)' : '25m (SHORT)'}</p>
                     </div>
                  </div>
                  <button 
@@ -355,7 +355,7 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
                             dataKey="idx" 
                             tickFormatter={(i) => chartData[i]?.dayLabel ?? ''} 
                             stroke="#64748b" 
-                            fontSize={11} 
+                            fontSize={12} 
                             fontStyle="italic"
                             dy={10}
                           />
@@ -393,11 +393,11 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
 
               <div className="grid grid-cols-2 gap-6 pb-4">
                  <div className="bg-slate-900 border border-white/5 p-6 rounded-3xl text-center">
-                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1 italic">Personal Best</p>
+                    <p className="text-[12px] font-black text-slate-500 uppercase tracking-widest mb-1 italic">Personal Best</p>
                     <h4 className="text-4xl font-black text-accent italic neon-text">{stats.pb}</h4>
                  </div>
                  <div className="bg-slate-900 border border-white/5 p-6 rounded-3xl text-center">
-                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1 italic">Média Geral</p>
+                    <p className="text-[12px] font-black text-slate-500 uppercase tracking-widest mb-1 italic">Média Geral</p>
                     <h4 className="text-4xl font-black text-white italic">{stats.avg}</h4>
                  </div>
               </div>
@@ -407,18 +407,18 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
 
       <div className="hud-card rounded-2xl border border-white/5 overflow-hidden shadow-2xl">
         <div className="p-4 bg-slate-900/50 border-b border-white/5 flex items-center justify-between">
-           <h3 className="text-[10px] font-black text-slate-400 uppercase italic tracking-[0.2em]">Últimos Tempos</h3>
+           <h3 className="text-[12px] font-black text-slate-400 uppercase italic tracking-[0.2em]">Últimos Tempos</h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead className="bg-slate-900/80 text-slate-500">
               <tr>
-                <th className="px-6 py-4 text-[9px] font-black uppercase tracking-widest italic">Data do Evento</th>
-                <th className="px-6 py-4 text-[9px] font-black uppercase tracking-widest italic">Tempo Oficial</th>
-                <th className="px-6 py-4 text-[9px] font-black uppercase tracking-widest italic">Local</th>
-                <th className="px-6 py-4 text-[9px] font-black uppercase tracking-widest italic">Piscina</th>
-                <th className="px-6 py-4 text-[9px] font-black uppercase tracking-widest italic text-center">Variação</th>
-                <th className="px-6 py-4 text-right text-[9px] font-black uppercase tracking-widest italic">Ações</th>
+                <th className="px-6 py-4 text-[12px] font-black uppercase tracking-widest italic">Data do Evento</th>
+                <th className="px-6 py-4 text-[12px] font-black uppercase tracking-widest italic">Tempo Oficial</th>
+                <th className="px-6 py-4 text-[12px] font-black uppercase tracking-widest italic">Local</th>
+                <th className="px-6 py-4 text-[12px] font-black uppercase tracking-widest italic">Piscina</th>
+                <th className="px-6 py-4 text-[12px] font-black uppercase tracking-widest italic text-center">Variação</th>
+                <th className="px-6 py-4 text-right text-[12px] font-black uppercase tracking-widest italic">Ações</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5 bg-slate-900/20">
@@ -427,20 +427,20 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
                 const diff = prev ? t.seconds - prev.seconds : 0;
                 return ( 
                   <tr key={t.id} className="hover:bg-white/[0.04] transition-colors group">
-                    <td className="px-6 py-4 font-mono text-[10px] text-slate-400 whitespace-nowrap">{t.date.split('-').reverse().join('/')}</td>
+                    <td className="px-6 py-4 font-mono text-[12px] text-slate-400 whitespace-nowrap">{t.date.split('-').reverse().join('/')}</td>
                     <td className="px-6 py-4 font-mono font-black text-white italic text-base">{t.time}</td>
                     <td className="px-6 py-4">
-                      <span className="text-[10px] font-bold text-slate-300 uppercase italic flex items-center gap-1.5 truncate max-w-[180px]">
+                      <span className="text-[12px] font-bold text-slate-300 uppercase italic flex items-center gap-1.5 truncate max-w-[180px]">
                         <MapPin size={10} className="text-primary" /> {t.meetName || '-'}
                       </span>
                     </td>
-                    <td className="px-6 py-4"><span className="text-[10px] font-black text-slate-500 uppercase">{t.course}</span></td>
+                    <td className="px-6 py-4"><span className="text-[12px] font-black text-slate-500 uppercase">{t.course}</span></td>
                     <td className="px-6 py-4 text-center whitespace-nowrap">
                       {diff !== 0 ? ( 
-                        <span className={`text-[11px] font-black italic px-2 py-1 rounded-lg ${diff < 0 ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'}`}>
+                        <span className={`text-[12px] font-black italic px-2 py-1 rounded-lg ${diff < 0 ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'}`}>
                           {diff < 0 ? '-' : '+'}{Math.abs(diff).toFixed(2)}s
                         </span> 
-                      ) : <span className="text-[10px] text-slate-800">-</span>}
+                      ) : <span className="text-[12px] text-slate-800">-</span>}
                     </td>
                     <td className="px-6 py-4 text-right">
                        <button 

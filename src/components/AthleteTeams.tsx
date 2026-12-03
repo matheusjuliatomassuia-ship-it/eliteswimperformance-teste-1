@@ -120,7 +120,7 @@ const AthleteTeams: React.FC<AthleteTeamsProps> = ({ athleteId }) => {
       )}
 
       <form onSubmit={handleJoin} className="space-y-2">
-        <label htmlFor="team-code" className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">
+        <label htmlFor="team-code" className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">
           Código da equipe
         </label>
         <div className="flex gap-2">
@@ -145,7 +145,7 @@ const AthleteTeams: React.FC<AthleteTeamsProps> = ({ athleteId }) => {
             {isBusy ? <Loader2 size={16} className="animate-spin" /> : 'Entrar'}
           </button>
         </div>
-        <p className="text-[11px] text-slate-500 leading-relaxed">
+        <p className="text-[12px] text-slate-500 leading-relaxed">
           Peça o código ao seu técnico. Ele vale por 24 horas. Ao entrar, o técnico passa a ver seu diário, seus tempos e seus testes.
         </p>
       </form>

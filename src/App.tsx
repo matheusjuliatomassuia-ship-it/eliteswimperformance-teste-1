@@ -420,7 +420,7 @@ const App: React.FC = () => {
       }`}
     >
       <item.icon size={18} className={`mr-3 ${currentTab === item.id ? 'text-primary' : 'text-slate-500 group-hover:text-primary'}`} />
-      <span className="text-[11px] font-black uppercase italic tracking-widest">{item.label}</span>
+      <span className="text-[12px] font-black uppercase italic tracking-widest">{item.label}</span>
     </button>
   );
 
@@ -444,21 +444,21 @@ const App: React.FC = () => {
                 </div>
                 <div>
                   <h1 className="text-xl font-black italic tracking-tighter uppercase leading-none">EliteSwim</h1>
-                  <p className="text-[8px] font-mono text-slate-500 uppercase tracking-widest mt-1">High Performance</p>
+                  <p className="text-[12px] font-mono text-slate-500 uppercase tracking-widest mt-1">High Performance</p>
                 </div>
               </div>
             </div>
 
             <div className="flex-1 overflow-y-auto py-6">
               <div className="px-6 mb-2">
-                <p className="text-[8px] font-black text-slate-500 uppercase tracking-[0.2em] italic mb-4">Principais</p>
+                <p className="text-[12px] font-black text-slate-500 uppercase tracking-[0.2em] italic mb-4">Principais</p>
               </div>
               <nav className="space-y-1">
                 {navItems.map((item) => <SidebarItem key={item.id} item={item} />)}
               </nav>
 
               <div className="px-6 mt-8 mb-2 border-t border-white/5 pt-6">
-                <p className="text-[8px] font-black text-slate-500 uppercase tracking-[0.2em] italic mb-4">Ferramentas</p>
+                <p className="text-[12px] font-black text-slate-500 uppercase tracking-[0.2em] italic mb-4">Ferramentas</p>
               </div>
               <nav className="space-y-1">
                 {moreItems.map((item) => <SidebarItem key={item.id} item={item} />)}
@@ -474,8 +474,8 @@ const App: React.FC = () => {
                   }
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-[10px] font-black text-white italic uppercase truncate">{userName}</p>
-                  <p className="text-[8px] font-mono text-primary uppercase">{userRole}</p>
+                  <p className="text-[12px] font-black text-white italic uppercase truncate">{userName}</p>
+                  <p className="text-[12px] font-mono text-primary uppercase">{userRole}</p>
                 </div>
                 <button onClick={handleLogout} className="p-2 text-slate-600 hover:text-danger"><LogOut size={16} /></button>
               </div>

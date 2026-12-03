@@ -383,12 +383,12 @@ const Biomechanics: React.FC<BiomechanicsProps> = ({ userRole, analyses, athlete
             <h2 className="text-xl font-black text-white italic uppercase tracking-tighter flex items-center">
               <Video className="mr-2 text-primary" size={22} /> {viewState === 'viewer' ? activeAnalysis?.title : 'Laboratório Biomecânico'}
             </h2>
-            <p className="text-slate-500 text-[9px] font-mono uppercase tracking-widest">Análise de Performance de Elite</p>
+            <p className="text-slate-500 text-[12px] font-mono uppercase tracking-widest">Análise de Performance de Elite</p>
           </div>
         </div>
         <div className="flex gap-2">
           {isCoach && viewState === 'list' && (
-             <button onClick={() => setViewState('upload')} className="bg-primary text-white font-black px-6 py-2 rounded-xl hover:brightness-110 flex items-center uppercase tracking-widest text-[10px] italic shadow-lg"><Plus size={16} className="mr-2" /> Novo Vídeo</button>
+             <button onClick={() => setViewState('upload')} className="bg-primary text-white font-black px-6 py-2 rounded-xl hover:brightness-110 flex items-center uppercase tracking-widest text-[12px] italic shadow-lg"><Plus size={16} className="mr-2" /> Novo Vídeo</button>
           )}
           {viewState === 'viewer' && isCoach && (
             <>
@@ -426,7 +426,7 @@ const Biomechanics: React.FC<BiomechanicsProps> = ({ userRole, analyses, athlete
                       <select 
                         value={listFilterAthleteId}
                         onChange={e => setListFilterAthleteId(e.target.value)}
-                        className="bg-transparent text-white font-bold text-[10px] outline-none cursor-pointer uppercase"
+                        className="bg-transparent text-white font-bold text-[12px] outline-none cursor-pointer uppercase"
                       >
                         <option value="all" className="bg-surface">Todos os Atletas</option>
                         {athletes.map(a => <option key={a.id} value={a.id} className="bg-surface">{a.name}</option>)}
@@ -448,23 +448,23 @@ const Biomechanics: React.FC<BiomechanicsProps> = ({ userRole, analyses, athlete
                         <FileVideo size={48} className="text-slate-800 z-0" />
                         <div className="absolute top-3 right-3 z-20">
                            {hasReport ? (
-                             <span className="bg-success/20 text-success text-[7px] font-black px-2 py-0.5 rounded border border-success/30 uppercase italic flex items-center gap-1">
+                             <span className="bg-success/20 text-success text-[12px] font-black px-2 py-0.5 rounded border border-success/30 uppercase italic flex items-center gap-1">
                                 <CheckCircle2 size={8} /> Relatório Concluído
                              </span>
                            ) : (
-                             <span className="bg-amber-500/20 text-amber-500 text-[7px] font-black px-2 py-0.5 rounded border border-amber-500/30 uppercase italic">
+                             <span className="bg-amber-500/20 text-amber-500 text-[12px] font-black px-2 py-0.5 rounded border border-amber-500/30 uppercase italic">
                                 Sem Parecer Técnico
                              </span>
                            )}
                         </div>
                         <div className="absolute bottom-4 left-4 z-20">
-                            <span className="bg-primary/20 text-primary text-[8px] font-black px-2 py-0.5 rounded border border-primary/30 uppercase mb-1 block w-fit italic">{analysis.stroke}</span>
+                            <span className="bg-primary/20 text-primary text-[12px] font-black px-2 py-0.5 rounded border border-primary/30 uppercase mb-1 block w-fit italic">{analysis.stroke}</span>
                             <h4 className="text-white font-black italic tracking-tight text-sm line-clamp-1">{analysis.title}</h4>
-                            {isCoach && <p className="text-[10px] text-slate-400 font-bold uppercase mt-1 flex items-center gap-1"><User size={10} className="text-primary"/> {athlete?.name || 'Atleta Sincronizado'}</p>}
+                            {isCoach && <p className="text-[12px] text-slate-400 font-bold uppercase mt-1 flex items-center gap-1"><User size={10} className="text-primary"/> {athlete?.name || 'Atleta Sincronizado'}</p>}
                         </div>
                       </div>
                       <div className="p-4 flex justify-between items-center bg-slate-900/50 mt-auto">
-                        <div className="flex items-center text-[9px] font-black text-slate-500 uppercase font-mono"><Calendar size={12} className="mr-1" /> {analysis.date.split('-').reverse().join('/')}</div>
+                        <div className="flex items-center text-[12px] font-black text-slate-500 uppercase font-mono"><Calendar size={12} className="mr-1" /> {analysis.date.split('-').reverse().join('/')}</div>
                         <div className="flex items-center gap-2">
                            <button onClick={(e) => { e.stopPropagation(); setSelectedAnalysisId(analysis.id); setViewState('viewer'); }} className="text-slate-400 hover:text-white transition-colors"><ChevronRight size={16} /></button>
                            {isCoach && <button onClick={(e) => { e.stopPropagation(); handleDelete(analysis); }} aria-label={`Apagar ${analysis.title}`} className="text-slate-500 hover:text-danger ml-2"><Trash2 size={14} /></button>}
@@ -493,7 +493,7 @@ const Biomechanics: React.FC<BiomechanicsProps> = ({ userRole, analyses, athlete
               </div>
 
               <div className="space-y-2">
-                 <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Vincular ao Atleta</label>
+                 <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Vincular ao Atleta</label>
                  <select 
                   value={uploadForm.athleteId}
                   onChange={e => setUploadForm({...uploadForm, athleteId: e.target.value})}
@@ -506,7 +506,7 @@ const Biomechanics: React.FC<BiomechanicsProps> = ({ userRole, analyses, athlete
               </div>
 
               <div className="space-y-2">
-                 <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Título da Análise</label>
+                 <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Título da Análise</label>
                  <input type="text" value={uploadForm.title} onChange={e => setUploadForm({...uploadForm, title: e.target.value})} className="w-full p-3 bg-white/5 border border-white/10 rounded-xl text-white outline-none focus:ring-1 focus:ring-primary" placeholder="Ex: Análise de Virada - Regional" required />
               </div>
               
@@ -523,7 +523,7 @@ const Biomechanics: React.FC<BiomechanicsProps> = ({ userRole, analyses, athlete
             <div className="lg:col-span-1 space-y-4">
                 <div className="hud-card p-5 rounded-xl border border-white/5 space-y-6">
                   <div>
-                      <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-3 italic">Ferramentas Técnicas</p>
+                      <p className="text-[12px] font-black text-slate-500 uppercase tracking-widest mb-3 italic">Ferramentas Técnicas</p>
                       <div className="grid grid-cols-4 gap-2">
                         {[
                           {id:'pointer', icon: MousePointer, label: 'Seleção'},
@@ -540,7 +540,7 @@ const Biomechanics: React.FC<BiomechanicsProps> = ({ userRole, analyses, athlete
                   </div>
 
                   <div className="pt-4 border-t border-white/5 space-y-3">
-                      <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1 italic">Métricas de Água</p>
+                      <p className="text-[12px] font-black text-slate-500 uppercase tracking-widest mb-1 italic">Métricas de Água</p>
                       
                       <button disabled={!isCoach} onClick={() => setStrokeCount(s => s + 1)} className="w-full p-3 rounded bg-accent text-black font-black flex items-center justify-center gap-2 hover:brightness-110 active:scale-95 transition-all shadow-lg disabled:opacity-50">
                         <Hand size={18}/> <span>BRAÇADAS</span>
@@ -553,7 +553,7 @@ const Biomechanics: React.FC<BiomechanicsProps> = ({ userRole, analyses, athlete
                   </div>
 
                   <div className="bg-black/40 p-3 rounded-lg border border-white/5 space-y-2">
-                      <div className="flex justify-between items-center"><span className="text-[10px] text-slate-400 font-bold uppercase tracking-tighter">Tempo Parede:</span><span className={`text-lg font-black italic font-mono ${wallTimer.end ? 'text-success' : 'text-primary'}`}>{getWallDisplay()}s</span></div>
+                      <div className="flex justify-between items-center"><span className="text-[12px] text-slate-400 font-bold uppercase tracking-tighter">Tempo Parede:</span><span className={`text-lg font-black italic font-mono ${wallTimer.end ? 'text-success' : 'text-primary'}`}>{getWallDisplay()}s</span></div>
                   </div>
                 </div>
             </div>
@@ -576,10 +576,10 @@ const Biomechanics: React.FC<BiomechanicsProps> = ({ userRole, analyses, athlete
                         </div>
                         
                         <div className="absolute top-4 left-4 z-20 pointer-events-none space-y-2">
-                            <div className="bg-red-600 text-white text-[9px] font-black px-2 py-0.5 rounded shadow-xl flex items-center uppercase tracking-widest">
+                            <div className="bg-red-600 text-white text-[12px] font-black px-2 py-0.5 rounded shadow-xl flex items-center uppercase tracking-widest">
                               <span className="w-1.5 h-1.5 bg-white rounded-full mr-2 animate-pulse"></span> Análise {isCoach ? 'Ativa' : 'do Técnico'}
                             </div>
-                            <div className="bg-black/60 backdrop-blur-md border border-white/10 p-2 rounded text-white font-mono text-[10px]">
+                            <div className="bg-black/60 backdrop-blur-md border border-white/10 p-2 rounded text-white font-mono text-[12px]">
                               TIME: {currentTime.toFixed(3)}s
                             </div>
                         </div>
@@ -589,25 +589,25 @@ const Biomechanics: React.FC<BiomechanicsProps> = ({ userRole, analyses, athlete
                   <div className="bg-slate-900/95 p-4 border-t border-white/10">
                       <div className="flex items-center gap-4 mb-4">
                         <input type="range" min="0" max={duration || 0} step="0.001" value={currentTime} onChange={e => { if(videoRef.current) videoRef.current.currentTime = Number(e.target.value); }} className="flex-1 accent-primary h-1 bg-white/10 rounded-full" />
-                        <span className="text-[10px] font-mono text-slate-400 w-20 text-right">{currentTime.toFixed(3)}s</span>
+                        <span className="text-[12px] font-mono text-slate-400 w-20 text-right">{currentTime.toFixed(3)}s</span>
                       </div>
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-4">
                             <button onClick={() => isPlaying ? videoRef.current?.pause() : videoRef.current?.play()} className="w-12 h-12 bg-primary text-white rounded-full flex items-center justify-center shadow-lg hover:scale-105 transition-transform active:scale-95">{isPlaying ? <Pause fill="white"/> : <Play fill="white" className="ml-1"/>}</button>
                             <div className="flex items-center gap-2">
-                              <span className="text-[9px] font-black text-slate-500 uppercase mr-1">Velocidade:</span>
+                              <span className="text-[12px] font-black text-slate-500 uppercase mr-1">Velocidade:</span>
                               <div className="flex bg-black/50 p-1 rounded-lg border border-white/5">
                                 {[0.25, 0.5, 0.75, 1].map(r => (
-                                  <button key={r} onClick={() => { setPlaybackRate(r); if(videoRef.current) videoRef.current.playbackRate = r; }} className={`px-2.5 py-1 text-[9px] font-black rounded transition-all ${playbackRate === r ? 'bg-primary text-white' : 'text-slate-500 hover:text-slate-300'}`}>{r.toFixed(2)}x</button>
+                                  <button key={r} onClick={() => { setPlaybackRate(r); if(videoRef.current) videoRef.current.playbackRate = r; }} className={`px-2.5 py-1 text-[12px] font-black rounded transition-all ${playbackRate === r ? 'bg-primary text-white' : 'text-slate-500 hover:text-slate-300'}`}>{r.toFixed(2)}x</button>
                                 ))}
                               </div>
                             </div>
                         </div>
                         <div className="flex items-center gap-3">
                             <button onClick={() => setRotation(r => (r+90)%360)} className="p-2 text-slate-400 hover:text-white transition-colors" title="Girar Vídeo 90°"><RotateCw size={18}/></button>
-                            <button onClick={() => setShowGrid(!showGrid)} className={`px-3 py-1 text-[9px] font-black rounded border transition-colors ${showGrid ? 'border-primary text-primary shadow-[0_0_10px_rgba(14,165,233,0.3)]' : 'border-white/10 text-slate-600'}`}>GRID</button>
+                            <button onClick={() => setShowGrid(!showGrid)} className={`px-3 py-1 text-[12px] font-black rounded border transition-colors ${showGrid ? 'border-primary text-primary shadow-[0_0_10px_rgba(14,165,233,0.3)]' : 'border-white/10 text-slate-600'}`}>GRID</button>
                             {isCoach && (
-                               <button onClick={handleSaveLab} className="bg-success text-white px-6 py-2.5 rounded-xl font-black text-[10px] uppercase italic shadow-lg hover:brightness-110 flex items-center gap-2 transition-all"><Save size={14}/> FINALIZAR ANÁLISE</button>
+                               <button onClick={handleSaveLab} className="bg-success text-white px-6 py-2.5 rounded-xl font-black text-[12px] uppercase italic shadow-lg hover:brightness-110 flex items-center gap-2 transition-all"><Save size={14}/> FINALIZAR ANÁLISE</button>
                             )}
                         </div>
                       </div>
@@ -649,7 +649,7 @@ const Biomechanics: React.FC<BiomechanicsProps> = ({ userRole, analyses, athlete
                         {isCoach && <button onClick={() => handleRemoveFocusPoint(idx)} className="text-slate-600 hover:text-danger opacity-0 group-hover:opacity-100 transition-opacity"><X size={14}/></button>}
                       </div>
                     )) : (
-                      <p className="text-[10px] text-slate-500 uppercase tracking-widest text-center py-8 italic opacity-50">Nenhum ponto de atenção listado.</p>
+                      <p className="text-[12px] text-slate-500 uppercase tracking-widest text-center py-8 italic opacity-50">Nenhum ponto de atenção listado.</p>
                     )}
                   </div>
                </div>
@@ -673,10 +673,10 @@ const Biomechanics: React.FC<BiomechanicsProps> = ({ userRole, analyses, athlete
                     className="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-sm text-slate-200 outline-none focus:ring-1 focus:ring-primary leading-relaxed resize-none font-medium italic disabled:opacity-50"
                   />
                   <div className="flex items-center justify-between mt-3 px-2">
-                     <span className="text-[9px] text-slate-500 uppercase font-bold tracking-tighter">Atleta: {athletes.find(a => a.id === activeAnalysis?.athleteId)?.name}</span>
+                     <span className="text-[12px] text-slate-500 uppercase font-bold tracking-tighter">Atleta: {athletes.find(a => a.id === activeAnalysis?.athleteId)?.name}</span>
                      <div className="flex items-center gap-1">
                         <AlertCircle size={10} className="text-primary" />
-                        <span className="text-[9px] text-slate-400 font-mono">BIOMECH-REPORT-v2</span>
+                        <span className="text-[12px] text-slate-400 font-mono">BIOMECH-REPORT-v2</span>
                      </div>
                   </div>
                </div>

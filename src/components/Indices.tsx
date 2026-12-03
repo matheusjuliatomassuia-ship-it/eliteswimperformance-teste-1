@@ -70,7 +70,7 @@ const Indices: React.FC = () => {
 
   const FilterBox = ({ label, value, options, onChange, colorClass = "text-primary" }: any) => (
     <div className="relative flex-1 min-w-[140px]">
-      <label className="absolute -top-2 left-3 bg-background px-1.5 text-[9px] font-black text-slate-500 uppercase tracking-tighter z-10">
+      <label className="absolute -top-2 left-3 bg-background px-1.5 text-[12px] font-black text-slate-500 uppercase tracking-tighter z-10">
         {label}:
       </label>
       <div className="border border-slate-700 rounded-md overflow-hidden bg-slate-900 transition-all hover:border-primary/50">
@@ -155,7 +155,7 @@ const Indices: React.FC = () => {
                 Índices {org === 'PETIZ_FAP' ? 'FAP PETIZ I e II' : org} // {seasonFilter}
               </h3>
            </div>
-           <span className="text-[9px] font-black text-white/40 italic uppercase tracking-widest flex items-center gap-2">
+           <span className="text-[12px] font-black text-white/40 italic uppercase tracking-widest flex items-center gap-2">
              <CheckCircle2 size={10}/> Base de Dados Sincronizada 2025
            </span>
         </div>
@@ -165,15 +165,15 @@ const Indices: React.FC = () => {
             <table className="w-full border-collapse">
               <thead>
                 <tr className="bg-slate-950/80">
-                  <th rowSpan={2} className={`p-4 text-left font-black uppercase text-[10px] italic border-r border-white/10 sticky left-0 z-30 bg-slate-900 shadow-[5px_0_10px_rgba(0,0,0,0.5)] ${gender === 'F' ? 'text-pink-400' : 'text-primary'}`}>Provas</th>
+                  <th rowSpan={2} className={`p-4 text-left font-black uppercase text-[12px] italic border-r border-white/10 sticky left-0 z-30 bg-slate-900 shadow-[5px_0_10px_rgba(0,0,0,0.5)] ${gender === 'F' ? 'text-pink-400' : 'text-primary'}`}>Provas</th>
                   <th colSpan={2} className="p-3 text-center border-r border-white/10 text-white font-black text-xs italic uppercase bg-slate-900/50">PETIZ I</th>
                   <th colSpan={2} className="p-3 text-center text-white font-black text-xs italic uppercase bg-slate-900/50">PETIZ II</th>
                 </tr>
                 <tr className="bg-slate-950/40 border-b border-white/5">
-                  <th className="p-2 text-center border-r border-white/5 text-[9px] font-black text-slate-500 uppercase tracking-widest">Piscina 25m</th>
-                  <th className="p-2 text-center border-r border-white/10 text-[9px] font-black text-slate-500 uppercase tracking-widest">Piscina 50m</th>
-                  <th className="p-2 text-center border-r border-white/5 text-[9px] font-black text-slate-500 uppercase tracking-widest">Piscina 25m</th>
-                  <th className="p-2 text-center text-[9px] font-black text-slate-500 uppercase tracking-widest">Piscina 50m</th>
+                  <th className="p-2 text-center border-r border-white/5 text-[12px] font-black text-slate-500 uppercase tracking-widest">Piscina 25m</th>
+                  <th className="p-2 text-center border-r border-white/10 text-[12px] font-black text-slate-500 uppercase tracking-widest">Piscina 50m</th>
+                  <th className="p-2 text-center border-r border-white/5 text-[12px] font-black text-slate-500 uppercase tracking-widest">Piscina 25m</th>
+                  <th className="p-2 text-center text-[12px] font-black text-slate-500 uppercase tracking-widest">Piscina 50m</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
@@ -182,16 +182,16 @@ const Indices: React.FC = () => {
                     <td className="p-4 font-black italic uppercase text-xs text-white sticky left-0 z-20 border-r border-white/10 bg-slate-900 shadow-[5px_0_10px_rgba(0,0,0,0.3)]">
                       {event}
                     </td>
-                    <td className="p-3 text-center font-mono text-[11px] border-r border-white/5 text-slate-300">
+                    <td className="p-3 text-center font-mono text-[12px] border-r border-white/5 text-slate-300">
                       {getPetizTime(event, '25m', 1)}
                     </td>
-                    <td className="p-3 text-center font-mono text-[11px] border-r border-white/10 text-slate-300 bg-white/[0.01]">
+                    <td className="p-3 text-center font-mono text-[12px] border-r border-white/10 text-slate-300 bg-white/[0.01]">
                       {getPetizTime(event, '50m', 1)}
                     </td>
-                    <td className={`p-3 text-center font-mono text-[11px] border-r border-white/5 font-bold ${gender === 'F' ? 'text-pink-400' : 'text-primary'}`}>
+                    <td className={`p-3 text-center font-mono text-[12px] border-r border-white/5 font-bold ${gender === 'F' ? 'text-pink-400' : 'text-primary'}`}>
                       {getPetizTime(event, '25m', 2)}
                     </td>
-                    <td className={`p-3 text-center font-mono text-[11px] font-bold bg-white/[0.01] ${gender === 'F' ? 'text-pink-400' : 'text-primary'}`}>
+                    <td className={`p-3 text-center font-mono text-[12px] font-bold bg-white/[0.01] ${gender === 'F' ? 'text-pink-400' : 'text-primary'}`}>
                       {getPetizTime(event, '50m', 2)}
                     </td>
                   </tr>
@@ -202,10 +202,10 @@ const Indices: React.FC = () => {
             <table className="w-full border-collapse">
               <thead>
                 <tr className="bg-slate-950/80">
-                  <th className={`p-4 text-left font-black uppercase text-[10px] italic border-r border-white/10 sticky left-0 z-30 bg-slate-900 shadow-[5px_0_10px_rgba(0,0,0,0.5)] ${gender === 'F' ? 'text-pink-400' : 'text-primary'}`}>Provas</th>
+                  <th className={`p-4 text-left font-black uppercase text-[12px] italic border-r border-white/10 sticky left-0 z-30 bg-slate-900 shadow-[5px_0_10px_rgba(0,0,0,0.5)] ${gender === 'F' ? 'text-pink-400' : 'text-primary'}`}>Provas</th>
                   {visibleCols.map((col: any, i: number) => (
                       <th key={i} className={`p-4 text-center border-r border-white/10 whitespace-nowrap min-w-[100px] bg-slate-900/50`}>
-                         <span className="text-[7px] text-slate-500 font-bold uppercase tracking-widest block mb-1">
+                         <span className="text-[12px] text-slate-500 font-bold uppercase tracking-widest block mb-1">
                            {col.season === 'ANUAL' ? 'ELITE ANUAL' : `CAT. ${col.season}`}
                          </span>
                          <span className={`text-xs font-black uppercase italic ${col.season === 'INV' ? (gender === 'F' ? 'text-pink-400' : 'text-cyan-400') : col.season === 'VER' ? (gender === 'F' ? 'text-pink-500' : 'text-amber-400') : 'text-white'}`}>
@@ -230,7 +230,7 @@ const Indices: React.FC = () => {
                         if (val === '---') color = "text-slate-800 opacity-20";
                         else if (col.idx >= 8 && org === 'CBDA') color = gender === 'F' ? "text-pink-400 font-black neon-text-sm" : "text-primary font-black neon-text-sm";
                         return (
-                          <td key={idx} className={`p-3 text-center font-mono text-[11px] border-r border-white/5 whitespace-nowrap ${color}`}>
+                          <td key={idx} className={`p-3 text-center font-mono text-[12px] border-r border-white/5 whitespace-nowrap ${color}`}>
                             {val}
                           </td>
                         );
@@ -246,10 +246,10 @@ const Indices: React.FC = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
          <div className="p-6 rounded-2xl bg-slate-900/50 border border-white/5 space-y-3 shadow-inner">
-            <h4 className={`text-[10px] font-black uppercase italic tracking-widest flex items-center gap-2 ${gender === 'F' ? 'text-pink-400' : 'text-primary'}`}>
+            <h4 className={`text-[12px] font-black uppercase italic tracking-widest flex items-center gap-2 ${gender === 'F' ? 'text-pink-400' : 'text-primary'}`}>
               <Calendar size={14}/> Sazonalidade dos Índices
             </h4>
-            <p className="text-[10px] text-slate-400 leading-relaxed font-medium">
+            <p className="text-[12px] text-slate-400 leading-relaxed font-medium">
               {org === 'PETIZ_FAP' 
                 ? "Para o Petiz, as marcas de Verão são projetadas considerando a evolução técnica natural do atleta ao longo do ciclo anual, sendo geralmente mais exigentes que as de Inverno."
                 : "As marcas de Inverno referem-se aos campeonatos do primeiro semestre. As marcas de Verão são geralmente mais exigentes e aplicam-se ao segundo semestre."

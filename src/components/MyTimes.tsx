@@ -186,9 +186,9 @@ const MyTimes: React.FC<MyTimesProps> = ({ data, onUpdate, userRole = 'Athlete',
           <div>
             <h2 className="text-lg font-black text-white uppercase italic tracking-tighter leading-none">Quadro de Recordes</h2>
             <div className="flex items-center gap-2 mt-1">
-               <p className="text-[8px] text-slate-500 uppercase font-mono tracking-widest italic">Personal Best Database</p>
+               <p className="text-[12px] text-slate-500 uppercase font-mono tracking-widest italic">Personal Best Database</p>
                {athlete && (
-                 <span className="text-[7px] bg-primary/10 text-primary px-2 py-1 rounded border border-primary/20 font-black uppercase flex items-center gap-1.5 shadow-lg">
+                 <span className="text-[12px] bg-primary/10 text-primary px-2 py-1 rounded border border-primary/20 font-black uppercase flex items-center gap-1.5 shadow-lg">
                    <User size={8}/> CAT: {currentCategoryLabel.toUpperCase()}
                  </span>
                )}
@@ -197,22 +197,22 @@ const MyTimes: React.FC<MyTimesProps> = ({ data, onUpdate, userRole = 'Athlete',
         </div>
         <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
           <div className="flex flex-col items-center mr-4">
-            <span className="text-[7px] font-black text-slate-500 uppercase italic mb-1 tracking-widest">apenas para brasileiro</span>
+            <span className="text-[12px] font-black text-slate-500 uppercase italic mb-1 tracking-widest">apenas para brasileiro</span>
             <div className="flex bg-slate-900 p-1 rounded-lg border border-white/5 shadow-inner">
-              <button onClick={() => setActiveSeason('INV')} className={`px-4 py-1.5 text-[8px] font-black uppercase italic rounded-md transition-all ${activeSeason === 'INV' ? 'bg-sky-600 text-white shadow-lg shadow-sky-500/20' : 'text-slate-500 hover:text-slate-400'}`}>Inverno</button>
-              <button onClick={() => setActiveSeason('VER')} className={`px-4 py-1.5 text-[8px] font-black uppercase italic rounded-md transition-all ${activeSeason === 'VER' ? 'bg-amber-600 text-white shadow-lg shadow-amber-500/20' : 'text-slate-500 hover:text-slate-400'}`}>Verão</button>
+              <button onClick={() => setActiveSeason('INV')} className={`px-4 py-1.5 text-[12px] font-black uppercase italic rounded-md transition-all ${activeSeason === 'INV' ? 'bg-sky-600 text-white shadow-lg shadow-sky-500/20' : 'text-slate-500 hover:text-slate-400'}`}>Inverno</button>
+              <button onClick={() => setActiveSeason('VER')} className={`px-4 py-1.5 text-[12px] font-black uppercase italic rounded-md transition-all ${activeSeason === 'VER' ? 'bg-amber-600 text-white shadow-lg shadow-amber-500/20' : 'text-slate-500 hover:text-slate-400'}`}>Verão</button>
             </div>
           </div>
 
           {isCoach && (
-            <select value={selectedAthleteId} onChange={e => setSelectedAthleteId(e.target.value)} className="flex-1 lg:flex-none p-2 bg-white border border-white/10 rounded-lg text-black font-bold uppercase text-[10px] outline-none">
+            <select value={selectedAthleteId} onChange={e => setSelectedAthleteId(e.target.value)} className="flex-1 lg:flex-none p-2 bg-white border border-white/10 rounded-lg text-black font-bold uppercase text-[12px] outline-none">
               {uniqueAthletes.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
             </select>
           )}
 
           <div className="flex bg-slate-900 p-1 rounded-lg border border-white/5 shadow-inner">
-            <button onClick={() => setActiveCourse(Course.LCM)} className={`px-4 py-1.5 text-[9px] font-black uppercase italic rounded-md transition-all ${activeCourse === Course.LCM ? 'bg-primary text-white shadow-lg' : 'text-slate-500 hover:text-slate-300'}`}>Piscina 50m</button>
-            <button onClick={() => setActiveCourse(Course.SCM)} className={`px-4 py-1.5 text-[9px] font-black uppercase italic rounded-md transition-all ${activeCourse === Course.SCM ? 'bg-primary text-white shadow-lg' : 'text-slate-500 hover:text-slate-300'}`}>Piscina 25m</button>
+            <button onClick={() => setActiveCourse(Course.LCM)} className={`px-4 py-1.5 text-[12px] font-black uppercase italic rounded-md transition-all ${activeCourse === Course.LCM ? 'bg-primary text-white shadow-lg' : 'text-slate-500 hover:text-slate-300'}`}>Piscina 50m</button>
+            <button onClick={() => setActiveCourse(Course.SCM)} className={`px-4 py-1.5 text-[12px] font-black uppercase italic rounded-md transition-all ${activeCourse === Course.SCM ? 'bg-primary text-white shadow-lg' : 'text-slate-500 hover:text-slate-300'}`}>Piscina 25m</button>
           </div>
         </div>
       </div>
@@ -227,7 +227,7 @@ const MyTimes: React.FC<MyTimesProps> = ({ data, onUpdate, userRole = 'Athlete',
              <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                    <thead>
-                      <tr className="bg-black/20 text-[9px] font-black uppercase text-slate-500 tracking-widest">
+                      <tr className="bg-black/20 text-[12px] font-black uppercase text-slate-500 tracking-widest">
                          <th className="px-4 py-3">Evento</th>
                          <th className="px-4 py-3 text-center">Tempo PB</th>
                          <th className="px-4 py-3 text-right">Indices Alcançados ({activeSeason})</th>
@@ -265,7 +265,7 @@ const MyTimes: React.FC<MyTimesProps> = ({ data, onUpdate, userRole = 'Athlete',
                              </td>
                              <td className="px-4 py-3 text-right">
                                 {isNeutralPB ? (
-                                   <span className="text-[11px] font-bold text-slate-500 uppercase italic">Vazio</span>
+                                   <span className="text-[12px] font-bold text-slate-500 uppercase italic">Vazio</span>
                                 ) : (
                                    <div className="flex flex-col items-end gap-1.5">
                                       <div className="flex gap-2">
@@ -274,11 +274,11 @@ const MyTimes: React.FC<MyTimesProps> = ({ data, onUpdate, userRole = 'Athlete',
                                       </div>
                                       {!isNational && !isRegional ? (
                                          <div className="flex flex-col items-end">
-                                            <span className="text-[11px] font-bold text-slate-400 uppercase italic">Sem índice ainda</span>
-                                            <span className="text-[11px] text-slate-500 font-mono">Meta: {targetFAP || targetCBDA || '---'}</span>
+                                            <span className="text-[12px] font-bold text-slate-400 uppercase italic">Sem índice ainda</span>
+                                            <span className="text-[12px] text-slate-500 font-mono">Meta: {targetFAP || targetCBDA || '---'}</span>
                                          </div>
                                       ) : (
-                                         <span className="text-[11px] text-primary font-black uppercase">Índice alcançado</span>
+                                         <span className="text-[12px] text-primary font-black uppercase">Índice alcançado</span>
                                       )}
                                    </div>
                                 )}
@@ -296,7 +296,7 @@ const MyTimes: React.FC<MyTimesProps> = ({ data, onUpdate, userRole = 'Athlete',
       <div className="bg-slate-900/40 p-6 rounded-2xl border border-white/5 space-y-4 shadow-inner">
          <div className="flex items-center gap-2 mb-2">
             <Zap size={16} className="text-primary" />
-            <h4 className="text-[10px] font-black text-white uppercase italic tracking-widest">Sistema de Conquistas (Radar: {currentCategoryLabel})</h4>
+            <h4 className="text-[12px] font-black text-white uppercase italic tracking-widest">Sistema de Conquistas (Radar: {currentCategoryLabel})</h4>
          </div>
          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="flex items-center gap-3 bg-black/20 p-3 rounded-xl border border-white/10">

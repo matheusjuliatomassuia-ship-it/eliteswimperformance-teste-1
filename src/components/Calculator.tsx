@@ -56,25 +56,25 @@ const Calculator: React.FC = () => {
           <div className={`p-3 text-white rounded-2xl shadow-lg ${gender === 'F' ? 'bg-pink-500' : 'bg-primary'}`}><Target size={28} /></div>
           <div>
             <h2 className="text-2xl font-black text-white italic uppercase tracking-widest leading-none">Simulador de Metas 2025</h2>
-            <p className="text-[9px] text-slate-400 font-mono uppercase mt-2 italic tracking-[0.2em]">Cálculo em Tempo Real vs Índices Oficiais</p>
+            <p className="text-[12px] text-slate-400 font-mono uppercase mt-2 italic tracking-[0.2em]">Cálculo em Tempo Real vs Índices Oficiais</p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end mb-6">
           <div className="space-y-2">
-            <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">Prova de Referência</label>
+            <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Prova de Referência</label>
             <select value={event} onChange={e => setEvent(e.target.value)} className={`w-full p-3 bg-surface border border-white/10 rounded-xl text-white font-bold outline-none text-sm uppercase italic focus:ring-1 ${gender === 'F' ? 'focus:ring-pink-500' : 'focus:ring-primary'}`}>
               {Object.keys(OFFICIAL_INDICES_DATA.CBDA.M["25m"]).map(ev => <option key={ev} value={ev}>{ev}</option>)}
             </select>
           </div>
           <div className="space-y-2">
-            <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">Sua Categoria</label>
+            <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Sua Categoria</label>
             <select value={selectedCategory} onChange={e => setSelectedCategory(e.target.value)} className={`w-full p-3 bg-surface border border-white/10 rounded-xl text-white font-bold outline-none text-sm uppercase italic focus:ring-1 ${gender === 'F' ? 'focus:ring-pink-500' : 'focus:ring-primary'}`}>
               {categories.map(cat => <option key={cat.label} value={cat.label}>{cat.label}</option>)}
             </select>
           </div>
           <div className="space-y-2">
-            <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">Ciclo Competitivo</label>
+            <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Ciclo Competitivo</label>
             <select 
               value={season} 
               onChange={e => setSeason(e.target.value as any)} 
@@ -88,28 +88,28 @@ const Calculator: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-end">
            <div className="space-y-2">
-            <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">Tempo Atual / Balizamento (00:00.00)</label>
+            <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Tempo Atual / Balizamento (00:00.00)</label>
             <div className="relative">
               <Timer className={`absolute left-3 top-3 ${gender === 'F' ? 'text-pink-500' : 'text-primary'}`} size={18} />
               <input type="text" value={userTime} onChange={e => setUserTime(maskSwimTime(e.target.value))} placeholder="00:00.00" inputMode="numeric" className={`w-full pl-10 pr-4 py-2.5 bg-white border-2 rounded-xl text-black font-mono font-black italic text-lg outline-none ${gender === 'F' ? 'border-pink-500/20' : 'border-primary/20'}`} />
             </div>
           </div>
           <div className="flex bg-slate-900 p-1 rounded-xl border border-white/10 h-[48px]">
-            <button onClick={() => setCourse('50m')} className={`flex-1 rounded-lg text-[10px] font-black uppercase italic transition-all ${course === '50m' ? (gender === 'F' ? 'bg-pink-500 text-white shadow-lg' : 'bg-primary text-white shadow-lg') : 'text-slate-500'}`}>P50</button>
-            <button onClick={() => setCourse('25m')} className={`flex-1 rounded-lg text-[10px] font-black uppercase italic transition-all ${course === '25m' ? (gender === 'F' ? 'bg-pink-500 text-white shadow-lg' : 'bg-primary text-white shadow-lg') : 'text-slate-500'}`}>P25</button>
+            <button onClick={() => setCourse('50m')} className={`flex-1 rounded-lg text-[12px] font-black uppercase italic transition-all ${course === '50m' ? (gender === 'F' ? 'bg-pink-500 text-white shadow-lg' : 'bg-primary text-white shadow-lg') : 'text-slate-500'}`}>P50</button>
+            <button onClick={() => setCourse('25m')} className={`flex-1 rounded-lg text-[12px] font-black uppercase italic transition-all ${course === '25m' ? (gender === 'F' ? 'bg-pink-500 text-white shadow-lg' : 'bg-primary text-white shadow-lg') : 'text-slate-500'}`}>P25</button>
           </div>
         </div>
 
         <div className="mt-8 flex justify-center gap-6 border-t border-white/5 pt-6">
-           <button onClick={() => setGender('M')} className={`px-6 py-2 rounded-full border text-[10px] font-black uppercase italic transition-all ${gender === 'M' ? 'bg-primary border-primary text-white' : 'border-white/10 text-slate-500'}`}>Masculino</button>
-           <button onClick={() => setGender('F')} className={`px-6 py-2 rounded-full border text-[10px] font-black uppercase italic transition-all ${gender === 'F' ? 'bg-pink-500 border-pink-500 text-white' : 'border-white/10 text-slate-500'}`}>Feminino</button>
+           <button onClick={() => setGender('M')} className={`px-6 py-2 rounded-full border text-[12px] font-black uppercase italic transition-all ${gender === 'M' ? 'bg-primary border-primary text-white' : 'border-white/10 text-slate-500'}`}>Masculino</button>
+           <button onClick={() => setGender('F')} className={`px-6 py-2 rounded-full border text-[12px] font-black uppercase italic transition-all ${gender === 'F' ? 'bg-pink-500 border-pink-500 text-white' : 'border-white/10 text-slate-500'}`}>Feminino</button>
         </div>
       </div>
 
       {results && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-in slide-in-from-top-4">
           <div className={`p-8 rounded-3xl border-t-4 shadow-xl flex flex-col ${results.nacional.status === 'achieved' ? 'bg-success/5 border-success' : 'bg-slate-900 border-slate-700 opacity-80'}`}>
-             <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-1">Status Brasileiro ({season})</span>
+             <span className="text-[12px] font-black text-slate-500 uppercase tracking-widest block mb-1">Status Brasileiro ({season})</span>
              <h4 className="text-xl font-black text-white italic uppercase tracking-tighter">Índice Alvo: {results.nacional.time}</h4>
              {results.nacional.status === 'achieved' ? (
                 <div className="text-success font-black text-sm mt-4 flex items-center gap-2 italic animate-pulse"><CheckCircle2 size={16}/> MARCA ATINGIDA</div>
@@ -118,7 +118,7 @@ const Calculator: React.FC = () => {
              )}
           </div>
           <div className={`p-8 rounded-3xl border-t-4 shadow-xl flex flex-col ${results.estadual.status === 'achieved' ? (gender === 'F' ? 'bg-pink-500/5 border-pink-500' : 'bg-primary/5 border-primary') : 'bg-slate-900 border-slate-700 opacity-80'}`}>
-             <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-1">Status Paulista ({season})</span>
+             <span className="text-[12px] font-black text-slate-500 uppercase tracking-widest block mb-1">Status Paulista ({season})</span>
              <h4 className="text-xl font-black text-white italic uppercase tracking-tighter">Índice Alvo: {results.estadual.time}</h4>
              {results.estadual.status === 'achieved' ? (
                 <div className={`${gender === 'F' ? 'text-pink-400' : 'text-primary'} font-black text-sm mt-4 flex items-center gap-2 italic animate-pulse`}><CheckCircle2 size={16}/> MARCA ATINGIDA</div>

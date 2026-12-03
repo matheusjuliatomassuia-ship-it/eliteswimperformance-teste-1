@@ -30,7 +30,7 @@ const setMaterials = (s: PoolSet): PoolEquipment[] =>
 // Só abre links http(s) (evita links maliciosos colados no campo de vídeo)
 const safeUrl = (url?: string | null) => (url && /^https?:\/\//i.test(url) ? url : null);
 
-const labelClass = 'text-[10px] font-black text-slate-400 uppercase tracking-widest';
+const labelClass = 'text-[12px] font-black text-slate-400 uppercase tracking-widest';
 const ghostBtn =
   'flex items-center gap-1 px-3 py-2 rounded-lg border border-white/10 text-xs font-bold text-slate-200 hover:bg-white/5 disabled:opacity-50';
 
@@ -66,7 +66,7 @@ const SessionContent: React.FC<{ plan: TrainingPlan }> = ({ plan }) => {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="text-[10px] uppercase text-slate-500">
+              <tr className="text-[12px] uppercase text-slate-500">
                 <th className="py-1 pr-3">Exercício</th>
                 <th className="py-1 pr-3">Séries</th>
                 <th className="py-1 pr-3">Reps</th>
@@ -132,7 +132,7 @@ const Scale: React.FC<{ value: number | null; onChange: (v: number) => void; lab
         </button>
       ))}
     </div>
-    <p className="text-[11px] text-slate-500">{hint}</p>
+    <p className="text-[12px] text-slate-500">{hint}</p>
   </div>
 );
 
@@ -168,7 +168,7 @@ const AnswerSummary: React.FC<{ answer: SessionFeedback; plan: TrainingPlan; his
       </span>
     )}
     {answer.notes && <span className="text-slate-400 italic">"{answer.notes}"</span>}
-    <span className="text-[11px] text-slate-500 ml-auto">
+    <span className="text-[12px] text-slate-500 ml-auto">
       enviado {new Date(answer.submittedAt).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
     </span>
     <LoadsList plan={plan} answer={answer} history={history} />
@@ -299,8 +299,8 @@ const FeedbackForm: React.FC<{
 
       {completed === true && (
         <div className="space-y-5">
-          <Scale label="Esforço do treino (PSE)" value={rpe} onChange={setRpe} hint="0 = repouso, sem esforço · 5 = difícil · 10 = esforço máximo" />
-          <Scale label="Recuperação ao terminar (PSR)" value={psr} onChange={setPsr} hint="0 = nada recuperado, exausto · 10 = totalmente recuperado" />
+          <Scale label="Esforço do treino (PSE)" value={rpe} onChange={setRpe} hint="0 = repouso · 1–2 = muito leve · 3 = moderado · 5 = difícil · 7 = muito difícil · 10 = esforço máximo, não dava mais" />
+          <Scale label="Recuperação ao terminar (PSR)" value={psr} onChange={setPsr} hint="0 = nada recuperado, exausto · 5 = mais ou menos · 10 = totalmente recuperado, pronto para outro treino" />
           <div className="space-y-2">
             <label htmlFor={`min-${plan.id}-${date}`} className={labelClass}>Quanto tempo você treinou? (minutos)</label>
             <div className="flex flex-wrap items-center gap-3">
@@ -608,9 +608,9 @@ const AthleteTraining: React.FC<AthleteTrainingProps> = ({ athleteId, mode }) =>
                 onClick={() => setSelectedDate(d)}
                 className={`py-2 rounded-xl border text-center transition-all ${selected ? 'bg-primary border-primary text-white' : d === today ? 'border-primary/50 text-white' : 'border-white/10 text-slate-400 hover:text-white'}`}
               >
-                <span className="block text-[10px] font-black uppercase">{WEEKDAY_LABELS[weekdayOf(d)]}</span>
+                <span className="block text-[12px] font-black uppercase">{WEEKDAY_LABELS[weekdayOf(d)]}</span>
                 <span className="block text-sm font-black">{d.slice(8, 10)}</span>
-                <span className="block text-[10px]">{count > 0 ? `${count} treino${count > 1 ? 's' : ''}` : '—'}</span>
+                <span className="block text-[12px]">{count > 0 ? `${count} treino${count > 1 ? 's' : ''}` : '—'}</span>
               </button>
             );
           })}

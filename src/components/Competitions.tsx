@@ -22,7 +22,7 @@ interface CompetitionsProps {
 
 const inputClass =
   'w-full p-3 bg-white border border-slate-200 rounded-xl font-bold text-black text-sm outline-none focus:ring-2 focus:ring-primary';
-const labelClass = 'text-[10px] font-black text-slate-400 uppercase tracking-widest';
+const labelClass = 'text-[12px] font-black text-slate-400 uppercase tracking-widest';
 const primaryBtn =
   'flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-primary text-white font-black text-xs uppercase tracking-widest hover:bg-sky-600 disabled:opacity-50 disabled:cursor-not-allowed';
 const ghostBtn =
@@ -317,7 +317,7 @@ const Competitions: React.FC<CompetitionsProps> = ({ competitions, userRole, use
             <div className="flex flex-wrap gap-2">
               {MOCK_GROUPS.map((g) => (
                 <button key={g.id} type="button" aria-pressed={draft.categoryIds.includes(g.id)} onClick={() => toggleCategory(g.id)}
-                  className={`px-3 py-1.5 rounded-lg text-[11px] font-black border ${draft.categoryIds.includes(g.id) ? 'bg-primary/20 border-primary text-primary' : 'border-white/10 text-slate-400'}`}>
+                  className={`px-3 py-1.5 rounded-lg text-[12px] font-black border ${draft.categoryIds.includes(g.id) ? 'bg-primary/20 border-primary text-primary' : 'border-white/10 text-slate-400'}`}>
                   {g.name}
                 </button>
               ))}
@@ -455,11 +455,11 @@ const Competitions: React.FC<CompetitionsProps> = ({ competitions, userRole, use
                     <div className="flex flex-col md:flex-row md:items-start justify-between gap-3">
                       <div className="space-y-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className={`px-2 py-0.5 rounded-md text-[11px] font-black border ${PRIORITY_STYLE[c.priority]}`} title={PRIORITY_HELP}>{c.priority}</span>
+                          <span className={`px-2 py-0.5 rounded-md text-[12px] font-black border ${PRIORITY_STYLE[c.priority]}`} title={PRIORITY_HELP}>{c.priority}</span>
                           <h3 className="text-base font-black text-white uppercase italic">{c.name}</h3>
-                          {teamName(c.teamId) && <span className="text-[11px] text-slate-500">· {teamName(c.teamId)}</span>}
+                          {teamName(c.teamId) && <span className="text-[12px] text-slate-500">· {teamName(c.teamId)}</span>}
                           {c.startDate <= today && (c.endDate || c.startDate) >= today && (
-                            <span className="px-2 py-0.5 rounded-md text-[11px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Em andamento</span>
+                            <span className="px-2 py-0.5 rounded-md text-[12px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Em andamento</span>
                           )}
                         </div>
                         <p className="text-sm text-slate-400 flex flex-wrap gap-x-4 gap-y-1">
@@ -469,7 +469,7 @@ const Competitions: React.FC<CompetitionsProps> = ({ competitions, userRole, use
                         </p>
                         {c.categoryIds.length > 0 && (
                           <div className="flex flex-wrap gap-1 pt-1">
-                            {c.categoryIds.map((id) => <span key={id} className="px-2 py-0.5 rounded text-[10px] font-black bg-white/5 text-slate-400 border border-white/5">{categoryName(id)}</span>)}
+                            {c.categoryIds.map((id) => <span key={id} className="px-2 py-0.5 rounded text-[12px] font-black bg-white/5 text-slate-400 border border-white/5">{categoryName(id)}</span>)}
                           </div>
                         )}
                       </div>

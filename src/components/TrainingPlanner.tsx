@@ -50,7 +50,7 @@ const emptyPool = (): PoolWorkoutStructure => ({ warmUp: [], preSet: [], mainSet
 
 const inputClass =
   'w-full p-3 bg-white border border-slate-200 rounded-xl font-bold text-black text-sm outline-none focus:ring-2 focus:ring-primary';
-const labelClass = 'text-[10px] font-black text-slate-400 uppercase tracking-widest';
+const labelClass = 'text-[12px] font-black text-slate-400 uppercase tracking-widest';
 const primaryBtn =
   'flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-primary text-white font-black text-xs uppercase tracking-widest hover:bg-sky-600 disabled:opacity-50 disabled:cursor-not-allowed';
 const ghostBtn =
@@ -573,7 +573,7 @@ const TrainingPlanner: React.FC<TrainingPlannerProps> = ({ coachId }) => {
                         {POOL_INTENSITIES.map((z) => <option key={z} value={z}>{z}</option>)}
                       </select>
                       <input aria-label="Intervalo" className={`${inputClass} md:col-span-1`} placeholder="1:30" value={s.interval} onChange={(e) => updateSet(key, s.id, { interval: e.target.value })} />
-                      <span className="md:col-span-2 text-[11px] text-slate-400 font-bold">
+                      <span className="md:col-span-2 text-[12px] text-slate-400 font-bold">
                         {setMaterials(s).length === 0 ? 'Sem material' : setMaterials(s).join(' + ')}
                       </span>
                       <button type="button" aria-label="Remover série" onClick={() => removeSet(key, s.id)} className="justify-self-end p-2 rounded-lg text-slate-400 hover:text-red-300 hover:bg-red-500/10">
@@ -591,7 +591,7 @@ const TrainingPlanner: React.FC<TrainingPlannerProps> = ({ coachId }) => {
                               type="button"
                               aria-pressed={on}
                               onClick={() => updateSet(key, s.id, { equipmentList: next, equipment: next[0] || 'Sem material', equipment2: next[1], equipment3: next[2] })}
-                              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all ${on ? 'bg-primary/20 border-primary text-white' : 'border-white/10 text-slate-500 hover:text-slate-200'}`}
+                              className={`px-2.5 py-1 rounded-lg text-[12px] font-bold border transition-all ${on ? 'bg-primary/20 border-primary text-white' : 'border-white/10 text-slate-500 hover:text-slate-200'}`}
                             >
                               {on ? '✓ ' : ''}{m}
                             </button>

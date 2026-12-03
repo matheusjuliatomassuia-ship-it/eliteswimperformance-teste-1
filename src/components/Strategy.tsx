@@ -23,7 +23,7 @@ interface StrategyProps {
 
 const inputClass =
   'w-full p-3 bg-white border border-slate-200 rounded-xl font-bold text-black text-sm outline-none focus:ring-2 focus:ring-primary';
-const labelClass = 'text-[10px] font-black text-slate-400 uppercase tracking-widest';
+const labelClass = 'text-[12px] font-black text-slate-400 uppercase tracking-widest';
 const primaryBtn =
   'flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-primary text-white font-black text-xs uppercase tracking-widest hover:bg-sky-600 disabled:opacity-50 disabled:cursor-not-allowed';
 const ghostBtn =
@@ -267,9 +267,9 @@ const StrategyComponent: React.FC<StrategyProps> = ({ userRole, userId, competit
           <div className="bg-black/30 p-4 rounded-2xl border border-white/5 space-y-2">
             {!draft.competitionId && (
               <div className="flex items-center gap-2" role="group" aria-label="Piscina para conferir os índices">
-                <span className="text-[11px] text-slate-400">Piscina:</span>
+                <span className="text-[12px] text-slate-400">Piscina:</span>
                 {(['50m', '25m'] as const).map((p) => (
-                  <button key={p} type="button" aria-pressed={poolChoice === p} onClick={() => setPoolChoice(p)} className={`px-2 py-1 text-[11px] font-black rounded ${poolChoice === p ? 'bg-primary text-white' : 'text-slate-400 border border-white/10'}`}>{p}</button>
+                  <button key={p} type="button" aria-pressed={poolChoice === p} onClick={() => setPoolChoice(p)} className={`px-2 py-1 text-[12px] font-black rounded ${poolChoice === p ? 'bg-primary text-white' : 'text-slate-400 border border-white/10'}`}>{p}</button>
                 ))}
               </div>
             )}
@@ -282,7 +282,7 @@ const StrategyComponent: React.FC<StrategyProps> = ({ userRole, userId, competit
             <p className={labelClass}>Parciais (passagem acumulada)</p>
             <div className="flex bg-slate-900 p-1 rounded-lg border border-white/5" role="group" aria-label="Distância entre parciais">
               {[25, 50, 100].map((n) => (
-                <button key={n} type="button" aria-pressed={splitStep === n} onClick={() => setSplitStep(n)} className={`px-3 py-1 text-[11px] font-black rounded ${splitStep === n ? 'bg-primary text-white' : 'text-slate-400'}`}>{n} m</button>
+                <button key={n} type="button" aria-pressed={splitStep === n} onClick={() => setSplitStep(n)} className={`px-3 py-1 text-[12px] font-black rounded ${splitStep === n ? 'bg-primary text-white' : 'text-slate-400'}`}>{n} m</button>
               ))}
             </div>
           </div>
@@ -383,7 +383,7 @@ const StrategyComponent: React.FC<StrategyProps> = ({ userRole, userId, competit
               <ul className="space-y-2">
                 {planComments.map((c) => (
                   <li key={c.id} className={`rounded-xl px-3 py-2 text-sm border ${c.authorId === userId ? 'bg-primary/10 border-primary/20' : 'bg-white/5 border-white/5'}`}>
-                    <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400 mb-1">
+                    <div className="flex items-center justify-between gap-2 text-[12px] text-slate-400 mb-1">
                       <span className="font-black text-slate-200">{c.authorId === userId ? 'Você' : c.authorName}</span>
                       <span className="flex items-center gap-2">
                         {formatDateTime(c.createdAt)}
@@ -471,7 +471,7 @@ const StrategyComponent: React.FC<StrategyProps> = ({ userRole, userId, competit
                     <div className="flex flex-col md:flex-row md:items-start justify-between gap-3">
                       <div className="space-y-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className={`px-2 py-0.5 rounded-md text-[11px] font-black border ${origin.style}`}>{origin.text}</span>
+                          <span className={`px-2 py-0.5 rounded-md text-[12px] font-black border ${origin.style}`}>{origin.text}</span>
                           {isCoach && <span className="text-sm font-black text-slate-200">{athleteName(p.athleteId)}</span>}
                         </div>
                         <h3 className="text-base font-black text-white uppercase italic">

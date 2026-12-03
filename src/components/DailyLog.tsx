@@ -92,6 +92,7 @@ interface ScaleProps {
   isPositive?: boolean;
   compact?: boolean;
   subLabel?: string;
+  hint?: string;
 }
 const DynamicScale: React.FC<ScaleProps> = ({
   label,
@@ -101,6 +102,7 @@ const DynamicScale: React.FC<ScaleProps> = ({
   isPositive = false,
   compact = false,
   subLabel,
+  hint,
 }) => {
   const getColor = (v: number) => {
     if (isPositive) {
@@ -122,11 +124,11 @@ const DynamicScale: React.FC<ScaleProps> = ({
     <div className={compact ? "mb-4" : "mb-8"}>
       <div className="flex justify-between items-end mb-2 px-1">
         <div>
-          <label className="flex items-center text-[10px] font-black text-slate-400 uppercase tracking-[0.15em] italic">
+          <label className="flex items-center text-[12px] font-black text-slate-400 uppercase tracking-[0.15em] italic">
             <Icon size={14} className="mr-2 text-primary" /> {label}
           </label>
           {subLabel && (
-            <p className="text-[8px] text-slate-500 uppercase font-bold mt-0.5 ml-6">
+            <p className="text-[12px] text-slate-500 uppercase font-bold mt-0.5 ml-6">
               {subLabel}
             </p>
           )}
@@ -146,6 +148,7 @@ const DynamicScale: React.FC<ScaleProps> = ({
           />
         ))}
       </div>
+      {hint && <p className="text-[12px] text-slate-400 mt-2 px-1">{hint}</p>}
     </div>
   );
 };
@@ -343,7 +346,7 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
               <p className="font-black text-xs uppercase italic tracking-widest">
                 Diário Sincronizado!
               </p>
-              <p className="text-[10px] text-emerald-100 font-bold opacity-80 uppercase">
+              <p className="text-[12px] text-emerald-100 font-bold opacity-80 uppercase">
                 Dados de elite processados com sucesso.
               </p>
             </div>
@@ -387,13 +390,13 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
       <div className="flex bg-slate-900/60 p-1.5 rounded-2xl border border-white/5 shadow-xl w-full md:w-fit mx-auto overflow-x-auto">
         <button
           onClick={() => setActiveTab("wellbeing")}
-          className={`flex items-center gap-3 px-8 py-3 rounded-xl font-black text-[10px] uppercase italic tracking-[0.15em] transition-all whitespace-nowrap ${activeTab === "wellbeing" ? "bg-primary text-white shadow-2xl scale-105 z-10" : "text-slate-500 hover:text-white"}`}
+          className={`flex items-center gap-3 px-8 py-3 rounded-xl font-black text-[12px] uppercase italic tracking-[0.15em] transition-all whitespace-nowrap ${activeTab === "wellbeing" ? "bg-primary text-white shadow-2xl scale-105 z-10" : "text-slate-500 hover:text-white"}`}
         >
           <Smile size={16} /> BEM-ESTAR
         </button>
         <button
           onClick={() => setActiveTab("training")}
-          className={`flex items-center gap-3 px-8 py-3 rounded-xl font-black text-[10px] uppercase italic tracking-[0.15em] transition-all whitespace-nowrap ${activeTab === "training" ? "bg-primary text-white shadow-2xl scale-105 z-10" : "text-slate-500 hover:text-white"}`}
+          className={`flex items-center gap-3 px-8 py-3 rounded-xl font-black text-[12px] uppercase italic tracking-[0.15em] transition-all whitespace-nowrap ${activeTab === "training" ? "bg-primary text-white shadow-2xl scale-105 z-10" : "text-slate-500 hover:text-white"}`}
         >
           <Waves size={16} /> TREINAMENTO
         </button>
@@ -428,7 +431,7 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                 <div className="p-6 bg-slate-950 border border-white/5 rounded-2xl shadow-inner group transition-all hover:border-primary/30">
                   <div className="flex justify-between items-center mb-4">
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest italic flex items-center">
+                    <label className="text-[12px] font-black text-slate-400 uppercase tracking-widest italic flex items-center">
                       <Clock size={14} className="mr-2 text-primary" /> Deitei
                       às
                     </label>
@@ -443,7 +446,7 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
 
                 <div className="p-6 bg-slate-950 border border-white/5 rounded-2xl shadow-inner group transition-all hover:border-emerald-400/30">
                   <div className="flex justify-between items-center mb-4">
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest italic flex items-center">
+                    <label className="text-[12px] font-black text-slate-400 uppercase tracking-widest italic flex items-center">
                       <Clock size={14} className="mr-2 text-emerald-400" />{" "}
                       Acordei às
                     </label>
@@ -462,7 +465,7 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
                   <div className="absolute -right-4 -bottom-4 opacity-5 group-hover:scale-110 transition-transform">
                     <Moon size={80} className="text-primary" />
                   </div>
-                  <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">
+                  <span className="text-[12px] font-black text-slate-500 uppercase tracking-widest mb-1">
                     Total Dormido
                   </span>
                   <p className="text-3xl font-black italic font-mono text-white">
@@ -475,7 +478,7 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
                   <div className="absolute -right-4 -bottom-4 opacity-5 group-hover:scale-110 transition-transform text-emerald-400">
                     <Activity size={80} />
                   </div>
-                  <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">
+                  <span className="text-[12px] font-black text-slate-500 uppercase tracking-widest mb-1">
                     Média Semanal
                   </span>
                   <p className="text-3xl font-black italic font-mono text-emerald-400">
@@ -488,6 +491,7 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
               <DynamicScale
                 label="Qualidade do Sono"
                 subLabel="Profundidade e sensação de repouso"
+                hint="1 = dormi muito mal, acordei várias vezes · 5 = razoável · 10 = sono profundo, acordei descansado"
                 value={formData.sleepQuality}
                 onChange={(v) => setFormData({ ...formData, sleepQuality: v })}
                 icon={Moon}
@@ -496,6 +500,7 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
               <DynamicScale
                 label="Humor"
                 subLabel="Estado emocional para o dia"
+                hint="1 = muito pra baixo ou irritado · 5 = normal · 10 = ótimo, animado"
                 value={formData.mood}
                 onChange={(v) => setFormData({ ...formData, mood: v })}
                 icon={Smile}
@@ -510,6 +515,7 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
               <DynamicScale
                 label="Estresse"
                 subLabel="Carga mental externa"
+                hint="1 = tranquilo, sem preocupações · 5 = algumas preocupações (provas, casa) · 10 = muito estressado"
                 value={formData.stress}
                 onChange={(v) => setFormData({ ...formData, stress: v })}
                 icon={Activity}
@@ -517,13 +523,14 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
               <DynamicScale
                 label="Fadiga"
                 subLabel="Cansaço físico sistêmico"
+                hint="1 = descansado, cheio de energia · 5 = um pouco cansado · 10 = exausto, corpo pesado"
                 value={formData.fatigue}
                 onChange={(v) => setFormData({ ...formData, fatigue: v })}
                 icon={Zap}
               />
 
               <div className="space-y-4">
-                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest italic flex items-center">
+                <label className="text-[12px] font-black text-slate-400 uppercase tracking-widest italic flex items-center">
                   <Thermometer size={14} className="mr-2 text-amber-500" /> Urina
                 </label>
                 <div className="flex w-full rounded-3xl overflow-hidden shadow-2xl border border-white/10 bg-slate-900/40 p-3 gap-px">
@@ -554,6 +561,7 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
                 <DynamicScale
                   label="Dor"
                   subLabel="Nível de desconforto muscular"
+                  hint="1 = sem dor · 5 = incomoda, mas dá para treinar · 10 = dor forte, atrapalha o movimento"
                   value={formData.soreness}
                   onChange={(v) => setFormData({ ...formData, soreness: v })}
                   icon={Flame}

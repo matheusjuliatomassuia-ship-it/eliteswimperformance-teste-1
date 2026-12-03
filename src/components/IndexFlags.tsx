@@ -39,7 +39,7 @@ export const IndexPanel: React.FC<IndexPanelProps> = ({ time, event, pool, athle
   }
   return (
     <div className="space-y-1.5">
-      <p className="text-[11px] font-black text-slate-400 uppercase tracking-widest">
+      <p className="text-[12px] font-black text-slate-400 uppercase tracking-widest">
         Índices · {categoryLabel(age)} · piscina {pool}
       </p>
       <ul className="space-y-1">

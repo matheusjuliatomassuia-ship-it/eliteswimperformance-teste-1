@@ -20,7 +20,7 @@ interface AnnouncementsProps {
 
 const inputClass =
   'w-full p-3 bg-white border border-slate-200 rounded-xl font-bold text-black text-sm outline-none focus:ring-2 focus:ring-primary';
-const labelClass = 'text-[10px] font-black text-slate-400 uppercase tracking-widest';
+const labelClass = 'text-[12px] font-black text-slate-400 uppercase tracking-widest';
 
 const PRIORITY_STYLE: Record<Priority, string> = {
   Urgente: 'border-red-500/40 text-red-300 bg-red-500/10',
@@ -167,7 +167,7 @@ const Announcements: React.FC<AnnouncementsProps> = ({ userRole, userId, userNam
           {items.map((a) => (
             <article key={a.id} className={`bg-surface rounded-2xl border p-6 flex flex-col shadow-xl ${a.data.priority === 'Urgente' ? 'border-red-500/40' : a.data.priority === 'Importante' ? 'border-primary/40' : 'border-white/5'}`}>
               <div className="flex justify-between items-start mb-3 gap-2">
-                <span className={`px-3 py-1 rounded-full text-[11px] font-black uppercase border flex items-center gap-1 ${PRIORITY_STYLE[a.data.priority] || PRIORITY_STYLE.Normal}`}>
+                <span className={`px-3 py-1 rounded-full text-[12px] font-black uppercase border flex items-center gap-1 ${PRIORITY_STYLE[a.data.priority] || PRIORITY_STYLE.Normal}`}>
                   {a.data.priority === 'Urgente' && <AlertTriangle size={12} />}
                   {a.data.priority || 'Normal'}
                 </span>
