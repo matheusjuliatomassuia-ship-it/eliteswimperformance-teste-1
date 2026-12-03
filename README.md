@@ -16,6 +16,10 @@ A primeira versão foi gerada no Google AI Studio. Depois de uma análise comple
 
 ## Funcionalidades
 
+**Conta**
+
+- Cadastro com confirmação por e-mail e opção **"Esqueci minha senha"**, com link para criar uma senha nova. Os e-mails estão em português.
+
 **Para o atleta**
 
 - **Diário de bem-estar:** horário de dormir e acordar (calcula as horas de sono), qualidade do sono, humor, estresse, fadiga, dor muscular e cor da urina, em escalas de toque. Um envio por dia.
@@ -142,7 +146,7 @@ swim-performance/
 ## Limitações
 
 - Os índices exibidos são da temporada 2025 e precisam ser atualizados a cada regulamento.
-- Os e-mails de confirmação e de troca de senha usam o envio padrão do Supabase, que tem limite de mensagens por hora.
+- Os e-mails (confirmação de cadastro e troca de senha) saem de uma conta Gmail do projeto: limite de 30 e-mails por hora no Supabase e 500 por dia no Gmail, suficiente para uma equipe. Para várias equipes, o ideal é um domínio próprio com um serviço de envio.
 - O chat da equipe foi retirado nesta versão e deve voltar no futuro.
 
 ## Próximos passos

@@ -42,20 +42,52 @@ export function translateAuthError(error: { message?: string; code?: string } | 
     return 'A senha atual está incorreta.';
   if (code === 'same_password' || msg.includes('should be different'))
     return 'A nova senha precisa ser diferente da atual.';
+  if (code === 'email_not_confirmed' || msg.includes('email not confirmed'))
+    return 'Confirme seu e-mail antes de entrar: abra o link que enviamos para você.';
+  if (code === 'otp_expired' || msg.includes('expired'))
+    return 'O link expirou. Peça um novo.';
   if (msg.includes('failed to fetch') || msg.includes('network'))
     return 'Sem conexão com o servidor. Verifique sua internet.';
   return 'Não foi possível concluir. Tente novamente.';
 }
 
+// Endereço para onde os links dos e-mails (confirmação e troca de senha) levam:
+// o próprio site, no endereço em que está aberto (local ou Netlify)
+const siteUrl = () => window.location.origin;
+
+// Cadastro. Com a confirmação de e-mail ligada, a conta só entra depois que a
+// pessoa abre o link do e-mail (needsConfirmation = true).
 export async function signUp(name: string, email: string, password: string, role: UserRole) {
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email: email.trim(),
     password,
     options: {
       // Lidos pelo banco para criar o perfil automaticamente (ver supabase/schema.sql)
       data: { full_name: name.trim(), role: role === 'Coach' ? 'coach' : 'athlete' },
+      emailRedirectTo: siteUrl(),
     },
   });
+  if (error) return { error: translateAuthError(error), needsConfirmation: false };
+  return { error: null, needsConfirmation: !data.session };
+}
+
+// Reenvia o e-mail de confirmação do cadastro
+export async function resendConfirmation(email: string) {
+  const { error } = await supabase.auth.resend({ type: 'signup', email: email.trim(), options: { emailRedirectTo: siteUrl() } });
+  return error ? translateAuthError(error) : null;
+}
+
+// "Esqueci a senha": manda um e-mail com link para criar uma senha nova.
+// Por segurança, a tela sempre diz "se o e-mail tiver conta, enviamos o link"
+// (assim ninguém descobre quais e-mails estão cadastrados).
+export async function requestPasswordReset(email: string) {
+  const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: siteUrl() });
+  return error ? translateAuthError(error) : null;
+}
+
+// Define a senha nova (a pessoa entrou pelo link do e-mail de troca de senha)
+export async function setNewPassword(password: string) {
+  const { error } = await supabase.auth.updateUser({ password });
   return error ? translateAuthError(error) : null;
 }
 

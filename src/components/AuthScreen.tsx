@@ -1,8 +1,8 @@
 
 import React, { useState } from 'react';
-import { ArrowRight, Waves, Trophy, ClipboardList, AlertCircle, Eye, EyeOff } from 'lucide-react';
+import { ArrowRight, Waves, Trophy, ClipboardList, AlertCircle, Eye, EyeOff, MailCheck } from 'lucide-react';
 import { UserRole } from '../../types';
-import { signIn, signUp } from '../auth';
+import { signIn, signUp, requestPasswordReset, resendConfirmation } from '../auth';
 
 // O App percebe sozinho quando o login acontece (supabase.auth.onAuthStateChange),
 // por isso esta tela não precisa avisar o App.
@@ -18,6 +18,25 @@ const AuthScreen: React.FC = () => {
   const [error, setError] = useState('');
   const [isAnimatingError, setIsAnimatingError] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isForgot, setIsForgot] = useState(false);       // tela "Esqueci a senha"
+  const [info, setInfo] = useState('');                  // mensagem de sucesso (e-mail enviado)
+  const [resendEmail, setResendEmail] = useState('');    // e-mail para reenviar a confirmação
+
+  const goTo = (login: boolean, forgot = false) => {
+    setIsLogin(login);
+    setIsForgot(forgot);
+    setError('');
+    setInfo('');
+    setResendEmail('');
+  };
+
+  const handleResend = async () => {
+    setIsSubmitting(true);
+    const err = await resendConfirmation(resendEmail);
+    setIsSubmitting(false);
+    if (err) showError(err);
+    else { setError(''); setInfo(`Enviamos de novo o link de confirmação para ${resendEmail}. Confira também o spam.`); }
+  };
 
   const showError = (message: string) => {
     setError(message);
@@ -29,7 +48,23 @@ const AuthScreen: React.FC = () => {
     e.preventDefault();
     if (isSubmitting) return;
     setError('');
+    setInfo('');
+    setResendEmail('');
     setIsAnimatingError(false);
+
+    // Esqueci a senha: só precisa do e-mail
+    if (isForgot) {
+      if (!formData.email.trim()) {
+        showError('Informe o e-mail da sua conta.');
+        return;
+      }
+      setIsSubmitting(true);
+      const err = await requestPasswordReset(formData.email);
+      setIsSubmitting(false);
+      if (err) showError(err);
+      else setInfo(`Se existir uma conta com ${formData.email.trim()}, enviamos um link para criar uma senha nova. Confira também o spam. O link vale por 1 hora.`);
+      return;
+    }
 
     if (!formData.email || !formData.password) {
       showError('Por favor, preencha todos os campos obrigatórios.');
@@ -47,13 +82,30 @@ const AuthScreen: React.FC = () => {
     }
 
     setIsSubmitting(true);
-    const errorMessage = isLogin
-      ? await signIn(formData.email, formData.password)
-      : await signUp(formData.name, formData.email, formData.password, role);
-    setIsSubmitting(false);
+    if (isLogin) {
+      const errorMessage = await signIn(formData.email, formData.password);
+      setIsSubmitting(false);
+      if (errorMessage) {
+        showError(errorMessage);
+        if (errorMessage.startsWith('Confirme seu e-mail')) setResendEmail(formData.email.trim());
+      }
+      // Sem erro: o App detecta a sessão nova e abre o sistema.
+      return;
+    }
 
-    if (errorMessage) showError(errorMessage);
-    // Sem erro: o App detecta a sessão nova e abre o sistema.
+    const result = await signUp(formData.name, formData.email, formData.password, role);
+    setIsSubmitting(false);
+    if (result.error) {
+      showError(result.error);
+    } else if (result.needsConfirmation) {
+      // Conta criada, falta confirmar o e-mail: volta para "Entrar" com o aviso
+      const email = formData.email.trim();
+      goTo(true);
+      setFormData({ ...formData, password: '' });
+      setInfo(`Conta criada! Enviamos um link de confirmação para ${email}. Abra o e-mail (confira também o spam) e depois entre aqui.`);
+      setResendEmail(email);
+    }
+    // Sem confirmação pendente: o App detecta a sessão nova e abre o sistema.
   };
 
   return (
@@ -100,18 +152,24 @@ const AuthScreen: React.FC = () => {
         {/* Toggle Pill */}
         <div className="flex bg-slate-950 p-1 rounded-xl mb-6 border border-slate-800 w-full">
           <button
-            onClick={() => { setIsLogin(true); setError(''); }}
-            className={`flex-1 py-2 text-[9px] font-black uppercase tracking-widest rounded-lg transition-all text-center ${isLogin ? 'bg-slate-800 text-white shadow-md' : 'text-slate-600 hover:text-slate-400'}`}
+            onClick={() => goTo(true)}
+            className={`flex-1 py-2 text-[9px] font-black uppercase tracking-widest rounded-lg transition-all text-center ${isLogin && !isForgot ? 'bg-slate-800 text-white shadow-md' : 'text-slate-600 hover:text-slate-400'}`}
           >
             Entrar
           </button>
           <button
-            onClick={() => { setIsLogin(false); setError(''); }}
+            onClick={() => goTo(false)}
             className={`flex-1 py-2 text-[9px] font-black uppercase tracking-widest rounded-lg transition-all text-center ${!isLogin ? 'bg-slate-800 text-white shadow-md' : 'text-slate-600 hover:text-slate-400'}`}
           >
             Cadastrar
           </button>
         </div>
+
+        {isForgot && (
+          <p className="text-[12px] text-slate-300 text-center mb-4 leading-relaxed">
+            <strong className="text-white">Esqueci a senha.</strong> Informe o e-mail da sua conta e enviaremos um link para você criar uma senha nova.
+          </p>
+        )}
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4 w-full">
@@ -139,6 +197,7 @@ const AuthScreen: React.FC = () => {
             />
           </div>
 
+          {!isForgot && (
           <div className="w-full">
             <label className="block text-[8px] font-black text-blue-400/80 uppercase mb-1.5 tracking-[0.15em] text-center w-full">Senha Privada</label>
             <div className="relative">
@@ -158,6 +217,7 @@ const AuthScreen: React.FC = () => {
               </button>
             </div>
           </div>
+          )}
 
           {error && (
             <div className="flex items-center justify-center gap-1.5 text-danger text-[9px] font-black uppercase text-center px-2 animate-in fade-in slide-in-from-top-1 w-full bg-danger/5 py-2 rounded-lg border border-danger/20">
@@ -166,15 +226,38 @@ const AuthScreen: React.FC = () => {
             </div>
           )}
 
+          {info && (
+            <div role="status" className="flex items-start gap-2 text-emerald-300 text-[12px] font-bold text-left px-3 py-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 w-full">
+              <MailCheck size={16} className="shrink-0 mt-0.5" />
+              <span>{info}</span>
+            </div>
+          )}
+
+          {resendEmail && (
+            <button type="button" disabled={isSubmitting} onClick={handleResend} className="w-full text-[12px] font-bold text-sky-300 hover:text-sky-200 underline">
+              Não recebeu? Reenviar o e-mail de confirmação
+            </button>
+          )}
+
           <button
             type="submit"
             disabled={isSubmitting}
             className={`w-full ${error ? 'bg-danger border-rose-800' : 'bg-[#0ea5e9] border-[#0369a1]'} text-white font-black py-4 rounded-xl hover:brightness-110 transition-all transform active:scale-[0.98] shadow-2xl flex items-center justify-center uppercase tracking-[0.15em] text-[10px] group border-b-4 mt-2`}
           >
-            {isSubmitting ? 'Aguarde...' : isLogin ? 'Entrar no Sistema' : 'Finalizar Cadastro'}
+            {isSubmitting ? 'Aguarde...' : isForgot ? 'Enviar link' : isLogin ? 'Entrar no Sistema' : 'Finalizar Cadastro'}
             <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" size={14} />
           </button>
         </form>
+
+        {isLogin && (
+          <button
+            type="button"
+            onClick={() => goTo(true, !isForgot)}
+            className="mt-4 text-[12px] font-bold text-slate-400 hover:text-white underline"
+          >
+            {isForgot ? 'Voltar para Entrar' : 'Esqueci minha senha'}
+          </button>
+        )}
       </div>
     </div>
   );

@@ -11,6 +11,7 @@ import Calculator from './components/Calculator';
 import MyTimes from './components/MyTimes';
 import Announcements from './components/Announcements';
 import AuthScreen from './components/AuthScreen';
+import NewPasswordScreen from './components/NewPasswordScreen';
 import TeamManager from './components/TeamManager';
 import TrainingPlanner from './components/TrainingPlanner';
 import AthleteTraining from './components/AthleteTraining';
@@ -33,6 +34,7 @@ import { LayoutDashboard, FilePenLine, Timer, Activity, Trophy, Dumbbell, ListCh
 const App: React.FC = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [authChecked, setAuthChecked] = useState(false); // já sabemos se há alguém logado?
+  const [isRecovering, setIsRecovering] = useState(false); // entrou pelo link "Esqueci a senha"
   const [isLoadingData, setIsLoadingData] = useState(false);
 
   const [userEmail, setUserEmail] = useState('');
@@ -163,6 +165,8 @@ const App: React.FC = () => {
   useEffect(() => {
     let currentUserId: string | null = null;
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      // Link do e-mail "Esqueci a senha": antes de abrir o sistema, pede a senha nova
+      if (_event === 'PASSWORD_RECOVERY') setIsRecovering(true);
       // A documentação recomenda não chamar o Supabase direto aqui dentro; por isso o setTimeout.
       setTimeout(async () => {
         if (session?.user) {
@@ -428,6 +432,8 @@ const App: React.FC = () => {
         </div>
       ) : !isAuthenticated ? (
         <AuthScreen />
+      ) : isRecovering ? (
+        <NewPasswordScreen onDone={() => setIsRecovering(false)} onCancel={() => { setIsRecovering(false); signOut(); }} />
       ) : (
         <div className="flex w-full h-screen">
           <aside className="hidden lg:flex flex-col w-64 bg-surface border-r border-white/5 h-full z-40">
