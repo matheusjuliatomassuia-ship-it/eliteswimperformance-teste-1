@@ -153,7 +153,9 @@ export async function createTeam(name: string): Promise<string | null> {
 // equipe apaga junto tudo o que é dela.
 export async function deleteTeam(teamId: string): Promise<string | null> {
   const count = async (table: string) => {
-    const { count: n, error } = await supabase.from(table).select('id', { count: 'exact', head: true }).eq('team_id', teamId);
+    // conta pela coluna team_id (team_members não tem coluna id)
+    const { count: n, error } = await supabase.from(table).select('team_id', { count: 'exact', head: true }).eq('team_id', teamId);
+    if (error) fail(`Erro ao conferir ${table}`, error.message);
     return error ? -1 : n ?? 0;
   };
   const [members, plans, items] = await Promise.all([count('team_members'), count('training_plans'), count('team_items')]);
