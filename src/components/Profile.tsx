@@ -6,6 +6,7 @@ import { athleteCategory, seasonYear } from '../utils/category';
 import AthleteTeams from './AthleteTeams';
 import AccountPrivacy from './AccountPrivacy';
 import InstallApp from './InstallApp';
+import DiaryReminder from './DiaryReminder';
 interface ProfileProps {
   user: {
     id: string;
@@ -390,6 +391,8 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
       </div>
 
       <InstallApp />
+
+      {user.role === 'Athlete' && <DiaryReminder />}
 
       <AccountPrivacy userId={user.id} isCoach={user.role === 'Coach'} />
     </div>

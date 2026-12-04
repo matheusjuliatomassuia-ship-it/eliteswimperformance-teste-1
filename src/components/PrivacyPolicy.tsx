@@ -25,8 +25,12 @@ export const PrivacyText: React.FC = () => (
       Você e os técnicos das equipes em que você entrou. Mais ninguém.
     </Item>
     <Item title="Onde ficam">
-      No Supabase (banco de dados e vídeos, com acesso protegido por regras de segurança), no Netlify (onde o site fica
-      hospedado) e no Gmail da equipe (só para enviar os e-mails de cadastro e de troca de senha).
+      No Supabase (banco de dados e vídeos, com acesso protegido por regras de segurança), no Cloudflare (onde o site
+      fica hospedado) e no Gmail da equipe (só para enviar os e-mails de cadastro e de troca de senha).
+    </Item>
+    <Item title="Lembrete no celular (opcional)">
+      Se você ativar o lembrete do diário, guardamos o endereço de notificação do seu aparelho, criado pelo navegador,
+      só para avisar quando o diário de hoje ainda não foi preenchido. Desativar no Perfil apaga esse endereço.
     </Item>
     <Item title="Menores de 18 anos">
       O uso precisa da autorização do pai, da mãe ou do responsável.
