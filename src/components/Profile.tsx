@@ -5,6 +5,7 @@ import { UserRole } from '../../types';
 import { athleteCategory, seasonYear } from '../utils/category';
 import AthleteTeams from './AthleteTeams';
 import AccountPrivacy from './AccountPrivacy';
+import InstallApp from './InstallApp';
 interface ProfileProps {
   user: {
     id: string;
@@ -387,6 +388,8 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
           </button>
         </div>
       </div>
+
+      <InstallApp />
 
       <AccountPrivacy userId={user.id} isCoach={user.role === 'Coach'} />
     </div>
