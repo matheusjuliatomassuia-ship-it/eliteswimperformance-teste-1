@@ -1,3 +1,5 @@
+// @ts-nocheck — este arquivo roda no Deno (Supabase), não no site; sem isto o VS Code
+// mostra erros falsos em Problems ("Cannot find name 'Deno'").
 // Supabase Edge Function "lembrete-diario" — envia o lembrete do diário (Web Push).
 //
 // Quem chama:
