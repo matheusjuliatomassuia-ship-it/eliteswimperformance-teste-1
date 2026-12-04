@@ -190,4 +190,4 @@ swimperformance/
 ## Autores
 
 - **Matheus Juliato** — criador do projeto ([GitHub](https://github.com/matheusjuliatomassuia-ship-it))
-- **Lucas Barreiros Reis** — [GitHub](https://github.com/lucasbreis007) · [LinkedIn](https://www.linkedin.com/in/lucas-barreiros-33a182374)
+- **Lucas Barreiros Reis** — [GitHub](https://github.com/lucasbreis007) · [LinkedIn](https://www.linkedin.com/in/lucas-barreiros-reis-33a182374)
