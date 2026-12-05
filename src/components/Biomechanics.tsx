@@ -382,7 +382,7 @@ const Biomechanics: React.FC<BiomechanicsProps> = ({ userRole, analyses, athlete
           {viewState !== 'list' && <button onClick={() => setViewState('list')} className="mr-4 p-2 text-slate-400 hover:text-white bg-white/5 rounded-lg transition-colors"><ChevronLeft size={20}/></button>}
           <div>
             <h2 className="text-xl font-black text-white italic uppercase tracking-tighter flex items-center">
-              <Video className="mr-2 text-primary" size={22} /> {viewState === 'viewer' ? activeAnalysis?.title : 'Vídeo Lab · análise de técnica'}
+              <Video className="mr-2 text-primary" size={22} /> {viewState === 'viewer' ? activeAnalysis?.title : 'Vídeo Lab'}
             </h2>
             <p className="text-slate-500 text-[12px] font-mono uppercase tracking-widest">Análise de técnica em vídeo</p>
           </div>
@@ -406,7 +406,7 @@ const Biomechanics: React.FC<BiomechanicsProps> = ({ userRole, analyses, athlete
            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
               <div className="flex items-center gap-3">
                  <History size={20} className="text-primary" />
-                 <h3 className="text-sm font-black text-white uppercase tracking-widest italic">Histórico de Avaliações</h3>
+                 <h3 className="text-sm font-black text-white uppercase tracking-widest italic">Vídeos analisados</h3>
               </div>
               
               <div className="flex flex-col md:flex-row gap-3 w-full md:w-auto">

@@ -12,6 +12,9 @@ interface AssessmentsProps {
   currentUserId?: string;
 }
 
+// Valor medido com unidade; 0 ou vazio = teste não feito (antes aparecia "0cm")
+const withUnit = (v: number | undefined | null, unit: string) => (v ? `${v}${unit}` : '—');
+
 const emptyAssessment = (): Partial<PhysicalAssessment> => ({
   date: todayStr(),
   wellsBench: 0,
@@ -255,7 +258,7 @@ const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athlet
                <div className="p-4 bg-slate-900/60 border-b border-white/10 flex justify-between items-center">
                   <h3 className="font-bold text-white text-sm uppercase italic">Resumo Técnico ({formatDateBr(filteredAssessments[0].date)})</h3>
                   <div className="flex items-center gap-2">
-                     <span className="text-[12px] font-black text-slate-400 uppercase">Atleta: {athletes.find(a => a.id === athleteIdToFilter)?.name}</span>
+                     <span className="text-[12px] font-black text-slate-400 uppercase">{athletes.length > 0 && <>Atleta: {athletes.find(a => a.id === athleteIdToFilter)?.name}</>}</span>
                      <TrendingUp size={18} className="text-primary" />
                   </div>
                </div>
@@ -263,27 +266,27 @@ const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athlet
                <div className="p-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
                   <div className="text-center p-4 rounded-lg bg-slate-900/60 border border-white/5">
                     <span className="block text-[12px] text-slate-400 font-bold uppercase mb-1">Flex (Wells)</span>
-                    <span className="text-xl font-black text-white font-mono">{filteredAssessments[0].wellsBench}cm</span>
+                    <span className="text-xl font-black text-white font-mono">{withUnit(filteredAssessments[0].wellsBench, 'cm')}</span>
                   </div>
                   <div className="text-center p-4 rounded-lg bg-slate-900/60 border border-white/5">
                     <span className="block text-[12px] text-slate-400 font-bold uppercase mb-1">Res. (T12)</span>
-                    <span className="text-xl font-black text-primary font-mono">{filteredAssessments[0].t12Test}m</span>
+                    <span className="text-xl font-black text-primary font-mono">{withUnit(filteredAssessments[0].t12Test, 'm')}</span>
                   </div>
                   <div className="text-center p-4 rounded-lg bg-slate-900/60 border border-white/5">
                     <span className="block text-[12px] text-slate-400 font-bold uppercase mb-1">Lanç. MedBall</span>
-                    <span className="text-xl font-black text-amber-600 font-mono">{filteredAssessments[0].medBallThrow}m</span>
+                    <span className="text-xl font-black text-amber-600 font-mono">{withUnit(filteredAssessments[0].medBallThrow, 'm')}</span>
                   </div>
                   <div className="text-center p-4 rounded-lg bg-slate-900/60 border border-white/5">
                     <span className="block text-[12px] text-slate-400 font-bold uppercase mb-1">Peso / Estatura</span>
-                    <span className="text-sm font-black text-white font-mono">{filteredAssessments[0].weight}kg / {filteredAssessments[0].height}cm</span>
+                    <span className="text-sm font-black text-white font-mono">{withUnit(filteredAssessments[0].weight, 'kg')} / {withUnit(filteredAssessments[0].height, 'cm')}</span>
                   </div>
                   <div className="text-center p-4 rounded-lg bg-slate-900/60 border border-white/5">
                     <span className="block text-[12px] text-slate-400 font-bold uppercase mb-1">Envergadura</span>
-                    <span className="text-xl font-black text-white font-mono">{filteredAssessments[0].wingspan}cm</span>
+                    <span className="text-xl font-black text-white font-mono">{withUnit(filteredAssessments[0].wingspan, 'cm')}</span>
                   </div>
                   <div className="text-center p-4 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
                     <span className="block text-[12px] text-emerald-600 font-bold uppercase mb-1">Σ Dobras</span>
-                    <span className="text-xl font-black text-emerald-300 font-mono">{sumSkinfolds(filteredAssessments[0].skinfolds)}mm</span>
+                    <span className="text-xl font-black text-emerald-300 font-mono">{withUnit(sumSkinfolds(filteredAssessments[0].skinfolds), 'mm')}</span>
                   </div>
                </div>
             </div>
@@ -309,11 +312,11 @@ const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athlet
                         )}
                      </div>
                      <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-[12px]">
-                        <dt className="text-slate-400">Peso / envergadura</dt><dd className="font-mono text-slate-200">{a.weight}kg | {a.wingspan}cm</dd>
-                        <dt className="text-slate-400">Σ dobras</dt><dd className="font-mono font-bold text-emerald-400">{sumSkinfolds(a.skinfolds)}mm</dd>
-                        <dt className="text-slate-400">Wells</dt><dd className="font-mono text-slate-200">{a.wellsBench}cm</dd>
-                        <dt className="text-slate-400">T12</dt><dd className="font-mono text-primary">{a.t12Test}m</dd>
-                        <dt className="text-slate-400">Medicine ball</dt><dd className="font-mono text-amber-400">{a.medBallThrow}m</dd>
+                        <dt className="text-slate-400">Peso / envergadura</dt><dd className="font-mono text-slate-200">{withUnit(a.weight, 'kg')} | {withUnit(a.wingspan, 'cm')}</dd>
+                        <dt className="text-slate-400">Σ dobras</dt><dd className="font-mono font-bold text-emerald-400">{withUnit(sumSkinfolds(a.skinfolds), 'mm')}</dd>
+                        <dt className="text-slate-400">Wells</dt><dd className="font-mono text-slate-200">{withUnit(a.wellsBench, 'cm')}</dd>
+                        <dt className="text-slate-400">T12</dt><dd className="font-mono text-primary">{withUnit(a.t12Test, 'm')}</dd>
+                        <dt className="text-slate-400">Medicine ball</dt><dd className="font-mono text-amber-400">{withUnit(a.medBallThrow, 'm')}</dd>
                      </dl>
                   </li>
                 ))}
@@ -335,11 +338,11 @@ const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athlet
                       {filteredAssessments.map(a => (
                         <tr key={a.id} className="hover:bg-white/5 transition-colors">
                            <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-slate-200 italic">{formatDateBr(a.date)}</td>
-                           <td className="px-6 py-4 text-center font-mono text-xs text-slate-300">{a.weight}kg | {a.wingspan}cm</td>
-                           <td className="px-6 py-4 text-center font-mono font-bold text-emerald-400">{sumSkinfolds(a.skinfolds)}mm</td>
-                           <td className="px-6 py-4 text-center font-mono font-bold text-slate-300">{a.wellsBench}cm</td>
-                           <td className="px-6 py-4 text-center font-mono font-bold text-primary">{a.t12Test}m</td>
-                           <td className="px-6 py-4 text-center font-mono font-bold text-amber-400">{a.medBallThrow}m</td>
+                           <td className="px-6 py-4 text-center font-mono text-xs text-slate-300">{withUnit(a.weight, 'kg')} | {withUnit(a.wingspan, 'cm')}</td>
+                           <td className="px-6 py-4 text-center font-mono font-bold text-emerald-400">{withUnit(sumSkinfolds(a.skinfolds), 'mm')}</td>
+                           <td className="px-6 py-4 text-center font-mono font-bold text-slate-300">{withUnit(a.wellsBench, 'cm')}</td>
+                           <td className="px-6 py-4 text-center font-mono font-bold text-primary">{withUnit(a.t12Test, 'm')}</td>
+                           <td className="px-6 py-4 text-center font-mono font-bold text-amber-400">{withUnit(a.medBallThrow, 'm')}</td>
                            {isCoach && (
                              <td className="px-6 py-4 text-right">
                                <button onClick={() => handleDelete(a.id)} className="p-2 text-slate-300 hover:text-red-500 transition-colors"><Trash2 size={16}/></button>

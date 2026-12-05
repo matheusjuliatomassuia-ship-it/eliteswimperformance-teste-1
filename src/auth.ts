@@ -47,6 +47,8 @@ export function translateAuthError(error: { message?: string; code?: string } | 
     return 'Confirme seu e-mail antes de entrar: abra o link que enviamos para você.';
   if (code === 'otp_expired' || msg.includes('expired'))
     return 'O link expirou. Peça um novo.';
+  if (msg.includes('database error saving new user'))
+    return 'Código de técnico inválido. Peça o código à coordenação da equipe.';
   if (msg.includes('failed to fetch') || msg.includes('network'))
     return 'Sem conexão com o servidor. Verifique sua internet.';
   return 'Não foi possível concluir. Tente novamente.';
@@ -58,14 +60,26 @@ const siteUrl = () => window.location.origin;
 
 // Cadastro. Com a confirmação de e-mail ligada, a conta só entra depois que a
 // pessoa abre o link do e-mail (needsConfirmation = true).
-export async function signUp(name: string, email: string, password: string, role: UserRole) {
+// O site confere o código de técnico antes de criar a conta (o banco confere de novo).
+export async function checkCoachCode(code: string): Promise<boolean | null> {
+  const { data, error } = await supabase.rpc('check_coach_code', { p_code: code });
+  if (error) return null;
+  return data === true;
+}
+
+export async function signUp(name: string, email: string, password: string, role: UserRole, coachCode = '') {
   const { data, error } = await supabase.auth.signUp({
     email: email.trim(),
     password,
     options: {
       // Lidos pelo banco para criar o perfil automaticamente (ver supabase/schema.sql)
       // privacy_*: registro do aceite da política de privacidade no cadastro
-      data: { full_name: name.trim(), role: role === 'Coach' ? 'coach' : 'athlete', ...privacyAcceptance() },
+      data: {
+        full_name: name.trim(),
+        role: role === 'Coach' ? 'coach' : 'athlete',
+        ...(role === 'Coach' ? { coach_code: coachCode.trim() } : {}),
+        ...privacyAcceptance(),
+      },
       emailRedirectTo: siteUrl(),
     },
   });

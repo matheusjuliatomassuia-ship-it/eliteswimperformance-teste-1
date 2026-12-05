@@ -305,7 +305,7 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
 
         <div className="space-y-4">
           <div className="hud-card p-6 rounded-2xl border border-white/5 shadow-xl flex flex-col justify-center bg-gradient-to-br from-slate-900 to-black relative overflow-hidden">
-             <p className="text-[12px] font-black text-slate-500 uppercase tracking-widest mb-1 italic">Melhor tempo (PB)</p>
+             <p className="text-[12px] font-black text-slate-500 uppercase tracking-widest mb-1 italic">Melhor tempo</p>
              <h4 className="text-3xl font-black text-accent italic neon-text">{stats.pb}</h4>
           </div>
           <div className="hud-card p-6 rounded-2xl border border-white/5 shadow-xl flex flex-col justify-center">

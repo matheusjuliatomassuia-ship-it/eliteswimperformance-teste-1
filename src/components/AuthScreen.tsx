@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import LogoMark from './LogoMark';
 import { ArrowRight, Trophy, ClipboardList, AlertCircle, Eye, EyeOff, MailCheck } from 'lucide-react';
 import { UserRole } from '../../types';
-import { signIn, signUp, requestPasswordReset, resendConfirmation } from '../auth';
+import { signIn, signUp, requestPasswordReset, resendConfirmation, checkCoachCode } from '../auth';
 import { PrivacyModal } from './PrivacyPolicy';
 
 // O App percebe sozinho quando o login acontece (supabase.auth.onAuthStateChange),
@@ -24,6 +24,7 @@ const AuthScreen: React.FC = () => {
   const [info, setInfo] = useState('');                  // mensagem de sucesso (e-mail enviado)
   const [resendEmail, setResendEmail] = useState('');    // e-mail para reenviar a confirmação
   const [acceptedPrivacy, setAcceptedPrivacy] = useState(false); // caixa da política no cadastro
+  const [coachCode, setCoachCode] = useState('');                // código de técnico (só no cadastro de técnico)
   const [showPrivacy, setShowPrivacy] = useState(false);
 
   const goTo = (login: boolean, forgot = false) => {
@@ -85,6 +86,11 @@ const AuthScreen: React.FC = () => {
       return;
     }
 
+    if (!isLogin && role === 'Coach' && !coachCode.trim()) {
+      showError('Informe o código de técnico. Peça à coordenação da equipe.');
+      return;
+    }
+
     if (!isLogin && !acceptedPrivacy) {
       showError('Para criar a conta, marque que leu a política de privacidade.');
       return;
@@ -102,7 +108,18 @@ const AuthScreen: React.FC = () => {
       return;
     }
 
-    const result = await signUp(formData.name, formData.email, formData.password, role);
+    if (role === 'Coach') {
+      const ok = await checkCoachCode(coachCode);
+      if (ok !== true) {
+        setIsSubmitting(false);
+        showError(ok === false
+          ? 'Código de técnico inválido. Peça o código à coordenação da equipe.'
+          : 'Sem conexão com o servidor. Verifique sua internet.');
+        return;
+      }
+    }
+
+    const result = await signUp(formData.name, formData.email, formData.password, role, coachCode);
     setIsSubmitting(false);
     if (result.error) {
       showError(result.error);
@@ -224,6 +241,22 @@ const AuthScreen: React.FC = () => {
               </button>
             </div>
           </div>
+          )}
+
+          {!isLogin && !isForgot && role === 'Coach' && (
+            <div className="w-full animate-in slide-in-from-top-2">
+              <label htmlFor="coach-code" className="block text-[12px] font-black text-blue-400/80 uppercase mb-1.5 tracking-[0.15em] text-center w-full">Código de técnico</label>
+              <input
+                id="coach-code"
+                type="text"
+                autoComplete="off"
+                placeholder="XXXXX-XXXXX"
+                value={coachCode}
+                onChange={(e) => setCoachCode(e.target.value)}
+                className="w-full px-4 py-3 border border-white/10 rounded-xl focus:ring-1 focus:ring-[#0ea5e9] outline-none transition-all bg-slate-950 text-white font-bold placeholder:text-slate-400 text-center text-xs shadow-sm uppercase tracking-widest"
+              />
+              <p className="text-[12px] text-slate-500 text-center mt-1">Só técnicos têm este código. Peça à coordenação da equipe.</p>
+            </div>
           )}
 
           {!isLogin && !isForgot && (
