@@ -1,5 +1,6 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
+import { toast } from '../toast';
 import { maskSwimTime, isValidSwimTime } from '../utils/swimTime';
 import { SwimTime, Course, AthleteProfile, Group, Stroke } from '../../types';
 import { timeToSeconds } from '../../constants';
@@ -104,7 +105,7 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
     e.preventDefault(); 
     if (!newTimeForm.time) return;
     if (!isValidSwimTime(newTimeForm.time)) {
-      alert('Tempo inválido. Digite os 6 números na ordem (ex.: 005645 para 00:56.45). Os segundos vão de 00 a 59.');
+      toast('Tempo inválido. Digite os 6 números na ordem (ex.: 005645 para 00:56.45). Os segundos vão de 00 a 59.', 'error');
       return;
     }
     
@@ -200,11 +201,11 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
               <h3 className="text-lg font-black text-white uppercase italic tracking-widest flex items-center"><Zap className="mr-2 text-primary" size={20} /> Registrar Novo Tempo</h3>
               <button onClick={() => setShowAddModal(false)} className="text-slate-400 hover:text-white transition-colors"><X size={24}/></button>
             </div>
-            <form onSubmit={handleRegisterTime} className="p-8 space-y-6 text-black">
+            <form onSubmit={handleRegisterTime} className="p-8 space-y-6 text-white">
               {isCoach && (
                 <div className="space-y-1">
                   <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Atleta</label>
-                  <select value={newTimeForm.athleteId} onChange={e => setNewTimeForm({...newTimeForm, athleteId: e.target.value})} className="w-full p-3 bg-white border border-slate-200 rounded-xl font-bold">
+                  <select value={newTimeForm.athleteId} onChange={e => setNewTimeForm({...newTimeForm, athleteId: e.target.value})} className="w-full p-3 bg-slate-950 border border-white/10 rounded-xl font-bold">
                     {athletes.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
                   </select>
                 </div>
@@ -212,20 +213,20 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Prova</label>
-                  <select value={newTimeForm.event} onChange={e => setNewTimeForm({...newTimeForm, event: e.target.value})} className="w-full p-3 bg-white border border-slate-200 rounded-xl font-bold">
+                  <select value={newTimeForm.event} onChange={e => setNewTimeForm({...newTimeForm, event: e.target.value})} className="w-full p-3 bg-slate-950 border border-white/10 rounded-xl font-bold">
                     {eventOptions.map(opt => <option key={opt} value={opt}>{opt}</option>)}
                   </select>
                 </div>
                 <div className="space-y-1">
                   <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Piscina</label>
-                  <select value={newTimeForm.course} onChange={e => setNewTimeForm({...newTimeForm, course: e.target.value as Course})} className="w-full p-3 bg-white border border-slate-200 rounded-xl font-bold">
+                  <select value={newTimeForm.course} onChange={e => setNewTimeForm({...newTimeForm, course: e.target.value as Course})} className="w-full p-3 bg-slate-950 border border-white/10 rounded-xl font-bold">
                     <option value={Course.LCM}>50m</option>
                     <option value={Course.SCM}>25m</option>
                   </select>
                 </div>
               </div>
-              <div className="space-y-1"><label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Local / Evento</label><input type="text" placeholder="Ex: Uberlândia" value={newTimeForm.meetName} onChange={e => setNewTimeForm({...newTimeForm, meetName: e.target.value})} className="w-full p-3 bg-white border border-slate-200 rounded-xl font-bold" /></div>
-              <div className="space-y-1"><label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Tempo (00:00.00)</label><input type="text" placeholder="00:00.00" inputMode="numeric" value={newTimeForm.time} onChange={e => setNewTimeForm({...newTimeForm, time: maskSwimTime(e.target.value)})} className="w-full p-4 bg-slate-50 border-2 border-slate-200 rounded-2xl text-primary font-mono font-black italic text-center text-3xl outline-none" /></div>
+              <div className="space-y-1"><label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Local / Evento</label><input type="text" placeholder="Ex: Uberlândia" value={newTimeForm.meetName} onChange={e => setNewTimeForm({...newTimeForm, meetName: e.target.value})} className="w-full p-3 bg-slate-950 border border-white/10 rounded-xl font-bold" /></div>
+              <div className="space-y-1"><label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Tempo (00:00.00)</label><input type="text" placeholder="00:00.00" inputMode="numeric" value={newTimeForm.time} onChange={e => setNewTimeForm({...newTimeForm, time: maskSwimTime(e.target.value)})} className="w-full p-4 bg-slate-950 border-2 border-white/10 rounded-2xl text-primary font-mono font-black italic text-center text-3xl outline-none" /></div>
               <button type="submit" className="w-full bg-primary text-white font-black py-4 rounded-2xl shadow-lg uppercase tracking-widest text-xs italic flex items-center justify-center gap-2"><Save size={18} /> Salvar Marca</button>
             </form>
           </div>
@@ -236,7 +237,7 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
         <div className="flex flex-col flex-1 w-full">
           <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-1 italic">Evolução por prova</label>
           <div className="flex gap-2">
-            <select value={selectedEvent} onChange={(e) => setSelectedEvent(e.target.value)} className="flex-1 p-2.5 bg-white border border-white/10 rounded-xl text-xs font-bold text-black uppercase italic outline-none">
+            <select value={selectedEvent} onChange={(e) => setSelectedEvent(e.target.value)} className="flex-1 p-2.5 bg-slate-950 border border-white/10 rounded-xl text-xs font-bold text-white uppercase italic outline-none">
               {eventOptions.map(opt => <option key={opt} value={opt}>{opt}</option>)}
             </select>
             <select value={selectedCourse} onChange={(e) => setSelectedCourse(e.target.value as Course)} className="p-2.5 bg-slate-900 border border-white/10 rounded-xl text-xs font-black text-primary uppercase italic outline-none">
@@ -249,7 +250,7 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
           {isCoach && (
             <div className="flex-1 lg:flex-none">
               <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-1 italic">Atleta Selecionado</label>
-              <select value={selectedAthleteId} onChange={(e) => setSelectedAthleteId(e.target.value)} className="w-full p-2.5 bg-white border border-white/10 rounded-xl text-xs font-bold text-black uppercase italic outline-none min-w-[180px]">
+              <select value={selectedAthleteId} onChange={(e) => setSelectedAthleteId(e.target.value)} className="w-full p-2.5 bg-slate-950 border border-white/10 rounded-xl text-xs font-bold text-white uppercase italic outline-none min-w-[180px]">
                 {athletes.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
               </select>
             </div>
@@ -296,7 +297,7 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
             ) : (
               <div className="h-full flex flex-col items-center justify-center opacity-20">
                 <Timer size={64} className="text-slate-500 mb-4" />
-                <p className="text-xs font-black uppercase tracking-[0.3em] italic">Sem telemetria registrada</p>
+                <p className="text-xs font-black uppercase tracking-[0.3em] italic">Nenhum tempo registrado ainda</p>
               </div>
             )}
           </div>
@@ -385,7 +386,7 @@ const Performance: React.FC<PerformanceProps> = ({ times, onUpdate, userRole = '
                     ) : (
                       <div className="h-full flex flex-col items-center justify-center opacity-20">
                         <Timer size={120} className="text-slate-500 mb-6" />
-                        <p className="text-xl font-black uppercase tracking-[0.5em] italic">Sem telemetria registrada</p>
+                        <p className="text-xl font-black uppercase tracking-[0.5em] italic">Nenhum tempo registrado ainda</p>
                       </div>
                     )}
                  </div>

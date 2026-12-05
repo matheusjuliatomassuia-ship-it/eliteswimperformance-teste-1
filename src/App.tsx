@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { toast } from './toast';
+import ToastHost from './components/ToastHost';
 import { MOCK_GROUPS, timeToSeconds } from '../constants';
 import { DailyMetric, UserRole, SwimTime, AthleteProfile, Competition, PhysicalAssessment, BiomechanicsAnalysis, Course } from '../types';
 import Dashboard from './components/Dashboard';
@@ -25,6 +27,7 @@ import Assessments from './components/Assessments';
 import Biomechanics from './components/Biomechanics';
 import Competitions from './components/Competitions';
 import Evolution from './components/Evolution';
+import LogoMark from './components/LogoMark';
 import { loadCompetitions, TeamCompetition } from './data/competitions';
 import { loadRecords, addRecord, updateRecord, deleteRecord } from './data/athleteRecords';
 import { deleteVideo, VIDEO_PREFIX } from './data/videos';
@@ -33,7 +36,7 @@ import { fetchProfile, updateProfile, changePassword, signOut, roleFromDb } from
 import { loadDailyLogs, saveDailyLog, DailyLogPart } from './data/dailyLogs';
 import { loadCoachTeams, athletesFromTeams } from './data/teams';
 import { loadSwimTimes, insertSwimTimes, deleteSwimTimes, loadPbRecords, savePbRecords, PbRecords } from './data/swimTimes';
-import { LayoutDashboard, FilePenLine, Timer, Activity, Trophy, Dumbbell, ListChecks, Clock, Megaphone, LogOut, UserCog, ClipboardList, BookOpen, Menu, X, CalendarRange, Layers, ClipboardCheck, Video, Waves, Medal, Target, Anchor, TrendingUp, Users } from 'lucide-react';
+import { LayoutDashboard, FilePenLine, Timer, Activity, Trophy, Dumbbell, ListChecks, Clock, Megaphone, LogOut, UserCog, ClipboardList, BookOpen, Menu, X, CalendarRange, Layers, ClipboardCheck, Video, Medal, Target, Anchor, TrendingUp, Users } from 'lucide-react';
 
 const App: React.FC = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -75,9 +78,10 @@ const App: React.FC = () => {
   const managedGroups = MOCK_GROUPS;
 
   // ─── CARREGAR DADOS DO SUPABASE após login ───────────────────────────────────
- const loadUserData = useCallback(async (uid: string, role: UserRole) => {
-  setIsLoadingData(true);
-  console.log('[EliteSwim] Carregando dados do Supabase...');
+ const loadUserData = useCallback(async (uid: string, role: UserRole, silent = false) => {
+  // silent = atualização em segundo plano (sem a tela de "carregando")
+  if (!silent) setIsLoadingData(true);
+  console.log('[SwimPerformance] Carregando dados do Supabase...');
 
   try {
     // Competições da equipe (o banco só devolve as das equipes do usuário)
@@ -114,10 +118,10 @@ const App: React.FC = () => {
 
     }
   } catch (e) {
-    console.error('[EliteSwim] Erro ao carregar dados:', e);
+    console.error('[SwimPerformance] Erro ao carregar dados:', e);
   } finally {
-    setIsLoadingData(false);
-    console.log('[EliteSwim] Dados carregados!');
+    if (!silent) setIsLoadingData(false);
+    console.log('[SwimPerformance] Dados carregados!');
   }
 }, []);
 
@@ -232,13 +236,13 @@ const App: React.FC = () => {
     const changed = Object.keys(after).filter(id => JSON.stringify(before[id]) !== JSON.stringify(after[id]));
     const errors = await Promise.all(changed.map(id => savePbRecords(id, after[id])));
     const firstError = errors.find(Boolean);
-    if (firstError) alert(firstError);
+    if (firstError) toast(firstError, 'error');
   };
 
   // Grava tempos novos na tabela swim_times e atualiza os recordes
   const saveNewTimes = async (newTimes: SwimTime[]): Promise<SwimTime[]> => {
     const { saved, error } = await insertSwimTimes(newTimes, userId);
-    if (error) { alert(error); return []; }
+    if (error) { toast(error, 'error'); return []; }
     setTimes(prev => [...prev, ...saved]);
     const updatedPb = mergeBestTimes(pbRecords, saved);
     setPbRecords(updatedPb);
@@ -310,7 +314,7 @@ const App: React.FC = () => {
     const added = newList.filter(t => !oldIds.has(t.id));
     if (removedIds.length > 0) {
       const error = await deleteSwimTimes(removedIds);
-      if (error) { alert(error); return; }
+      if (error) { toast(error, 'error'); return; }
       setTimes(prev => prev.filter(t => !removedIds.includes(t.id)));
     }
     if (added.length > 0) await saveNewTimes(added);
@@ -348,6 +352,21 @@ const App: React.FC = () => {
   const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   const diaryPending = userRole === 'Athlete' && !!userId && !isLoadingData &&
     !metrics.some(m => m.athleteId === userId && m.date === todayKey && m.wellbeingSubmittedAt);
+
+  // Técnico: atualiza os dados sozinho (diários novos aparecem sem apertar F5)
+  // ao voltar para a aba do site e a cada 2 minutos com a aba aberta.
+  useEffect(() => {
+    if (!isAuthenticated || userRole !== 'Coach' || !userId) return;
+    const refresh = () => {
+      if (document.visibilityState === 'visible') loadUserData(userId, 'Coach', true);
+    };
+    document.addEventListener('visibilitychange', refresh);
+    const timer = window.setInterval(refresh, 2 * 60 * 1000);
+    return () => {
+      document.removeEventListener('visibilitychange', refresh);
+      window.clearInterval(timer);
+    };
+  }, [isAuthenticated, userRole, userId, loadUserData]);
 
   useEffect(() => {
     if (scrollContainerRef.current) {
@@ -446,6 +465,7 @@ const App: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-background text-slate-100 font-sans selection:bg-primary/30 overflow-hidden flex">
+      <ToastHost />
       {!authChecked ? (
         <div className="flex w-full h-screen items-center justify-center">
           <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin" />
@@ -461,12 +481,9 @@ const App: React.FC = () => {
           <aside className="hidden lg:flex flex-col w-64 bg-surface border-r border-white/5 h-full z-40">
             <div className="p-8 border-b border-white/5">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center shadow-[0_0_15px_rgba(14,165,233,0.3)] rotate-3">
-                  <Waves className="text-white" size={20} />
-                </div>
+                <LogoMark size={44} />
                 <div>
-                  <h1 className="text-xl font-black italic tracking-tighter uppercase leading-none">EliteSwim</h1>
-                  <p className="text-[12px] font-mono text-slate-500 uppercase tracking-widest mt-1">Alto rendimento</p>
+                  <h1 className="text-lg font-black italic tracking-tighter uppercase leading-[0.95]">Swim<br />Performance</h1>
                 </div>
               </div>
             </div>
@@ -507,8 +524,8 @@ const App: React.FC = () => {
           <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
             <header className="lg:hidden h-16 bg-surface border-b border-white/5 flex items-center justify-between px-6 relative z-[70]">
               <div className="flex items-center gap-3">
-                <Waves className="text-primary" size={24} />
-                <h1 className="text-lg font-black italic tracking-tighter uppercase">EliteSwim</h1>
+                <LogoMark size={32} />
+                <h1 className="text-lg font-black italic tracking-tighter uppercase">Swim Performance</h1>
               </div>
               <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} aria-label={isMobileMenuOpen ? "Fechar menu" : "Abrir menu"} className="p-2 text-slate-400">
                 {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -528,6 +545,22 @@ const App: React.FC = () => {
 
             <main ref={scrollContainerRef} className="flex-1 overflow-y-auto bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] p-3 sm:p-6 lg:p-12 relative">
               <div className="max-w-7xl mx-auto pb-20 min-h-full">
+                {userRole === 'Athlete' && !isLoadingData && !userBirthDate && currentTab !== 'profile' && (
+                  <div role="status" className="mb-6 flex flex-col sm:flex-row sm:items-center gap-3 p-4 rounded-2xl border border-sky-400/30 bg-sky-400/10">
+                    <UserCog size={20} className="text-sky-300 shrink-0" />
+                    <p className="text-sm text-sky-100 flex-1">
+                      <strong className="text-sky-300">Complete seu perfil.</strong>{' '}
+                      Informe sua data de nascimento: é por ela que o site calcula a sua categoria e os índices.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setCurrentTab('profile')}
+                      className="px-4 py-2 rounded-xl bg-sky-400 text-slate-900 text-[12px] font-black uppercase italic tracking-widest hover:bg-sky-300 transition-colors"
+                    >
+                      Ir para o perfil
+                    </button>
+                  </div>
+                )}
                 {diaryPending && currentTab !== 'log' && (
                   <div role="status" className="mb-6 flex flex-col sm:flex-row sm:items-center gap-3 p-4 rounded-2xl border border-amber-400/30 bg-amber-400/10">
                     <FilePenLine size={20} className="text-amber-300 shrink-0" />

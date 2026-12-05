@@ -107,9 +107,9 @@ const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athlet
                 <select 
                   value={selectedAthleteId}
                   onChange={(e) => setSelectedAthleteId(e.target.value)}
-                  className="p-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-bold outline-none focus:ring-2 focus:ring-primary min-w-[200px] text-black"
+                  className="p-2 bg-slate-950 border border-white/10 rounded-lg text-sm font-bold outline-none focus:ring-2 focus:ring-primary min-w-[200px] text-white"
                 >
-                  {athletes.map(a => <option key={a.id} value={a.id} className="text-black">{a.name}</option>)}
+                  {athletes.map(a => <option key={a.id} value={a.id} className="bg-slate-950 text-white">{a.name}</option>)}
                 </select>
              </div>
              <button 
@@ -147,14 +147,14 @@ const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athlet
                 </div>
                 <div>
                    <h3 className="font-bold uppercase tracking-widest text-xs">Avaliando: {athletes.find(a => a.id === selectedAthleteId)?.name}</h3>
-                   <p className="text-[12px] text-slate-400">Entrada de telemetria física</p>
+                   <p className="text-[12px] text-slate-400">Lançar resultado de teste físico</p>
                 </div>
               </div>
               <input 
                 type="date" 
                 value={form.date} 
                 onChange={e => setForm({...form, date: e.target.value})}
-                className="bg-white border border-slate-700 rounded px-3 py-1 text-sm outline-none focus:ring-1 focus:ring-primary text-black font-bold"
+                className="bg-slate-950 border border-white/10 rounded px-3 py-1 text-sm outline-none focus:ring-1 focus:ring-primary text-white font-bold"
               />
            </div>
 
@@ -166,29 +166,29 @@ const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athlet
                  </h4>
                  <div>
                     <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Banco de Wells (cm)</label>
-                    <input type="number" step="0.1" value={form.wellsBench || ''} placeholder="0" onChange={e => setForm({...form, wellsBench: Number(e.target.value)})} className="w-full p-2 border rounded bg-white text-black font-mono font-bold" />
+                    <input type="number" step="0.1" value={form.wellsBench || ''} placeholder="0" onChange={e => setForm({...form, wellsBench: Number(e.target.value)})} className="w-full p-2 border border-white/10 rounded bg-slate-950 text-white font-mono font-bold" />
                  </div>
                  <div className="grid grid-cols-2 gap-4">
                     <div>
                        <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Mob. Ombro E (1-5)</label>
-                       <select value={form.shoulderMobilityLeft || ''} onChange={e => setForm({...form, shoulderMobilityLeft: Number(e.target.value)})} className="w-full p-2 border rounded bg-white text-black font-bold">
-                          {[1,2,3,4,5].map(n => <option key={n} value={n} className="text-black">{n}</option>)}
+                       <select value={form.shoulderMobilityLeft || ''} onChange={e => setForm({...form, shoulderMobilityLeft: Number(e.target.value)})} className="w-full p-2 border border-white/10 rounded bg-slate-950 text-white font-bold">
+                          {[1,2,3,4,5].map(n => <option key={n} value={n} className="bg-slate-950 text-white">{n}</option>)}
                        </select>
                     </div>
                     <div>
                        <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Mob. Ombro D (1-5)</label>
-                       <select value={form.shoulderMobilityRight || ''} onChange={e => setForm({...form, shoulderMobilityRight: Number(e.target.value)})} className="w-full p-2 border rounded bg-white text-black font-bold">
-                          {[1,2,3,4,5].map(n => <option key={n} value={n} className="text-black">{n}</option>)}
+                       <select value={form.shoulderMobilityRight || ''} onChange={e => setForm({...form, shoulderMobilityRight: Number(e.target.value)})} className="w-full p-2 border border-white/10 rounded bg-slate-950 text-white font-bold">
+                          {[1,2,3,4,5].map(n => <option key={n} value={n} className="bg-slate-950 text-white">{n}</option>)}
                        </select>
                     </div>
                  </div>
                  <div>
                     <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Teste T12 (metros)</label>
-                    <input type="number" value={form.t12Test || ''} onChange={e => setForm({...form, t12Test: Number(e.target.value)})} className="w-full p-2 border rounded bg-white text-black font-mono font-bold" placeholder="Ex: 850" />
+                    <input type="number" value={form.t12Test || ''} onChange={e => setForm({...form, t12Test: Number(e.target.value)})} className="w-full p-2 border border-white/10 rounded bg-slate-950 text-white font-mono font-bold" placeholder="Ex: 850" />
                  </div>
                  <div>
                     <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Med. Ball Throw (m)</label>
-                    <input type="number" step="0.01" value={form.medBallThrow || ''} placeholder="0" onChange={e => setForm({...form, medBallThrow: Number(e.target.value)})} className="w-full p-2 border rounded bg-white text-black font-mono font-bold" />
+                    <input type="number" step="0.01" value={form.medBallThrow || ''} placeholder="0" onChange={e => setForm({...form, medBallThrow: Number(e.target.value)})} className="w-full p-2 border border-white/10 rounded bg-slate-950 text-white font-mono font-bold" />
                  </div>
               </div>
 
@@ -199,15 +199,15 @@ const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athlet
                  </h4>
                  <div>
                     <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Altura (cm)</label>
-                    <input type="number" step="0.1" value={form.height || ''} placeholder="0" onChange={e => setForm({...form, height: Number(e.target.value)})} className="w-full p-2 border rounded bg-white text-black font-mono font-bold" />
+                    <input type="number" step="0.1" value={form.height || ''} placeholder="0" onChange={e => setForm({...form, height: Number(e.target.value)})} className="w-full p-2 border border-white/10 rounded bg-slate-950 text-white font-mono font-bold" />
                  </div>
                  <div>
                     <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Peso (kg)</label>
-                    <input type="number" step="0.1" value={form.weight || ''} placeholder="0" onChange={e => setForm({...form, weight: Number(e.target.value)})} className="w-full p-2 border rounded bg-white text-black font-mono font-bold" />
+                    <input type="number" step="0.1" value={form.weight || ''} placeholder="0" onChange={e => setForm({...form, weight: Number(e.target.value)})} className="w-full p-2 border border-white/10 rounded bg-slate-950 text-white font-mono font-bold" />
                  </div>
                  <div>
                     <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Envergadura (cm)</label>
-                    <input type="number" step="0.1" value={form.wingspan || ''} placeholder="0" onChange={e => setForm({...form, wingspan: Number(e.target.value)})} className="w-full p-2 border rounded bg-white text-black font-mono font-bold" />
+                    <input type="number" step="0.1" value={form.wingspan || ''} placeholder="0" onChange={e => setForm({...form, wingspan: Number(e.target.value)})} className="w-full p-2 border border-white/10 rounded bg-slate-950 text-white font-mono font-bold" />
                  </div>
               </div>
 
@@ -229,7 +229,7 @@ const Assessments: React.FC<AssessmentsProps> = ({ userRole, assessments, athlet
                             ...form, 
                             skinfolds: { ...form.skinfolds!, [fold]: Number(e.target.value) }
                           })}
-                          className="w-full p-1.5 border border-slate-200 rounded bg-white text-sm font-mono text-black font-bold"
+                          className="w-full p-1.5 border border-white/10 rounded bg-slate-950 text-sm font-mono text-white font-bold"
                         />
                       </div>
                     ))}

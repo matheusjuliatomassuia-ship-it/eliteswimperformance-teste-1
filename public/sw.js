@@ -1,4 +1,4 @@
-// Service worker do EliteSwim.
+// Service worker do Swim Performance.
 // 1) Permite instalar o site na tela inicial do celular.
 // 2) Recebe o lembrete do diário (Web Push) e mostra a notificação.
 // De propósito, NÃO guarda páginas em cache: cada versão publicada aparece na hora.
@@ -14,7 +14,7 @@ self.addEventListener('push', (event) => {
     data = { body: event.data ? event.data.text() : '' };
   }
   event.waitUntil(
-    self.registration.showNotification(data.title || 'EliteSwim', {
+    self.registration.showNotification(data.title || 'Swim Performance', {
       body: data.body || 'Preencha o diário de hoje.',
       icon: 'icon-192.png',
       tag: 'diario', // um lembrete novo substitui o anterior, sem empilhar

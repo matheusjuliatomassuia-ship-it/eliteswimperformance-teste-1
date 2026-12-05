@@ -192,9 +192,14 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, userId, athlet
           </div>
           <div className="hud-card p-6 rounded-2xl border border-white/5 overflow-hidden">
             <div className="flex justify-between items-center mb-6">
-              <h3 className="text-xs font-black text-white uppercase tracking-widest flex items-center"><Zap size={14} className="mr-2 text-primary" /> Status da Equipe em Tempo Real</h3>
+              <h3 className="text-xs font-black text-white uppercase tracking-widest flex items-center"><Zap size={14} className="mr-2 text-primary" /> Status da Equipe</h3>
               <span className="text-[12px] font-mono text-slate-500 uppercase">Último diário</span>
             </div>
+            {athletes.length === 0 && (
+              <p className="text-sm text-slate-400">
+                Nenhum atleta ainda. Crie uma equipe na aba <strong className="text-white">Equipe</strong> e passe o código de convite para os atletas.
+              </p>
+            )}
             {/* Celular: um cartão por atleta (a tabela fica para telas maiores) */}
             <ul className="sm:hidden divide-y divide-white/5">
               {athletes.map(a => {
@@ -217,7 +222,7 @@ const Dashboard: React.FC<DashboardProps> = ({ metrics, userRole, userId, athlet
                 );
               })}
             </ul>
-            <div className="hidden sm:block overflow-x-auto">
+            <div className={`${athletes.length === 0 ? 'hidden' : 'hidden sm:block'} overflow-x-auto`}>
               <table className="w-full text-sm text-left border-collapse">
                 <thead>
                   <tr className="border-b border-white/5">

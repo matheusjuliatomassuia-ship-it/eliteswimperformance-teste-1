@@ -67,7 +67,7 @@ const AccountPrivacy: React.FC<{ userId: string; isCoach: boolean }> = ({ userId
               value={typed}
               onChange={(e) => setTyped(e.target.value)}
               autoComplete="off"
-              className="w-full sm:w-64 p-3 bg-white border border-slate-200 rounded-xl font-bold text-black outline-none"
+              className="w-full sm:w-64 p-3 bg-slate-950 border border-white/10 rounded-xl font-bold text-white outline-none"
             />
             {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
             <div className="flex flex-col sm:flex-row gap-3">

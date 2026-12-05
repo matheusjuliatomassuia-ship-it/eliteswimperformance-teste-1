@@ -115,7 +115,7 @@ const Calculator: React.FC<CalculatorProps> = ({ athleteAge, athleteGender }) =>
             <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Seu tempo (00:00.00)</label>
             <div className="relative">
               <Timer className={`absolute left-3 top-3 ${gender === 'F' ? 'text-pink-500' : 'text-primary'}`} size={18} />
-              <input type="text" value={userTime} onChange={e => setUserTime(maskSwimTime(e.target.value))} placeholder="00:00.00" inputMode="numeric" className={`w-full pl-10 pr-4 py-2.5 bg-white border-2 rounded-xl text-black font-mono font-black italic text-lg outline-none ${gender === 'F' ? 'border-pink-500/20' : 'border-primary/20'}`} />
+              <input type="text" value={userTime} onChange={e => setUserTime(maskSwimTime(e.target.value))} placeholder="00:00.00" inputMode="numeric" className={`w-full pl-10 pr-4 py-2.5 bg-slate-950 border-2 rounded-xl text-white font-mono font-black italic text-lg outline-none ${gender === 'F' ? 'border-pink-500/20' : 'border-primary/20'}`} />
             </div>
           </div>
           <div className="flex bg-slate-900 p-1 rounded-xl border border-white/10 h-[48px]">
@@ -132,7 +132,7 @@ const Calculator: React.FC<CalculatorProps> = ({ athleteAge, athleteGender }) =>
 
       {results && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-in slide-in-from-top-4">
-          <div className={`p-8 rounded-3xl border-t-4 shadow-xl flex flex-col ${results.nacional.status === 'achieved' ? 'bg-success/5 border-success' : 'bg-slate-900 border-slate-700 opacity-80'}`}>
+          <div className={`p-8 rounded-3xl border-t-4 shadow-xl flex flex-col ${results.nacional.status === 'achieved' ? 'bg-success/5 border-success' : 'bg-slate-900 border-white/10 opacity-80'}`}>
              <span className="text-[12px] font-black text-slate-500 uppercase tracking-widest block mb-1">Status Brasileiro ({season})</span>
              <h4 className="text-xl font-black text-white italic uppercase tracking-tighter">Índice Alvo: {results.nacional.time}</h4>
              {results.nacional.status === 'achieved' ? (
@@ -143,7 +143,7 @@ const Calculator: React.FC<CalculatorProps> = ({ athleteAge, athleteGender }) =>
                 <div className="text-danger font-black text-sm mt-4 flex items-center gap-2 italic"><AlertCircle size={16}/> FALTAM {results.nacional.diff.toFixed(2)}s</div>
              )}
           </div>
-          <div className={`p-8 rounded-3xl border-t-4 shadow-xl flex flex-col ${results.estadual.status === 'achieved' ? (gender === 'F' ? 'bg-pink-500/5 border-pink-500' : 'bg-primary/5 border-primary') : 'bg-slate-900 border-slate-700 opacity-80'}`}>
+          <div className={`p-8 rounded-3xl border-t-4 shadow-xl flex flex-col ${results.estadual.status === 'achieved' ? (gender === 'F' ? 'bg-pink-500/5 border-pink-500' : 'bg-primary/5 border-primary') : 'bg-slate-900 border-white/10 opacity-80'}`}>
              <span className="text-[12px] font-black text-slate-500 uppercase tracking-widest block mb-1">Status Paulista ({season})</span>
              <h4 className="text-xl font-black text-white italic uppercase tracking-tighter">Índice Alvo: {results.estadual.time}</h4>
              {results.estadual.status === 'achieved' ? (
@@ -155,7 +155,7 @@ const Calculator: React.FC<CalculatorProps> = ({ athleteAge, athleteGender }) =>
              )}
           </div>
           {results.elite.map((m) => (
-            <div key={m.name} className={`p-6 rounded-3xl border-t-4 shadow-xl flex flex-col ${m.status === 'achieved' ? 'bg-amber-400/5 border-amber-400' : 'bg-slate-900 border-slate-700 opacity-80'}`}>
+            <div key={m.name} className={`p-6 rounded-3xl border-t-4 shadow-xl flex flex-col ${m.status === 'achieved' ? 'bg-amber-400/5 border-amber-400' : 'bg-slate-900 border-white/10 opacity-80'}`}>
               <span className="text-[12px] font-black text-slate-500 uppercase tracking-widest block mb-1">Troféu {m.name} (ano todo)</span>
               <h4 className="text-lg font-black text-white italic uppercase tracking-tighter">Índice Alvo: {m.time}</h4>
               {m.status === 'achieved' ? (

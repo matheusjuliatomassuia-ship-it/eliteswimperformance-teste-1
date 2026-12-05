@@ -1,5 +1,6 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
+import { toast } from '../toast';
 import { maskSwimTime, isValidSwimTime } from '../utils/swimTime';
 import { BrazilFlag, SPFlag } from './IndexFlags';
 import { fetchProfile } from '../auth';
@@ -147,7 +148,7 @@ const MyTimes: React.FC<MyTimesProps> = ({ data, onUpdate, userRole = 'Athlete',
     
     const regex = /^(\d{1,2}:)?\d{1,2}\.\d{2}$/;
     if (!regex.test(timeToSave)) {
-      alert("Formato inválido! Use MM:SS.CC (Ex: 00:24.50)");
+      toast("Formato inválido! Use MM:SS.CC (ex.: 00:24.50).", "error");
       return;
     }
 
@@ -189,7 +190,7 @@ const MyTimes: React.FC<MyTimesProps> = ({ data, onUpdate, userRole = 'Athlete',
           </div>
 
           {isCoach && (
-            <select value={selectedAthleteId} onChange={e => setSelectedAthleteId(e.target.value)} className="flex-1 lg:flex-none p-2 bg-white border border-white/10 rounded-lg text-black font-bold uppercase text-[12px] outline-none">
+            <select value={selectedAthleteId} onChange={e => setSelectedAthleteId(e.target.value)} className="flex-1 lg:flex-none p-2 bg-slate-950 border border-white/10 rounded-lg text-white font-bold uppercase text-[12px] outline-none">
               {uniqueAthletes.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
             </select>
           )}
@@ -213,7 +214,7 @@ const MyTimes: React.FC<MyTimesProps> = ({ data, onUpdate, userRole = 'Athlete',
                    <thead>
                       <tr className="bg-black/20 text-[12px] font-black uppercase text-slate-500 tracking-widest">
                          <th className="px-2 sm:px-4 py-3">Evento</th>
-                         <th className="px-2 sm:px-4 py-3 text-center">Tempo PB</th>
+                         <th className="px-2 sm:px-4 py-3 text-center">Melhor tempo</th>
                          <th className="px-2 sm:px-4 py-3 text-right">Índices ({activeSeason})</th>
                       </tr>
                    </thead>

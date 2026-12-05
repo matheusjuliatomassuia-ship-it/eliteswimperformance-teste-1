@@ -34,7 +34,7 @@ const admin = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUP
 const MESSAGES = {
   manha: { title: 'Diário de hoje', body: 'Bom dia! Leva um minuto: preencha o seu diário antes do treino.' },
   tarde: { title: 'Diário de hoje', body: 'Ainda falta o seu diário de hoje. Preencha agora para o técnico acompanhar.' },
-  teste: { title: 'EliteSwim', body: 'Teste: as notificações estão funcionando neste aparelho.' },
+  teste: { title: 'Swim Performance', body: 'Teste: as notificações estão funcionando neste aparelho.' },
 };
 
 type Sub = { endpoint: string; p256dh: string; auth: string };

@@ -207,7 +207,7 @@ const Indices: React.FC = () => {
                   {visibleCols.map((col: any, i: number) => (
                       <th key={i} className={`p-4 text-center border-r border-white/10 whitespace-nowrap min-w-[100px] bg-slate-900/50`}>
                          <span className="text-[12px] text-slate-500 font-bold uppercase tracking-widest block mb-1">
-                           {col.season === 'ANUAL' ? 'ELITE ANUAL' : `CAT. ${col.season}`}
+                           {col.season === 'ANUAL' ? 'TROFÉUS · ANUAL' : `CAT. ${col.season}`}
                          </span>
                          <span className={`text-xs font-black uppercase italic ${col.season === 'INV' ? (gender === 'F' ? 'text-pink-400' : 'text-cyan-400') : col.season === 'VER' ? (gender === 'F' ? 'text-pink-500' : 'text-amber-400') : 'text-white'}`}>
                            {col.label}

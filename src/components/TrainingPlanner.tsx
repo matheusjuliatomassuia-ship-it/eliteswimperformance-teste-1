@@ -49,7 +49,7 @@ const newId = () => Math.random().toString(36).slice(2, 10);
 const emptyPool = (): PoolWorkoutStructure => ({ warmUp: [], preSet: [], mainSet: [], coolDown: [] });
 
 const inputClass =
-  'w-full p-3 bg-white border border-slate-200 rounded-xl font-bold text-black text-sm outline-none focus:ring-2 focus:ring-primary';
+  'w-full p-3 bg-slate-950 border border-white/10 rounded-xl font-bold text-white text-sm outline-none focus:ring-2 focus:ring-primary';
 const labelClass = 'text-[12px] font-black text-slate-400 uppercase tracking-widest';
 const primaryBtn =
   'flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-primary text-white font-black text-xs uppercase tracking-widest hover:bg-sky-600 disabled:opacity-50 disabled:cursor-not-allowed';
@@ -218,7 +218,7 @@ const WeekdayPicker: React.FC<{ value: number[]; onChange: (v: number[]) => void
 
 const TimePicker: React.FC<{ value: string; onChange: (v: string) => void }> = ({ value, onChange }) => {
   const [h, m] = value ? value.split(':') : ['', ''];
-  const selectClass = 'p-3 bg-white border border-slate-200 rounded-xl font-black text-black text-sm font-mono';
+  const selectClass = 'p-3 bg-slate-950 border border-white/10 rounded-xl font-black text-white text-sm font-mono';
   return (
     <div className="flex items-center gap-2">
       <select aria-label="Hora" value={h} onChange={(e) => onChange(e.target.value ? `${e.target.value}:${m || '00'}` : '')} className={selectClass}>
@@ -846,7 +846,7 @@ const TrainingPlanner: React.FC<TrainingPlannerProps> = ({ coachId }) => {
         </div>
         <div className="flex items-center gap-2">
           <button type="button" aria-label="Dia anterior" onClick={() => setDate(addDays(date, -1))} className={ghostBtn}><ChevronLeft size={16} /></button>
-          <input type="date" aria-label="Dia" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} className="p-2 bg-white border border-slate-200 rounded-xl font-black text-black text-sm" />
+          <input type="date" aria-label="Dia" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} className="p-2 bg-slate-950 border border-white/10 rounded-xl font-black text-white text-sm" />
           <button type="button" aria-label="Próximo dia" onClick={() => setDate(addDays(date, 1))} className={ghostBtn}><ChevronRight size={16} /></button>
           <span className="text-sm font-black text-slate-300 ml-2">{WEEKDAY_LABELS[weekdayOf(date)]}{date === todayStr() ? ' · hoje' : ''}</span>
           {date !== todayStr() && <button type="button" onClick={() => setDate(todayStr())} className="text-xs font-bold text-primary hover:underline ml-2">Voltar para hoje</button>}

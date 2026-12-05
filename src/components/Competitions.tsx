@@ -21,7 +21,7 @@ interface CompetitionsProps {
 }
 
 const inputClass =
-  'w-full p-3 bg-white border border-slate-200 rounded-xl font-bold text-black text-sm outline-none focus:ring-2 focus:ring-primary';
+  'w-full p-3 bg-slate-950 border border-white/10 rounded-xl font-bold text-white text-sm outline-none focus:ring-2 focus:ring-primary';
 const labelClass = 'text-[12px] font-black text-slate-400 uppercase tracking-widest';
 const primaryBtn =
   'flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-primary text-white font-black text-xs uppercase tracking-widest hover:bg-sky-600 disabled:opacity-50 disabled:cursor-not-allowed';

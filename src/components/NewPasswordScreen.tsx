@@ -23,7 +23,7 @@ const NewPasswordScreen: React.FC<{ onDone: () => void; onCancel: () => void }> 
   };
 
   const inputClass =
-    'w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-1 focus:ring-[#0ea5e9] outline-none bg-white text-black font-bold placeholder:text-slate-400 text-center text-sm';
+    'w-full px-4 py-3 border border-white/10 rounded-xl focus:ring-1 focus:ring-[#0ea5e9] outline-none bg-slate-950 text-white font-bold placeholder:text-slate-400 text-center text-sm';
 
   return (
     <div className="fixed inset-0 bg-slate-950 flex items-center justify-center p-4 z-[9999]">

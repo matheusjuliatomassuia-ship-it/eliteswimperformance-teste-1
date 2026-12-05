@@ -1,6 +1,7 @@
 
 import React, { useState } from 'react';
-import { ArrowRight, Waves, Trophy, ClipboardList, AlertCircle, Eye, EyeOff, MailCheck } from 'lucide-react';
+import LogoMark from './LogoMark';
+import { ArrowRight, Trophy, ClipboardList, AlertCircle, Eye, EyeOff, MailCheck } from 'lucide-react';
 import { UserRole } from '../../types';
 import { signIn, signUp, requestPasswordReset, resendConfirmation } from '../auth';
 import { PrivacyModal } from './PrivacyPolicy';
@@ -128,10 +129,8 @@ const AuthScreen: React.FC = () => {
         
         {/* Logo Section */}
         <div className="flex flex-col items-center mb-6 w-full">
-          <div className="w-12 h-12 bg-[#0ea5e9] rounded-xl flex items-center justify-center mb-4 shadow-lg shadow-blue-500/20 transition-transform hover:scale-105">
-            <Waves className="text-white" size={24} strokeWidth={2.5} />
-          </div>
-          <h1 className="text-2xl font-black text-white tracking-tighter uppercase italic leading-none text-center text-wrap">EliteSwim</h1>
+          <LogoMark size={56} className="mb-4" />
+          <h1 className="text-2xl font-black text-white tracking-tighter uppercase italic leading-none text-center text-wrap">Swim Performance</h1>
           <p className="text-blue-400/60 text-[12px] font-bold uppercase tracking-[0.2em] mt-2 text-center">Gestão de treino e desempenho</p>
         </div>
 
@@ -189,7 +188,7 @@ const AuthScreen: React.FC = () => {
                 placeholder="Seu nome"
                 value={formData.name}
                 onChange={(e) => setFormData({...formData, name: e.target.value})}
-                className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-1 focus:ring-[#0ea5e9] outline-none transition-all bg-white text-black font-bold placeholder:text-slate-400 text-center text-xs shadow-sm"
+                className="w-full px-4 py-3 border border-white/10 rounded-xl focus:ring-1 focus:ring-[#0ea5e9] outline-none transition-all bg-slate-950 text-white font-bold placeholder:text-slate-400 text-center text-xs shadow-sm"
               />
             </div>
           )}
@@ -201,7 +200,7 @@ const AuthScreen: React.FC = () => {
               placeholder="exemplo@email.com"
               value={formData.email}
               onChange={(e) => setFormData({...formData, email: e.target.value})}
-              className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-1 focus:ring-[#0ea5e9] outline-none transition-all bg-white text-black font-bold placeholder:text-slate-400 text-center text-xs shadow-sm"
+              className="w-full px-4 py-3 border border-white/10 rounded-xl focus:ring-1 focus:ring-[#0ea5e9] outline-none transition-all bg-slate-950 text-white font-bold placeholder:text-slate-400 text-center text-xs shadow-sm"
             />
           </div>
 
@@ -214,7 +213,7 @@ const AuthScreen: React.FC = () => {
                 placeholder="••••••••"
                 value={formData.password}
                 onChange={(e) => setFormData({...formData, password: e.target.value})}
-                className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-1 focus:ring-[#0ea5e9] outline-none transition-all bg-white text-black font-bold placeholder:text-slate-400 text-center text-xs shadow-sm pr-12"
+                className="w-full px-4 py-3 border border-white/10 rounded-xl focus:ring-1 focus:ring-[#0ea5e9] outline-none transition-all bg-slate-950 text-white font-bold placeholder:text-slate-400 text-center text-xs shadow-sm pr-12"
               />
               <button
                 type="button"

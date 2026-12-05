@@ -19,12 +19,12 @@ const InstallApp: React.FC = () => {
 
       {installed ? (
         <p className="text-sm text-emerald-400 flex items-center gap-2">
-          <CheckCircle2 size={16} /> Você já está usando o EliteSwim instalado na tela inicial.
+          <CheckCircle2 size={16} /> Você já está usando o Swim Performance instalado na tela inicial.
         </p>
       ) : (
         <>
           <p className="text-sm text-slate-300">
-            Instale o EliteSwim na tela inicial: ele abre em tela cheia, como um aplicativo, e fica a um toque
+            Instale o Swim Performance na tela inicial: ele abre em tela cheia, como um aplicativo, e fica a um toque
             de distância para preencher o diário.
           </p>
           {ios ? (

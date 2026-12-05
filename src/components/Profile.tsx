@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect, useRef } from 'react';
+import { toast } from '../toast';
 import { User, Mail, Shield, Award, MapPin, Camera, KeyRound, Calendar, ChevronRight, Trash2, Plus, Save, LogOut, Settings, ShieldCheck, RefreshCw, CloudUpload, Sparkles, Database, CheckCircle2, Lock, FileText, Link as LinkIcon, UserPlus, Eye, EyeOff } from 'lucide-react';
 import { UserRole } from '../../types';
 import { athleteCategory, seasonYear } from '../utils/category';
@@ -93,7 +94,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (user.role === 'Athlete' && !formData.birthDate) {
-      alert("Informe sua data de nascimento: é por ela que o site calcula a sua categoria.");
+      toast("Informe sua data de nascimento: é por ela que o site calcula a sua categoria.", "error");
       return;
     }
     const error = await onUpdateUser(
@@ -107,35 +108,35 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
       formData.state,
       formData.country
     );
-    alert(error || "Dados salvos.");
+    if (error) toast(error, "error"); else toast("Dados salvos.", "success");
   };
 
   const handleUpdatePassword = async () => {
     if (!formData.currentPassword) {
-      alert("Informe a senha atual para prosseguir.");
+      toast("Informe a senha atual para prosseguir.", "error");
       return;
     }
     if (!formData.newPassword) {
-      alert("Informe a nova senha.");
+      toast("Informe a nova senha.", "error");
       return;
     }
     if (formData.newPassword !== formData.confirmPassword) {
-      alert("A nova senha e a confirmação não coincidem.");
+      toast("A nova senha e a confirmação não coincidem.", "error");
       return;
     }
     if (formData.newPassword.length < 8) {
-      alert("A nova senha deve ter no mínimo 8 caracteres.");
+      toast("A nova senha deve ter no mínimo 8 caracteres.", "error");
       return;
     }
 
     // O Supabase confere a senha atual antes de trocar
     const errorMessage = await onChangePassword(formData.currentPassword, formData.newPassword);
     if (errorMessage) {
-      alert(errorMessage);
+      toast(errorMessage, "error");
       return;
     }
 
-    alert("Senha alterada com sucesso!");
+    toast("Senha alterada com sucesso!", "success");
     setFormData(prev => ({ ...prev, currentPassword: '', newPassword: '', confirmPassword: '' }));
   };
 
@@ -211,12 +212,12 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
             <div className="space-y-2">
               <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Nome Completo</label>
-              <input type="text" name="name" value={formData.name} onChange={handleChange} className="w-full p-4 bg-white border border-slate-200 rounded-xl font-bold text-black outline-none focus:ring-2 focus:ring-primary shadow-sm transition-all" />
+              <input type="text" name="name" value={formData.name} onChange={handleChange} className="w-full p-4 bg-slate-950 border border-white/10 rounded-xl font-bold text-white outline-none focus:ring-2 focus:ring-primary shadow-sm transition-all" />
             </div>
 
             <div className="space-y-2">
               <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Email de Acesso</label>
-              <input type="email" name="email" value={formData.email} readOnly title="O e-mail de acesso não pode ser alterado por aqui." className="w-full p-4 bg-slate-200 cursor-not-allowed border border-slate-200 rounded-xl font-bold text-black outline-none focus:ring-2 focus:ring-primary shadow-sm transition-all" />
+              <input type="email" name="email" value={formData.email} readOnly title="O e-mail de acesso não pode ser alterado por aqui." className="w-full p-4 bg-slate-950 cursor-not-allowed border border-white/10 rounded-xl font-bold text-slate-400 outline-none focus:ring-2 focus:ring-primary shadow-sm transition-all" />
             </div>
             
             <div className="space-y-2">
@@ -226,7 +227,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
                 name="club" 
                 value={formData.club} 
                 onChange={handleChange}
-                className="w-full p-4 bg-white border border-slate-200 rounded-xl font-bold text-black uppercase outline-none focus:ring-2 focus:ring-primary shadow-sm transition-all italic" 
+                className="w-full p-4 bg-slate-950 border border-white/10 rounded-xl font-bold text-white uppercase outline-none focus:ring-2 focus:ring-primary shadow-sm transition-all italic" 
               />
             </div>
 
@@ -236,7 +237,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
               return (
                 <div className="space-y-2">
                   <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest ml-1">Categoria ({seasonYear()})</label>
-                  <div className="w-full p-4 bg-slate-100 border border-slate-200 rounded-xl font-bold text-black">
+                  <div className="w-full p-4 bg-slate-950 border border-white/10 rounded-xl font-bold text-white">
                     {cat ? cat.name : <span className="text-slate-500 font-normal">Informe a data de nascimento</span>}
                   </div>
                   <p className="text-[12px] text-slate-400 ml-1">
@@ -256,7 +257,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
                 value={formData.state} 
                 onChange={handleChange} 
                 placeholder="Ex: SÃO PAULO" 
-                className="w-full p-4 bg-white border border-slate-200 rounded-xl font-bold text-black uppercase outline-none focus:ring-2 focus:ring-primary shadow-sm transition-all italic" 
+                className="w-full p-4 bg-slate-950 border border-white/10 rounded-xl font-bold text-white uppercase outline-none focus:ring-2 focus:ring-primary shadow-sm transition-all italic" 
               />
             </div>
 
@@ -268,7 +269,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
                 value={formData.country} 
                 onChange={handleChange} 
                 placeholder="Ex: BR" 
-                className="w-full p-4 bg-white border border-slate-200 rounded-xl font-bold text-black uppercase outline-none focus:ring-2 focus:ring-primary shadow-sm transition-all italic" 
+                className="w-full p-4 bg-slate-950 border border-white/10 rounded-xl font-bold text-white uppercase outline-none focus:ring-2 focus:ring-primary shadow-sm transition-all italic" 
               />
             </div>
 
@@ -279,7 +280,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
                 name="birthDate" 
                 value={formData.birthDate} 
                 onChange={handleChange}
-                className="w-full p-4 bg-white border border-slate-200 rounded-xl font-bold text-black outline-none focus:ring-2 focus:ring-primary shadow-sm transition-all" 
+                className="w-full p-4 bg-slate-950 border border-white/10 rounded-xl font-bold text-white outline-none focus:ring-2 focus:ring-primary shadow-sm transition-all" 
               />
             </div>
 
@@ -289,7 +290,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
                 name="gender" 
                 value={formData.gender} 
                 onChange={handleChange}
-                className="w-full p-4 bg-white border border-slate-200 rounded-xl font-bold text-black outline-none focus:ring-2 focus:ring-primary shadow-sm transition-all appearance-none cursor-pointer"
+                className="w-full p-4 bg-slate-950 border border-white/10 rounded-xl font-bold text-white outline-none focus:ring-2 focus:ring-primary shadow-sm transition-all appearance-none cursor-pointer"
               >
                 <option value="M">Masculino</option>
                 <option value="F">Feminino</option>
@@ -327,7 +328,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
                 value={formData.currentPassword} 
                 onChange={handleChange} 
                 placeholder="••••••••" 
-                className="w-full p-4 bg-white border border-slate-200 rounded-xl font-bold text-black outline-none focus:ring-2 focus:ring-primary shadow-sm transition-all pr-12" 
+                className="w-full p-4 bg-slate-950 border border-white/10 rounded-xl font-bold text-white outline-none focus:ring-2 focus:ring-primary shadow-sm transition-all pr-12" 
               />
               <button 
                 type="button" 
@@ -347,7 +348,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
                 value={formData.newPassword} 
                 onChange={handleChange} 
                 placeholder="••••••••" 
-                className="w-full p-4 bg-white border border-slate-200 rounded-xl font-bold text-black outline-none focus:ring-2 focus:ring-primary shadow-sm transition-all pr-12" 
+                className="w-full p-4 bg-slate-950 border border-white/10 rounded-xl font-bold text-white outline-none focus:ring-2 focus:ring-primary shadow-sm transition-all pr-12" 
               />
               <button 
                 type="button" 
@@ -367,7 +368,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onLogout, onUpdateUser, onChang
                 value={formData.confirmPassword} 
                 onChange={handleChange} 
                 placeholder="••••••••" 
-                className="w-full p-4 bg-white border border-slate-200 rounded-xl font-bold text-black outline-none focus:ring-2 focus:ring-primary shadow-sm transition-all pr-12" 
+                className="w-full p-4 bg-slate-950 border border-white/10 rounded-xl font-bold text-white outline-none focus:ring-2 focus:ring-primary shadow-sm transition-all pr-12" 
               />
               <button 
                 type="button" 

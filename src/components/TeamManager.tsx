@@ -107,7 +107,7 @@ const TeamManager: React.FC<TeamManagerProps> = ({ coachId, onAthletesChange }) 
   };
 
   const inputClass =
-    'flex-1 min-w-0 p-3 bg-white border border-slate-200 rounded-xl font-bold text-black text-sm outline-none focus:ring-2 focus:ring-primary';
+    'flex-1 min-w-0 p-3 bg-slate-950 border border-white/10 rounded-xl font-bold text-white text-sm outline-none focus:ring-2 focus:ring-primary';
   const buttonClass =
     'flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-primary text-white font-black text-xs uppercase tracking-widest hover:bg-sky-600 disabled:opacity-50 disabled:cursor-not-allowed';
 
@@ -189,7 +189,7 @@ const TeamManager: React.FC<TeamManagerProps> = ({ coachId, onAthletesChange }) 
           {/* Código de convite */}
           <section className="bg-slate-950 border border-white/5 rounded-2xl p-5 space-y-3">
             <h4 className="text-xs font-black text-slate-300 uppercase tracking-widest flex items-center gap-2">
-              <KeyRound size={14} className="text-primary" /> Código para entrar na equipe {team.name}
+              <KeyRound size={14} className="text-primary" /> Código de convite · {team.name}
             </h4>
             {team.invite ? (
               <>
@@ -225,7 +225,7 @@ const TeamManager: React.FC<TeamManagerProps> = ({ coachId, onAthletesChange }) 
               <Layers size={14} className="text-primary" /> Grupos de treino
             </h4>
             <p className="text-xs text-slate-500">
-              Separe os atletas por tipo de treino (ex.: Velocistas, Fundistas / Águas abertas). Um atleta pode estar em mais de um grupo.
+              Separe os atletas por tipo de treino (ex.: Velocistas, Fundistas / Águas abertas). Cada atleta fica em um grupo só: escolher outro grupo tira do anterior.
             </p>
             <div className="flex flex-wrap gap-2">
               {team.groups.length === 0 && <span className="text-xs text-slate-500">Nenhum grupo ainda.</span>}
@@ -272,19 +272,19 @@ const TeamManager: React.FC<TeamManagerProps> = ({ coachId, onAthletesChange }) 
               <ul className="divide-y divide-white/5 border border-white/5 rounded-2xl overflow-hidden">
                 {team.athletes.map((a) => (
                   <li key={a.id} className="p-4 flex flex-col md:flex-row md:items-center gap-3 bg-slate-950/50">
-                    <div className="md:w-56 min-w-0 space-y-1">
+                    <div className="md:w-72 md:shrink-0 min-w-0 space-y-1">
                       <span className="block font-black text-white text-sm truncate">{a.name}</span>
                       {(() => {
                         const auto = athleteCategory(a.birthDate, null);
                         return (
-                          <label className="flex items-center gap-1 text-[12px] text-slate-400">
+                          <label className="flex flex-wrap items-center gap-1 text-[12px] text-slate-400">
                             Categoria:
                             <select
                               value={a.category || ''}
                               disabled={isBusy}
                               onChange={(e) => run(() => setAthleteCategory(a.id, e.target.value), `Categoria de ${a.name} atualizada.`)}
                               aria-label={`Categoria de ${a.name}`}
-                              className="bg-slate-900 text-white border border-white/10 rounded-lg px-2 py-1 text-[12px]"
+                              className="bg-slate-900 text-white border border-white/10 rounded-lg px-2 py-1 text-[12px] max-w-full"
                             >
                               <option value="">{auto ? `Automática (${auto.name})` : 'Automática (sem data de nascimento)'}</option>
                               {MOCK_GROUPS.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}

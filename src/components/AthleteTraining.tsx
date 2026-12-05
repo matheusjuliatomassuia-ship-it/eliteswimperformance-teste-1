@@ -316,7 +316,7 @@ const FeedbackForm: React.FC<{
                 value={minutes}
                 onChange={(e) => setMinutes(e.target.value)}
                 placeholder="min"
-                className="w-28 p-3 bg-white border border-slate-200 rounded-xl font-black text-black text-sm"
+                className="w-28 p-3 bg-slate-950 border border-white/10 rounded-xl font-black text-white text-sm"
               />
               {plan.plannedMinutes ? (
                 <>
@@ -350,7 +350,7 @@ const FeedbackForm: React.FC<{
                           onChange={(e) => { setTouched((t) => ({ ...t, [ex.id]: true })); setWeights((w) => ({ ...w, [ex.id]: e.target.value.replace(/[^\d.,]/g, '') })); }}
                           placeholder="0"
                           aria-label={`Peso em kg - ${ex.name}`}
-                          className="w-20 p-2 bg-white border border-slate-200 rounded-lg font-black text-black text-sm text-right"
+                          className="w-20 p-2 bg-slate-950 border border-white/10 rounded-lg font-black text-white text-sm text-right"
                         />
                         kg
                       </label>
@@ -360,7 +360,7 @@ const FeedbackForm: React.FC<{
                         onChange={(e) => setRepsDone((r) => ({ ...r, [ex.id]: e.target.value }))}
                         placeholder={ex.reps ? `reps: ${ex.reps}` : 'reps'}
                         aria-label={`Repetições feitas - ${ex.name}`}
-                        className="w-24 p-2 bg-white border border-slate-200 rounded-lg font-bold text-black text-sm"
+                        className="w-24 p-2 bg-slate-950 border border-white/10 rounded-lg font-bold text-white text-sm"
                       />
                       <span className="w-full md:w-auto text-[12px] text-slate-500">
                         {last ? `Última vez: ${formatKg(last.kg)} (${formatDateBr(last.date)})` : 'Primeira vez'}
@@ -384,14 +384,14 @@ const FeedbackForm: React.FC<{
               </button>
             ))}
           </div>
-          <input value={skipNote} onChange={(e) => setSkipNote(e.target.value)} placeholder="Observação (opcional). Ex.: dor no ombro" aria-label="Observação sobre o motivo" className="w-full p-3 bg-white border border-slate-200 rounded-xl font-bold text-black text-sm" />
+          <input value={skipNote} onChange={(e) => setSkipNote(e.target.value)} placeholder="Observação (opcional). Ex.: dor no ombro" aria-label="Observação sobre o motivo" className="w-full p-3 bg-slate-950 border border-white/10 rounded-xl font-bold text-white text-sm" />
         </div>
       )}
 
       {completed !== null && (
         <div className="space-y-2">
           <label htmlFor={`notes-${plan.id}-${date}`} className={labelClass}>Comentário para o técnico (opcional)</label>
-          <textarea id={`notes-${plan.id}-${date}`} rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Como foi o treino? Sensações, técnica..." className="w-full p-3 bg-white border border-slate-200 rounded-xl font-bold text-black text-sm" />
+          <textarea id={`notes-${plan.id}-${date}`} rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Como foi o treino? Sensações, técnica..." className="w-full p-3 bg-slate-950 border border-white/10 rounded-xl font-bold text-white text-sm" />
         </div>
       )}
 

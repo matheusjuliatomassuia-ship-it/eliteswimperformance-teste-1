@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { toast } from '../toast';
 import { BiomechanicsAnalysis, AthleteProfile, Stroke, DrawingData } from '../../types';
 import { getVideoLocal } from '../../services/videoStorage';
 import { uploadVideo, videoLink, VIDEO_PREFIX, MAX_VIDEO_MB } from '../data/videos';
@@ -345,8 +346,8 @@ const Biomechanics: React.FC<BiomechanicsProps> = ({ userRole, analyses, athlete
         focusPoints,
         strokeEvents: Array(strokeCount).fill({id:'',time:0})
       });
-      if (problem) { alert(problem); return; }
-      alert("Relatório salvo! O atleta já pode ver o vídeo e o feedback.");
+      if (problem) { toast(problem, 'error'); return; }
+      toast("Relatório salvo! O atleta já pode ver o vídeo e o feedback.", "success");
       setViewState('list'); // Voltar para a lista após finalizar
     }
   };
@@ -370,7 +371,7 @@ const Biomechanics: React.FC<BiomechanicsProps> = ({ userRole, analyses, athlete
   const handleDelete = async (analysis: BiomechanicsAnalysis) => {
     if (!confirm(`Apagar a análise "${analysis.title}" e o vídeo? Não dá para desfazer.`)) return;
     const problem = await onDeleteAnalysis(analysis);
-    if (problem) alert(problem);
+    if (problem) toast(problem, 'error');
   };
 
   return (
@@ -381,7 +382,7 @@ const Biomechanics: React.FC<BiomechanicsProps> = ({ userRole, analyses, athlete
           {viewState !== 'list' && <button onClick={() => setViewState('list')} className="mr-4 p-2 text-slate-400 hover:text-white bg-white/5 rounded-lg transition-colors"><ChevronLeft size={20}/></button>}
           <div>
             <h2 className="text-xl font-black text-white italic uppercase tracking-tighter flex items-center">
-              <Video className="mr-2 text-primary" size={22} /> {viewState === 'viewer' ? activeAnalysis?.title : 'Laboratório Biomecânico'}
+              <Video className="mr-2 text-primary" size={22} /> {viewState === 'viewer' ? activeAnalysis?.title : 'Vídeo Lab · análise de técnica'}
             </h2>
             <p className="text-slate-500 text-[12px] font-mono uppercase tracking-widest">Análise de técnica em vídeo</p>
           </div>
@@ -476,7 +477,7 @@ const Biomechanics: React.FC<BiomechanicsProps> = ({ userRole, analyses, athlete
               {visibleAnalyses.length === 0 && (
                 <div className="col-span-full py-20 text-center border-2 border-dashed border-white/5 rounded-2xl">
                    <Video size={48} className="mx-auto mb-4 text-slate-700 opacity-20" />
-                   <p className="text-slate-500 font-bold uppercase tracking-widest text-sm italic">Nenhuma avaliação biomecânica registrada no histórico.</p>
+                   <p className="text-slate-500 font-bold uppercase tracking-widest text-sm italic">Nenhuma análise de vídeo ainda.</p>
                 </div>
               )}
            </div>

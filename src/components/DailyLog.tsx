@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from "react";
+import { toast } from '../toast';
 import { DailyMetric } from "../../types";
 import type { DailyLogPart } from "../data/dailyLogs";
 import AthleteTraining from "./AthleteTraining";
@@ -326,7 +327,7 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
 
     setIsSending(false);
     if (errorMessage) {
-      alert(errorMessage);
+      toast(errorMessage, "error");
       return;
     }
 
@@ -344,10 +345,10 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
             </div>
             <div>
               <p className="font-black text-xs uppercase italic tracking-widest">
-                Diário Sincronizado!
+                Diário enviado!
               </p>
               <p className="text-[12px] text-emerald-100 font-bold opacity-80 uppercase">
-                Dados de elite processados com sucesso.
+                Obrigado por registrar.
               </p>
             </div>
           </div>
@@ -599,7 +600,7 @@ const DailyLog: React.FC<DailyLogProps> = ({ onAddLog, userId, previousLogs }) =
                     ? `Enviado hoje às ${sentAt(todayLog?.wellbeingSubmittedAt)}`
                     : isSending
                       ? "Enviando..."
-                      : "Enviar Telemetria"}
+                      : "Enviar diário"}
                 </button>
               </div>
             </div>

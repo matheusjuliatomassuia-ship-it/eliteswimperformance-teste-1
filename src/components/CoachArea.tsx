@@ -48,16 +48,16 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [], coachId }
   }, [coachId, athletes]);
   
   const getPositiveColor = (v: number) => { 
-    if (v === 0) return 'bg-slate-100 text-slate-300'; 
+    if (v === 0) return 'bg-white/5 text-slate-500'; 
     if (v <= 4) return 'bg-red-500 text-white'; 
-    if (v <= 6) return 'bg-yellow-400 text-slate-800'; 
+    if (v <= 6) return 'bg-yellow-400 text-slate-900'; 
     return 'bg-emerald-500 text-white'; 
   };
   
   const getNegativeColor = (v: number) => { 
-    if (v === 0) return 'bg-slate-100 text-slate-300'; 
+    if (v === 0) return 'bg-white/5 text-slate-500'; 
     if (v <= 3) return 'bg-emerald-500 text-white'; 
-    if (v <= 6) return 'bg-yellow-400 text-slate-800'; 
+    if (v <= 6) return 'bg-yellow-400 text-slate-900'; 
     return 'bg-red-500 text-white'; 
   };
 
@@ -225,7 +225,7 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [], coachId }
             </div>
          </div>
 
-         <div className={`p-4 rounded-2xl border transition-all ${stats.pendingAthletes.length > 0 ? 'bg-amber-500/10 border-amber-500/30' : 'bg-success/10 border-success/30 opacity-40'}`}>
+         <div className={`p-4 rounded-2xl border transition-all ${stats.pendingAthletes.length > 0 ? 'bg-amber-500/10 border-amber-500/30' : athletes.length === 0 ? 'bg-white/[0.02] border-white/5 opacity-40' : 'bg-success/10 border-success/30 opacity-40'}`}>
             <div className="flex items-center justify-between mb-3">
                <div className="flex items-center gap-2"><ClipboardX size={18} className="text-amber-400" /><h3 className="text-[12px] font-black text-white uppercase italic">Diários Pendentes</h3></div>
                <span className="text-[12px] font-mono text-amber-400 font-bold">{stats.pendingAthletes.length}</span>
@@ -233,7 +233,9 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [], coachId }
             <div className="space-y-1 max-h-[80px] overflow-y-auto">
                {stats.pendingAthletes.length > 0 ? stats.pendingAthletes.map((name, i) => (
                  <p key={i} className="text-[12px] text-slate-300 font-bold uppercase truncate">• {name}</p>
-               )) : <p className="text-[12px] text-emerald-500 font-black italic uppercase">Todos preencheram!</p>}
+               )) : athletes.length === 0
+                 ? <p className="text-[12px] text-slate-600 italic">Nenhum atleta na equipe</p>
+                 : <p className="text-[12px] text-emerald-500 font-black italic uppercase">Todos preencheram!</p>}
             </div>
          </div>
 
@@ -253,7 +255,7 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [], coachId }
       </div>
 
       {/* CONSOLIDATED TELEMETRY TABLE - Matching Monitoring Style */}
-      <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-2xl animate-in slide-in-from-top-4">
+      <div className="bg-surface rounded-3xl border border-white/10 overflow-hidden shadow-2xl animate-in slide-in-from-top-4">
         <div className="p-5 bg-slate-950 border-b border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <HeartPulse className="text-primary" size={24} />
@@ -279,12 +281,12 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [], coachId }
         <div className="overflow-x-auto">
           <table className="w-full text-center border-collapse">
             <thead>
-              <tr className="bg-slate-50 text-[12px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-200">
-                <th className="px-6 py-5 border-r border-slate-200 text-left sticky left-0 bg-slate-50 z-10">
+              <tr className="bg-slate-950 text-[12px] font-black text-slate-400 uppercase tracking-widest border-b border-white/10">
+                <th className="px-6 py-5 border-r border-white/10 text-left sticky left-0 bg-slate-950 z-10">
                   {viewMode === 'athletes' ? 'NADADOR' : 'EQUIPE GERAL'}
                 </th>
                 <th className="px-4 py-5" title="Sessões feitas / sessões previstas no dia">SESSÕES</th>
-                <th className="px-4 py-5 font-black text-slate-800">CARGA {viewMode === 'athletes' ? 'DO DIA' : 'MÉDIA'}</th>
+                <th className="px-4 py-5 font-black text-white">CARGA {viewMode === 'athletes' ? 'DO DIA' : 'MÉDIA'}</th>
                 <th className="px-4 py-5">PSE MÉDIO</th>
                 <th className="px-4 py-5">PSR MÉDIO</th>
                 <th className="px-4 py-5" title="Soma da carga dos últimos 7 dias, até o dia escolhido">CARGA 7 DIAS</th>
@@ -296,20 +298,20 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [], coachId }
                 <th className="px-6 py-5">URINA</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 bg-white">
+            <tbody className="divide-y divide-white/5 bg-surface">
               {viewMode === 'athletes' ? (
                 uniqueAthletes.map((athlete) => {
                   const m = stats.dayMetrics.find(m => m.athleteId === athlete.id);
                   const t = training.rows.get(athlete.id);
                   return (
-                    <tr key={athlete.id} className="group hover:bg-slate-50 transition-colors">
-                      <td className="px-6 py-4 border-r border-slate-200 text-left sticky left-0 bg-white group-hover:bg-slate-50 z-10">
+                    <tr key={athlete.id} className="group hover:bg-white/5 transition-colors">
+                      <td className="px-6 py-4 border-r border-white/10 text-left sticky left-0 bg-surface group-hover:bg-slate-800 z-10">
                         <div className="flex flex-col">
-                           <span className="text-[12px] font-black text-slate-800 uppercase italic leading-none">{athlete.name}</span>
+                           <span className="text-[12px] font-black text-white uppercase italic leading-none">{athlete.name}</span>
                            <span className="text-[12px] text-slate-400 uppercase font-mono mt-1">{categoryName(athlete.groupId)}</span>
                         </div>
                       </td>
-                      <td className="px-4 py-4 font-mono font-black text-slate-700 text-[13px]">
+                      <td className="px-4 py-4 font-mono font-black text-slate-200 text-[13px]">
                         {t && t.planned > 0 ? (
                           <div className="flex flex-col items-center">
                             <span>{t.done}/{t.planned}</span>
@@ -317,7 +319,7 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [], coachId }
                           </div>
                         ) : '-'}
                       </td>
-                      <td className="px-4 py-4 font-mono font-black text-slate-900 text-[15px]">{t && t.done > 0 ? Math.round(t.load) : '---'}</td>
+                      <td className="px-4 py-4 font-mono font-black text-white text-[15px]">{t && t.done > 0 ? Math.round(t.load) : '---'}</td>
                       <td className="px-2 py-4">
                         {t && t.pse != null ? (
                           <div className={`w-10 h-8 mx-auto flex items-center justify-center rounded-lg font-black text-xs shadow-sm ${getNegativeColor(t.pse)}`}>
@@ -332,7 +334,7 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [], coachId }
                           </div>
                         ) : '-'}
                       </td>
-                      <td className="px-4 py-4 font-mono font-black text-slate-700 text-[13px]">{t && t.weekLoad > 0 ? Math.round(t.weekLoad) : '-'}</td>
+                      <td className="px-4 py-4 font-mono font-black text-slate-200 text-[13px]">{t && t.weekLoad > 0 ? Math.round(t.weekLoad) : '-'}</td>
                       <td className="px-2 py-4">
                         {m ? (
                           <div className={`w-10 h-8 mx-auto flex items-center justify-center rounded-lg font-black text-xs shadow-sm ${getNegativeColor(m.fatigue)}`}>
@@ -361,7 +363,7 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [], coachId }
                           </div>
                         ) : '-'}
                       </td>
-                      <td className="px-4 py-4 font-mono font-black text-slate-700">
+                      <td className="px-4 py-4 font-mono font-black text-slate-200">
                         {m ? (
                           <div className="flex flex-col items-center">
                             <span className="text-[15px]">{m.sleepHours.toFixed(1).replace('.', ',')}h</span>
@@ -374,7 +376,7 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [], coachId }
                       <td className="px-6 py-4">
                         <div className="flex justify-center">
                           {m ? (
-                            <div className="w-5 h-5 rounded-full border border-slate-200 shadow-sm" style={{ backgroundColor: URINE_COLORS[m.urineColor - 1] || '#fff' }} title={`Nível ${m.urineColor}`}></div>
+                            <div className="w-5 h-5 rounded-full border border-white/10 shadow-sm" style={{ backgroundColor: URINE_COLORS[m.urineColor - 1] || '#fff' }} title={`Nível ${m.urineColor}`}></div>
                           ) : '-'}
                         </div>
                       </td>
@@ -383,17 +385,17 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [], coachId }
                 })
               ) : (
                 (stats.teamAverages || training.team.planned > 0) ? (
-                  <tr className="bg-white animate-in fade-in border-t-2 border-primary/20">
-                    <td className="px-6 py-10 border-r border-slate-200 text-left sticky left-0 bg-white z-10">
+                  <tr className="bg-surface animate-in fade-in border-t-2 border-primary/20">
+                    <td className="px-6 py-10 border-r border-white/10 text-left sticky left-0 bg-surface z-10">
                        <div className="flex items-center gap-3">
                           <Layers size={22} className="text-primary" />
                           <div>
-                            <span className="text-[14px] font-black text-slate-800 uppercase italic leading-none block">MÉDIA GERAL DA EQUIPE</span>
+                            <span className="text-[14px] font-black text-white uppercase italic leading-none block">MÉDIA GERAL DA EQUIPE</span>
                             <span className="text-[12px] text-slate-400 uppercase font-mono mt-1">Status do Grupo em {selectedDate}</span>
                           </div>
                        </div>
                     </td>
-                    <td className="px-4 py-10 font-mono font-black text-slate-700 text-lg">
+                    <td className="px-4 py-10 font-mono font-black text-slate-200 text-lg">
                       {training.team.planned > 0 ? `${training.team.done}/${training.team.planned}` : '-'}
                     </td>
                     <td className="px-4 py-10 font-mono font-black text-primary text-2xl italic">{training.team.load != null ? Math.round(training.team.load) : '---'}</td>
@@ -411,7 +413,7 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [], coachId }
                         </div>
                       ) : '-'}
                     </td>
-                    <td className="px-4 py-10 font-mono font-black text-slate-700 text-lg">
+                    <td className="px-4 py-10 font-mono font-black text-slate-200 text-lg">
                       {training.team.weekLoad ? Math.round(training.team.weekLoad) : '-'}
                     </td>
                     {stats.teamAverages ? (
@@ -437,11 +439,11 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [], coachId }
                           </div>
                         </td>
                         <td className="px-4 py-10">
-                           <span className="text-2xl font-black text-slate-700 italic font-mono">{stats.teamAverages.sleep.toFixed(1).replace('.', ',')}h</span>
+                           <span className="text-2xl font-black text-slate-200 italic font-mono">{stats.teamAverages.sleep.toFixed(1).replace('.', ',')}h</span>
                         </td>
                         <td className="px-6 py-10">
                           <div className="flex flex-col items-center justify-center gap-2">
-                            <div className="w-10 h-10 rounded-full border-2 border-slate-200 shadow-xl" style={{ backgroundColor: URINE_COLORS[Math.round(stats.teamAverages.urine) - 1] || '#fff' }}></div>
+                            <div className="w-10 h-10 rounded-full border-2 border-white/10 shadow-xl" style={{ backgroundColor: URINE_COLORS[Math.round(stats.teamAverages.urine) - 1] || '#fff' }}></div>
                             <span className="text-[12px] font-black text-slate-500 uppercase">Nível {stats.teamAverages.urine.toFixed(1).replace('.', ',')}</span>
                           </div>
                         </td>
@@ -461,20 +463,15 @@ const CoachArea: React.FC<CoachAreaProps> = ({ metrics, athletes = [], coachId }
             </tbody>
           </table>
         </div>
-        <div className="px-5 py-3 bg-slate-50 border-t border-slate-200">
+        <div className="px-5 py-3 bg-slate-950 border-t border-white/10">
           <p className="text-[12px] text-slate-500 leading-relaxed">
-            <strong className="text-slate-700">Carga</strong> = PSE × minutos reais de cada sessão (método de Foster). Ela mede o quanto o treino pesou, não se o atleta está bem.
+            <strong className="text-slate-200">Carga</strong> = PSE × minutos reais de cada sessão (método de Foster). Ela mede o quanto o treino pesou, não se o atleta está bem.
             Ex.: 60 min com PSE 3 = 180 (leve); 90 min com PSE 7 = 630 (pesado). Não existe um número certo para todos: o sinal de alerta é a carga subir muito
             em relação às semanas anteriores do próprio atleta, principalmente junto com PSR baixo ou fadiga e dor altas.
           </p>
           <p className="text-[12px] text-slate-500 mt-1">
-            <strong className="text-slate-700">PSE médio</strong> = carga ÷ minutos. <strong className="text-slate-700">PSR</strong> = como o atleta terminou (0 = exausto, 10 = recuperado); não entra na conta da carga.
+            <strong className="text-slate-200">PSE médio</strong> = carga ÷ minutos. <strong className="text-slate-200">PSR</strong> = como o atleta terminou (0 = exausto, 10 = recuperado); não entra na conta da carga.
             As colunas de treino seguem o filtro de tipo no topo.
-          </p>
-        </div>
-        <div className="p-3 bg-slate-900/50 flex justify-center border-t border-slate-800">
-          <p className="text-[12px] text-slate-600 font-bold uppercase italic tracking-widest flex items-center gap-2">
-            <LayoutGrid size={10} /> Sincronização de Telemetria v.8.5.0
           </p>
         </div>
       </div>

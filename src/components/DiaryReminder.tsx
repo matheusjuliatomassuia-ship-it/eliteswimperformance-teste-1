@@ -5,7 +5,7 @@ import { PushState, REMINDER_HOURS, disablePush, enablePush, getPushState, sendT
 
 const MESSAGES: Partial<Record<PushState, string>> = {
   'needs-install':
-    'No iPhone, o lembrete só funciona com o EliteSwim instalado na tela inicial (veja "App no celular" acima) e aberto pelo ícone. Precisa do iOS 16.4 ou mais novo.',
+    'No iPhone, o lembrete só funciona com o Swim Performance instalado na tela inicial (veja "App no celular" acima) e aberto pelo ícone. Precisa do iOS 16.4 ou mais novo.',
   unsupported:
     'Este navegador não recebe notificações do site. No Android, use o Chrome; no iPhone, instale o app na tela inicial.',
   dev: 'O lembrete só funciona no site publicado (no npm run dev ele fica desligado).',

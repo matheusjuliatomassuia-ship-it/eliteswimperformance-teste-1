@@ -134,7 +134,7 @@ const AthleteTeams: React.FC<AthleteTeamsProps> = ({ athleteId }) => {
               placeholder="ABCD-2345"
               maxLength={9}
               autoComplete="off"
-              className="w-full pl-12 p-4 bg-white border border-slate-200 rounded-xl font-black font-mono tracking-widest text-black outline-none focus:ring-2 focus:ring-primary shadow-sm"
+              className="w-full pl-12 p-4 bg-slate-950 border border-white/10 rounded-xl font-black font-mono tracking-widest text-white outline-none focus:ring-2 focus:ring-primary shadow-sm"
             />
           </div>
           <button
