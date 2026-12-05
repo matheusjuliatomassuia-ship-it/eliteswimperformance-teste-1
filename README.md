@@ -1,4 +1,4 @@
-# Swim Performance (EliteSwim)
+# Swim Performance
 
 **English summary:** Web app for a swimming team, installable on the phone. Athletes log their daily well-being (sleep, mood, fatigue, soreness, hydration), get a push reminder when they forget, answer each training session with effort (RPE) and duration, and compare their times with official qualifying standards. Coaches create teams with invite codes, plan workouts, and follow each athlete's training load, readiness and results. Built with React, TypeScript, Vite and Supabase (authentication, database with row-level security, storage, Edge Functions and scheduled jobs), tested with Vitest and hosted on Cloudflare.
 
@@ -19,6 +19,7 @@ A primeira versão foi gerada no Google AI Studio. Depois de uma análise comple
 **Conta e privacidade**
 
 - Cadastro com confirmação por e-mail e opção **"Esqueci minha senha"**. Os e-mails estão em português.
+- Cadastro de **técnico só com o código de técnico** da equipe (o código fica guardado no banco, não no código do site). Atletas se cadastram livremente e entram na equipe pelo código de convite.
 - Política de privacidade com aceite obrigatório no cadastro (pensando na LGPD) e botão **"Apagar minha conta"**, que apaga a conta e todos os dados na hora.
 
 **Para o atleta**
@@ -32,13 +33,13 @@ A primeira versão foi gerada no Google AI Studio. Depois de uma análise comple
 - **Simulador de metas e radar de índices:** digita um tempo e vê quanto falta para cada índice da sua categoria (temporada 2026).
 - **Competições e tática:** vê as competições da equipe e monta estratégias de prova com parciais, que pode compartilhar com o técnico.
 - **Vídeo Lab, mural e biblioteca:** assiste às análises de vídeo feitas pelo técnico, lê os avisos e acessa os materiais da equipe.
-- **Perfil:** dados pessoais, categoria calculada pela data de nascimento (muda sozinha na virada do ano), entrada em equipes por código de convite, instalação do app e lembrete no celular.
+- **Perfil:** dados pessoais, categoria calculada pela data de nascimento (muda sozinha na virada do ano), entrada em equipes por código de convite, instalação do app e lembrete no celular. Quem ainda não informou a data de nascimento vê um aviso para completar o perfil.
 
 **Para o técnico**
 
-- **Equipes:** cria equipes com código de convite, organiza os atletas em grupos e corrige a categoria de um atleta quando preciso.
+- **Equipes:** cria equipes com código de convite, organiza os atletas em grupos (cada atleta fica em um grupo só por equipe) e corrige a categoria de um atleta quando preciso.
 - **Planejamento de treinos:** natação, musculação, preparação física e preventivo, com duração e PSE prevista, para a equipe, um grupo ou um atleta, em um dia ou repetindo na semana, com ajuste individual.
-- **Painel com alertas do dia:** prontidão abaixo do normal do próprio atleta, dor alta, diário não preenchido até 1 hora antes do treino da água e carga subindo rápido.
+- **Painel com alertas do dia:** prontidão abaixo do normal do próprio atleta, dor alta, diário não preenchido até 1 hora antes do treino da água e carga subindo rápido. Os dados se atualizam sozinhos a cada 2 minutos e ao voltar para a aba.
 - **Monitoramento:** carga prevista × realizada (carga = PSE × minutos), separando água e seco, e carga semanal de cada atleta: aguda × crônica (ACWR), monotonia, strain e metragem.
 - **Atletas:** a mesma tela "Minha evolução" de cada atleta da equipe.
 - **Pesos da academia:** peso de cada atleta por exercício, se subiu ou baixou e a evolução.
@@ -88,9 +89,10 @@ npm run build
 
 ### Usar um banco próprio
 
-1. Crie um projeto no Supabase e rode no **SQL Editor** os arquivos da pasta `supabase/` nesta ordem: `schema.sql` e depois `002` a `011`.
+1. Crie um projeto no Supabase e rode no **SQL Editor** os arquivos da pasta `supabase/` nesta ordem: `schema.sql` e depois `002` a `011`, `013` e `014` (o `012` fica para o passo 3).
 2. Troque o endereço e a chave pública em `src/supabaseSync.ts`.
 3. Para o lembrete no celular: gere as chaves com `npx web-push generate-vapid-keys`, coloque a pública em `src/push.ts`, cadastre `VAPID_PUBLIC_KEY` e `VAPID_PRIVATE_KEY` em **Edge Functions > Secrets**, publique `supabase/functions/lembrete-diario/index.ts` com o nome `lembrete-diario` (com "Verify JWT" desligado) e, por último, rode o `012_agendar_lembrete.sql`.
+4. Código de técnico: o `014` cria um código aleatório e mostra no resultado. Para ver de novo, rode no SQL Editor `select decrypted_secret from vault.decrypted_secrets where name = 'codigo_tecnico';`. O fim do arquivo `014` mostra como trocar o código. Não coloque o código no GitHub.
 
 ## Testes
 
@@ -183,6 +185,7 @@ swimperformance/
 - [x] Privacidade (LGPD) e apagar conta
 - [x] Testes automatizados dos cálculos
 - [x] Instalável no celular e lembrete do diário por notificação
+- [x] Cadastro de técnico com código, um grupo por atleta e nova identidade visual (nome e logo Swim Performance)
 - [ ] Técnico poder liberar a correção de um diário enviado com erro
 - [ ] Domínio próprio
 - [ ] Índices da temporada 2027
